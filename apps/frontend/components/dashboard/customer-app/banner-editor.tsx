@@ -5,14 +5,24 @@ import { useForm, type Resolver } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ChevronDownIcon, CropIcon, ImageUpIcon, Trash2Icon, XIcon } from "lucide-react";
+import { CropIcon, ImageUpIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Banner, BannerType } from "@/lib/api-types";
 import { createBanner, getBannerById, updateBanner, uploadBannerImage } from "@/actions/banners";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import {
   Select,
   SelectContent,
@@ -35,14 +45,17 @@ import {
   normalizeHex,
   normalizeUrl,
   toZonedInput,
+  type BannerFoodGroup,
+  type BannerFoodOption,
 } from "./customer-app-utils";
 
 const ALLOWED_MIMES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 const TELEPHONE_RE = /^\+?[\d\s\-().]{6,20}$/;
-const LINK_FIELDS = ["website", "facebook", "instagram", "telephone"] as const;
 
 type BannerFormValues = {
   type: BannerType;
+  /** Solo per i banner FOOD */
+  foodId: string;
   title: string;
   description: string;
   /** "YYYY-MM-DDTHH:mm" nel fuso della sagra */
@@ -62,6 +75,7 @@ export interface BannerEditorProps {
   /** null = nuovo banner */
   banner: Banner | null;
   nextPosition: number;
+  foodGroups: BannerFoodGroup[];
   canEdit: boolean;
   canDelete: boolean;
   /** Nello sheet (mobile) serve un'intestazione con il pulsante di chiusura */
@@ -77,6 +91,7 @@ export interface BannerEditorProps {
 export function BannerEditor({
   banner,
   nextPosition,
+  foodGroups,
   canEdit,
   canDelete,
   showHeader,
@@ -97,31 +112,41 @@ export function BannerEditor({
   const [rawImageUrl, setRawImageUrl] = useState<string | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [linksOpen, setLinksOpen] = useState(false);
-
-  const optionalUrl = z
-    .string()
-    .refine((v) => !v.trim() || isValidUrl(normalizeUrl(v)), t.customerApp.urlInvalid);
 
   const schema = z
     .object({
-      type: z.enum(["EVENT", "SPONSOR"]),
+      type: z.enum(["EVENT", "SPONSOR", "FOOD"]),
+      foodId: z.string(),
       title: z.string().trim().min(1, t.customerApp.titleRequired).max(100),
       description: z.string().max(250),
       startsAt: z.string(),
       endsAt: z.string(),
       showFrom: z.enum(["now", "date"]),
       visibleFrom: z.string(),
-      website: optionalUrl,
-      facebook: optionalUrl,
-      instagram: optionalUrl,
-      telephone: z
-        .string()
-        .refine((v) => !v.trim() || TELEPHONE_RE.test(v.trim()), t.customerApp.telephoneInvalid),
+      website: z.string(),
+      facebook: z.string(),
+      instagram: z.string(),
+      telephone: z.string(),
       color: z.string().regex(/^#?[0-9a-fA-F]{6}$/, t.customerApp.colorInvalid),
     })
     .superRefine((data, ctx) => {
       const isEvent = data.type === "EVENT";
+      if (data.type === "FOOD" && !data.foodId) {
+        ctx.addIssue({ code: "custom", message: t.customerApp.foodRequired, path: ["foodId"] });
+      }
+      // I banner FOOD non hanno link: quelli rimasti nel form non si salvano e non si validano
+      if (data.type !== "FOOD") {
+        for (const field of ["website", "facebook", "instagram"] as const) {
+          const v = data[field].trim();
+          if (v && !isValidUrl(normalizeUrl(v))) {
+            ctx.addIssue({ code: "custom", message: t.customerApp.urlInvalid, path: [field] });
+          }
+        }
+        const telephone = data.telephone.trim();
+        if (telephone && !TELEPHONE_RE.test(telephone)) {
+          ctx.addIssue({ code: "custom", message: t.customerApp.telephoneInvalid, path: ["telephone"] });
+        }
+      }
       if (isEvent && (!data.startsAt || !data.endsAt)) {
         ctx.addIssue({ code: "custom", message: t.customerApp.whenRequired, path: ["startsAt"] });
       } else if (isEvent && data.startsAt >= data.endsAt) {
@@ -141,6 +166,7 @@ export function BannerEditor({
       const visibleFrom = new Date(banner.visibleFrom);
       return {
         type: banner.type,
+        foodId: banner.foodId ?? "",
         title: bannerName(banner),
         description: banner.description ?? "",
         startsAt: banner.startsAt ? toZonedInput(banner.startsAt, timezone) : "",
@@ -156,6 +182,7 @@ export function BannerEditor({
     }
     return {
       type: "EVENT",
+      foodId: "",
       title: "",
       description: "",
       startsAt: "",
@@ -188,6 +215,20 @@ export function BannerEditor({
 
   const values = watch();
   const isEvent = values.type === "EVENT";
+  const isFood = values.type === "FOOD";
+
+  const foods = useMemo(() => foodGroups.flatMap((g) => g.items), [foodGroups]);
+  const selectedFood = foods.find((f) => f.id === values.foodId) ?? null;
+
+  // Titolo e descrizione vuoti prendono quelli del piatto
+  function chooseFood(food: BannerFoodOption | null) {
+    setValue("foodId", food?.id ?? "", { shouldDirty: true, shouldValidate: !!errors.foodId });
+    if (!food) return;
+    if (!values.title.trim()) setValue("title", food.name.slice(0, 100), { shouldDirty: true });
+    if (!values.description.trim() && food.description) {
+      setValue("description", food.description.slice(0, 250), { shouldDirty: true });
+    }
+  }
 
   // L'anteprima del telefono segue il form mentre si scrive
   const toIso = (local: string) => (local ? fromZonedInput(local, timezone).toISOString() : null);
@@ -202,10 +243,10 @@ export function BannerEditor({
     endsAt: isEvent ? toIso(values.endsAt) : null,
     visibleFrom: values.showFrom === "date" ? toIso(values.visibleFrom) : null,
     links: {
-      website: !!values.website.trim(),
-      facebook: !!values.facebook.trim(),
-      instagram: !!values.instagram.trim(),
-      telephone: !!values.telephone.trim(),
+      website: !isFood && !!values.website.trim(),
+      facebook: !isFood && !!values.facebook.trim(),
+      instagram: !isFood && !!values.instagram.trim(),
+      telephone: !isFood && !!values.telephone.trim(),
     },
   };
   const draftKey = JSON.stringify(draft);
@@ -213,12 +254,6 @@ export function BannerEditor({
     onDraftChange(draft);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, onDraftChange]);
-
-  // Un errore nei link deve essere visibile anche a sezione chiusa
-  const linkError = LINK_FIELDS.some((f) => errors[f]) || !!errors.color;
-  useEffect(() => {
-    if (linkError) setLinksOpen(true);
-  }, [linkError]);
 
   // ── Immagine ───────────────────────────────────────────────────────
   function acceptFile(file: File) {
@@ -267,6 +302,7 @@ export function BannerEditor({
   async function onSubmit(v: BannerFormValues) {
     const title = v.title.trim();
     const event = v.type === "EVENT";
+    const food = v.type === "FOOD";
     // "Da subito": un banner già visibile tiene la sua data
     const visibleFrom =
       v.showFrom === "date"
@@ -282,14 +318,15 @@ export function BannerEditor({
       position: banner?.position ?? nextPosition,
       title,
       description: v.description.trim() || null,
-      website: normalizeUrl(v.website) || null,
-      facebook: normalizeUrl(v.facebook) || null,
-      instagram: normalizeUrl(v.instagram) || null,
-      telephone: v.telephone.trim() || null,
+      website: food ? null : normalizeUrl(v.website) || null,
+      facebook: food ? null : normalizeUrl(v.facebook) || null,
+      instagram: food ? null : normalizeUrl(v.instagram) || null,
+      telephone: food ? null : v.telephone.trim() || null,
       color: normalizeHex(v.color),
       visibleFrom: visibleFrom.toISOString(),
       startsAt: event ? fromZonedInput(v.startsAt, timezone).toISOString() : null,
       endsAt: event ? fromZonedInput(v.endsAt, timezone).toISOString() : null,
+      foodId: food ? v.foodId : null,
     };
 
     const result = banner ? await updateBanner(banner.id, data) : await createBanner(data);
@@ -324,16 +361,17 @@ export function BannerEditor({
 
   const typeOptions: { value: BannerType; label: string; hint: string }[] = [
     { value: "EVENT", label: t.customerApp.typeEvent, hint: t.customerApp.typeEventHint },
+    { value: "FOOD", label: t.customerApp.typeFood, hint: t.customerApp.typeFoodHint },
     { value: "SPONSOR", label: t.customerApp.typeSponsor, hint: t.customerApp.typeSponsorHint },
   ];
 
   const links = [
-    { field: "website", label: t.customerApp.websiteLabel, short: t.customerApp.websiteShort, type: "url", placeholder: "www.lamiasagra.it" },
-    { field: "facebook", label: t.customerApp.facebookLabel, short: t.customerApp.facebookLabel, type: "url", placeholder: "facebook.com/lamiasagra" },
-    { field: "instagram", label: t.customerApp.instagramLabel, short: t.customerApp.instagramLabel, type: "url", placeholder: "instagram.com/lamiasagra" },
-    { field: "telephone", label: t.customerApp.telephoneLabel, short: t.customerApp.telephoneShort, type: "tel", placeholder: "+39 0123 456789" },
+    { field: "website", label: t.customerApp.websiteLabel, type: "url", placeholder: "www.lamiasagra.it" },
+    { field: "facebook", label: t.customerApp.facebookLabel, type: "url", placeholder: "facebook.com/lamiasagra" },
+    { field: "instagram", label: t.customerApp.instagramLabel, type: "url", placeholder: "instagram.com/lamiasagra" },
+    { field: "telephone", label: t.customerApp.telephoneLabel, type: "tel", placeholder: "+39 0123 456789" },
   ] as const;
-  const filledLinks = links.filter((l) => values[l.field].trim());
+
 
   return (
     <>
@@ -367,7 +405,7 @@ export function BannerEditor({
         {/* Tipo */}
         <div className="space-y-2">
           <p className="text-sm font-medium">{t.customerApp.typeQuestion}</p>
-          <div role="radiogroup" aria-label={t.customerApp.typeQuestion} className="grid gap-3 @sm:grid-cols-2">
+          <div role="radiogroup" aria-label={t.customerApp.typeQuestion} className="grid gap-3 @xl:grid-cols-3">
             {typeOptions.map((option) => {
               const selected = values.type === option.value;
               return (
@@ -389,6 +427,51 @@ export function BannerEditor({
             })}
           </div>
         </div>
+
+        {/* Piatto in evidenza */}
+        {isFood && (
+          <div className="space-y-1.5">
+            <Label htmlFor="banner-food">{t.customerApp.foodLabel}</Label>
+            <Combobox
+              items={foodGroups}
+              value={selectedFood}
+              onValueChange={(food: BannerFoodOption | null) => chooseFood(food)}
+              itemToStringLabel={(food: BannerFoodOption) => food.name}
+              disabled={!canEdit}
+            >
+              <ComboboxInput
+                id="banner-food"
+                placeholder={t.customerApp.foodPlaceholder}
+                className="h-10 w-full"
+                aria-invalid={!!errors.foodId}
+                disabled={!canEdit}
+              />
+              <ComboboxContent>
+                <ComboboxEmpty>{t.customerApp.foodEmpty}</ComboboxEmpty>
+                <ComboboxList>
+                  {(group: BannerFoodGroup) => (
+                    <ComboboxGroup key={group.value} items={group.items}>
+                      <ComboboxLabel>{group.value}</ComboboxLabel>
+                      <ComboboxCollection>
+                        {(food: BannerFoodOption) => (
+                          <ComboboxItem key={food.id} value={food}>
+                            <span className="min-w-0 flex-1 truncate">{food.name}</span>
+                            {!food.available && (
+                              <span className="shrink-0 text-xs text-muted-foreground">
+                                {t.customerApp.foodUnavailable}
+                              </span>
+                            )}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxCollection>
+                    </ComboboxGroup>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+            {errors.foodId && <p className="text-xs text-destructive">{errors.foodId.message}</p>}
+          </div>
+        )}
 
         {/* Immagine, titolo e descrizione */}
         <div className="grid gap-4 @sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] @2xl:grid-cols-[16rem_minmax(0,1fr)]">
@@ -493,10 +576,10 @@ export function BannerEditor({
           </div>
         </div>
 
-        {/* Quando e da quando mostrarlo */}
+        {/* Quando, da quando mostrarlo e colore */}
         <div className="grid gap-4 @sm:grid-cols-2">
           {isEvent && (
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 @sm:col-span-2">
               <Label htmlFor="banner-when">{t.customerApp.whenLabel}</Label>
               <WhenPicker
                 id="banner-when"
@@ -552,28 +635,34 @@ export function BannerEditor({
             )}
             {errors.visibleFrom && <p className="text-xs text-destructive">{errors.visibleFrom.message}</p>}
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="banner-color">{t.customerApp.colorLabel}</Label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                aria-label={t.customerApp.colorLabel}
+                value={`#${normalizeHex(values.color)}`}
+                onChange={(e) => setValue("color", e.target.value, { shouldDirty: true, shouldValidate: true })}
+                className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-input bg-transparent p-1 disabled:cursor-not-allowed"
+              />
+              <Input
+                id="banner-color"
+                maxLength={7}
+                className="h-10 max-w-32 font-mono uppercase"
+                aria-invalid={!!errors.color}
+                {...register("color")}
+              />
+            </div>
+            <p className={cn("text-xs", errors.color ? "text-destructive" : "text-muted-foreground")}>
+              {errors.color?.message ?? (isFood ? t.customerApp.colorHintFood : t.customerApp.colorHint)}
+            </p>
+          </div>
         </div>
 
-        {/* Link, contatti e colore */}
-        <Collapsible open={linksOpen} onOpenChange={setLinksOpen} className="rounded-xl border">
-          <CollapsibleTrigger
-            type="button"
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default"
-          >
-            <span className="font-medium">{t.customerApp.linksLabel}</span>
-            <span className="ml-auto min-w-0 truncate text-sm text-muted-foreground">
-              {(filledLinks.length > 0 ? filledLinks : links).map((l) => l.short).join(", ")}
-            </span>
-            <span
-              aria-hidden
-              className="size-3 shrink-0 rounded-full border"
-              style={{ background: `#${normalizeHex(values.color)}` }}
-            />
-            <ChevronDownIcon
-              className={cn("size-4 shrink-0 text-muted-foreground transition-transform", linksOpen && "rotate-180")}
-            />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="space-y-4 border-t px-4 py-4">
+        {/* Link e contatti: un piatto non ne ha */}
+        {!isFood && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">{t.customerApp.linksLabel}</p>
             <div className="grid gap-4 @sm:grid-cols-2">
               {links.map((link) => (
                 <div key={link.field} className="space-y-1.5">
@@ -593,30 +682,8 @@ export function BannerEditor({
                 </div>
               ))}
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="banner-color">{t.customerApp.colorLabel}</Label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  aria-label={t.customerApp.colorLabel}
-                  value={`#${normalizeHex(values.color)}`}
-                  onChange={(e) => setValue("color", e.target.value, { shouldDirty: true, shouldValidate: true })}
-                  className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-input bg-transparent p-1 disabled:cursor-not-allowed"
-                />
-                <Input
-                  id="banner-color"
-                  maxLength={7}
-                  className="h-10 max-w-32 font-mono uppercase"
-                  aria-invalid={!!errors.color}
-                  {...register("color")}
-                />
-              </div>
-              <p className={cn("text-xs", errors.color ? "text-destructive" : "text-muted-foreground")}>
-                {errors.color?.message ?? t.customerApp.colorHint}
-              </p>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
+          </div>
+        )}
       </fieldset>
 
       {canEdit && (

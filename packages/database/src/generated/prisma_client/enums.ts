@@ -20,7 +20,8 @@ export type KeyTypes = (typeof KeyTypes)[keyof typeof KeyTypes]
 
 export const BannerType = {
   EVENT: 'EVENT',
-  SPONSOR: 'SPONSOR'
+  SPONSOR: 'SPONSOR',
+  FOOD: 'FOOD'
 } as const
 
 export type BannerType = (typeof BannerType)[keyof typeof BannerType]

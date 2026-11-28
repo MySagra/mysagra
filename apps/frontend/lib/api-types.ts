@@ -277,7 +277,7 @@ export interface CreateApiKeyResponse {
 }
 
 // Banners
-export type BannerType = "EVENT" | "SPONSOR";
+export type BannerType = "EVENT" | "SPONSOR" | "FOOD";
 
 export interface Banner {
   id: string;
@@ -294,6 +294,7 @@ export interface Banner {
   startsAt?: Date | string | null;
   endsAt?: Date | string | null;
   visibleFrom: Date | string;
+  foodId?: string | null;
   image: string | null;
 }
 

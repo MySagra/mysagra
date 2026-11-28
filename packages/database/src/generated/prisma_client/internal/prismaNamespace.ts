@@ -2107,6 +2107,7 @@ export const BannerScalarFieldEnum = {
   instagram: 'instagram',
   facebook: 'facebook',
   telephone: 'telephone',
+  foodId: 'foodId',
   image: 'image',
   color: 'color',
   startsAt: 'startsAt',
@@ -2410,6 +2411,7 @@ export const BannerOrderByRelevanceFieldEnum = {
   instagram: 'instagram',
   facebook: 'facebook',
   telephone: 'telephone',
+  foodId: 'foodId',
   image: 'image',
   color: 'color'
 } as const

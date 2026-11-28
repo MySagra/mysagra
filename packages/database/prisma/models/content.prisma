@@ -1,6 +1,7 @@
 enum BannerType {
   EVENT
   SPONSOR
+  FOOD
 }
 
 model Banner {
@@ -16,6 +17,9 @@ model Banner {
   instagram String?
   facebook  String?
   telephone String?
+
+  foodId String?
+  food   Food?    @relation(fields: [foodId], references: [id], onDelete: Cascade)
 
   image String?
   color String  @default("fecc01") @db.VarChar(7)

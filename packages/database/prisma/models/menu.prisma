@@ -39,6 +39,7 @@ model Food {
 
   orderItems      OrderItem[]
   foodIngredients FoodIngredient[]
+  banners         Banner[]
 
   printerId String?
   printer   Printer? @relation(fields: [printerId], references: [id], onDelete: SetNull)

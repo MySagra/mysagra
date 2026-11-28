@@ -1,4 +1,4 @@
-import { Banner, Category } from "@/lib/api-types";
+import { Banner, Category, Food } from "@/lib/api-types";
 import type { Locale } from "@/lib/i18n";
 
 export type CustomerAppTab = "banners" | "instructions";
@@ -27,6 +27,31 @@ export function toPreviewCategories(categories: Category[]): PreviewCategory[] {
     name: c.name,
     imageUrl: c.image ? `/api/images/categories/${c.image}` : null,
   }));
+}
+
+/** Piatti che un banner FOOD può promuovere, raggruppati per categoria come nel menù. */
+export interface BannerFoodOption {
+  id: string;
+  name: string;
+  description: string;
+  available: boolean;
+}
+
+export interface BannerFoodGroup {
+  value: string;
+  items: BannerFoodOption[];
+}
+
+export function toBannerFoodGroups(foods: Food[], categories: Category[]): BannerFoodGroup[] {
+  return sortByPosition(categories)
+    .map((c) => ({
+      value: c.name,
+      items: foods
+        .filter((f) => f.categoryId === c.id)
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((f) => ({ id: f.id, name: f.name, description: f.description ?? "", available: f.available })),
+    }))
+    .filter((g) => g.items.length > 0);
 }
 
 export function sortByPosition<T extends { position: number }>(items: T[]): T[] {
@@ -238,5 +263,6 @@ export function bannerPayload(banner: Banner, position: number) {
     startsAt: banner.startsAt ? new Date(banner.startsAt).toISOString() : null,
     endsAt: banner.endsAt ? new Date(banner.endsAt).toISOString() : null,
     visibleFrom: new Date(banner.visibleFrom).toISOString(),
+    foodId: banner.foodId ?? null,
   };
 }
