@@ -12,20 +12,26 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/contexts/locale-context";
+import { useTimezone } from "@/contexts/timezone-context";
 import { useRole } from "@/hooks/use-role";
 import { cn } from "@/lib/utils";
 import type { CashRegister } from "@/lib/api-types";
 import { getCashRegisters } from "@/actions/cash-registers";
 import { generalClosure } from "@/actions/reports";
+import { WhenPicker } from "@/components/dashboard/customer-app/when-picker";
+import { fromZonedInput } from "@/components/dashboard/customer-app/customer-app-utils";
+
+type ClosurePeriod = "daily" | "custom";
 
 interface GeneralClosureButtonProps {
   className?: string;
   size?: "sm" | "default";
 }
 
-/** Button + dialog to print the daily closure. Hidden for roles the endpoint rejects. */
+/** Button + dialog to print the closure (daily or for a chosen range). Hidden for roles the endpoint rejects. */
 export function GeneralClosureButton({ className, size = "sm" }: GeneralClosureButtonProps) {
   const { t } = useLocale();
   const { isAdmin, isMaintainer } = useRole();
@@ -59,10 +65,17 @@ export function GeneralClosureButton({ className, size = "sm" }: GeneralClosureB
 
 function GeneralClosureForm({ onDone }: { onDone: () => void }) {
   const { t } = useLocale();
+  const timezone = useTimezone();
   const [registers, setRegisters] = useState<CashRegister[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [period, setPeriod] = useState<ClosurePeriod>("daily");
+  // "YYYY-MM-DDTHH:mm" in the sagra time zone, "" = not chosen (an empty `to` means now)
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  // Errors show up after the first print attempt
+  const [attempted, setAttempted] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,10 +95,25 @@ function GeneralClosureForm({ onDone }: { onDone: () => void }) {
     };
   }, []);
 
+  const isCustom = period === "custom";
+  const fromDate = from ? fromZonedInput(from, timezone) : null;
+  const toDate = to ? fromZonedInput(to, timezone) : null;
+  let rangeError: string | null = null;
+  if (isCustom) {
+    if (!fromDate) rangeError = t.closure.fromRequired;
+    else if (toDate && fromDate >= toDate) rangeError = t.closure.rangeOrderError;
+    else if (!toDate && fromDate >= new Date()) rangeError = t.closure.fromFuture;
+  }
+
   async function handleConfirm() {
     if (!selectedId) return;
+    setAttempted(true);
+    if (rangeError) return;
     setSubmitting(true);
-    const result = await generalClosure(selectedId);
+    const result = await generalClosure(
+      selectedId,
+      isCustom && fromDate ? { from: fromDate.toISOString(), to: toDate?.toISOString() } : undefined,
+    );
     setSubmitting(false);
     if (!result.ok) {
       toast.error(result.error || t.closure.toastError);
@@ -107,9 +135,73 @@ function GeneralClosureForm({ onDone }: { onDone: () => void }) {
         </div>
       </DialogHeader>
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-700 dark:text-amber-400">
-        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        <p>{t.closure.periodNote}</p>
+      <div className="space-y-2">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t.closure.periodLabel}</p>
+        <div role="radiogroup" aria-label={t.closure.periodLabel} className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+          {(
+            [
+              { value: "daily", label: t.closure.periodDaily },
+              { value: "custom", label: t.closure.periodCustom },
+            ] as const
+          ).map((p) => {
+            const active = period === p.value;
+            return (
+              <button
+                key={p.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setPeriod(p.value)}
+                className={cn(
+                  "flex h-8 items-center justify-center rounded-md px-2 text-xs font-medium transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {isCustom ? (
+          <div className="space-y-2">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="closure-from" className="text-xs">{t.closure.fromLabel}</Label>
+                <WhenPicker
+                  id="closure-from"
+                  start={from}
+                  defaultStartTime="07:00"
+                  placeholder={t.closure.fromPlaceholder}
+                  invalid={attempted && !!rangeError}
+                  onChange={(value) => setFrom(value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="closure-to" className="text-xs">{t.closure.toLabel}</Label>
+                <WhenPicker
+                  id="closure-to"
+                  start={to}
+                  defaultStartTime="23:59"
+                  placeholder={t.closure.toPlaceholder}
+                  invalid={attempted && rangeError === t.closure.rangeOrderError}
+                  onChange={(value) => setTo(value)}
+                />
+              </div>
+            </div>
+            {attempted && rangeError ? (
+              <p className="text-xs text-destructive">{rangeError}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">{t.closure.customNote}</p>
+            )}
+          </div>
+        ) : (
+          <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-700 dark:text-amber-400">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <p>{t.closure.periodNote}</p>
+          </div>
+        )}
       </div>
 
       <div className="space-y-2">

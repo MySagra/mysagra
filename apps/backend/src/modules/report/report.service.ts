@@ -448,10 +448,10 @@ class ReportService {
     }
 
     async generalClosure(data: GeneralClosureInput) {
-        const now = new Date();
-        const from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0, 0);
-
-        if (now.getHours() < 7) {
+        const to = data.to ?? new Date();
+        // Default: daily closure, from 7:00 AM (of the day before, until 7:00 AM)
+        const from = data.from ?? new Date(to.getFullYear(), to.getMonth(), to.getDate(), 7, 0, 0);
+        if (!data.from && to.getHours() < 7) {
             from.setDate(from.getDate() - 1);
         }
 
@@ -459,24 +459,47 @@ class ReportService {
             throw new BadRequestError(`Cash register with CUID: ${data.cashRegister} doesn't exists`)
         }
 
-        await this.generateReport(now);
+        // Computed straight from the orders: stored reports cover whole stats intervals,
+        // so they can't match an arbitrary from/to
+        const report = await prisma.$transaction(async (tx) => {
+            const [orderStatsRaw, categoryStatsRaw, foodStatsRaw, cashRegisterStatsRaw] = await Promise.all([
+                this._generateOrderStats(tx, from, to),
+                this._generateCategoryStats(tx, from, to),
+                this._generateFoodStats(tx, from, to),
+                this._generateCashRegisterStats(tx, from, to),
+            ])
 
-        const report = await this.getReports({
-            from,
-            groupBy: 'all'
-        }, false)
-
-        report[0].timestamp = now
+            return this._formatRealtimeReport(
+                { orderStats: orderStatsRaw[0], categoryStatsRaw, foodStatsRaw, cashRegisterStatsRaw },
+                to
+            ) ?? this._emptyReport(from, to)
+        })
 
         this.printerEvent.broadcastEvent(
             {
                 cashRegister: data.cashRegister,
-                report: report[0]
+                report
             },
             "general-closure"
         )
 
-        return report;
+        return [report];
+    }
+
+    // A closure with no orders still prints, with every total at zero
+    private _emptyReport(from: Date, to: Date): ReportWithStats {
+        return {
+            id: `realtime-${to.getTime()}`,
+            timestamp: to,
+            intervalInMinutes: Math.ceil((to.getTime() - from.getTime()) / 60000),
+            totalRevenue: ZERO,
+            totalCashRevenue: ZERO,
+            totalCardRevenue: ZERO,
+            totalOrders: 0,
+            averageCompletionTime: null,
+            categoryStats: [],
+            cashRegisterStats: []
+        }
     }
 }
 

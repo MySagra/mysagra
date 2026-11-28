@@ -1,10 +1,17 @@
 import { getOrders } from "@/actions/orders";
 import { getSettings } from "@/actions/settings";
+import { getCategories } from "@/actions/categories";
+import { getFoods } from "@/actions/foods";
 import { SettingsDataSchema } from "@mysagra/schemas";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { OrdersContent } from "@/components/dashboard/orders/orders-content";
-import { parsePageState, pageStateToQuery } from "@/components/dashboard/orders/advanced-filters";
-import { PaginatedOrders } from "@/lib/api-types";
+import {
+  parsePageState,
+  pageStateToQuery,
+  toOrdersMenu,
+  type OrdersMenuCategory,
+} from "@/components/dashboard/orders/advanced-filters";
+import { Category, Food, PaginatedOrders } from "@/lib/api-types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 export default async function OrdersPage({
@@ -24,6 +31,18 @@ export default async function OrdersPage({
     },
   };
 
+  // Categories and foods for the "contains" filter: without them only that filter is missing
+  const menuPromise: Promise<OrdersMenuCategory[]> = Promise.all([
+    getCategories().catch((error): Category[] => {
+      if (isRedirectError(error)) throw error;
+      return [];
+    }),
+    getFoods().catch((error): Food[] => {
+      if (isRedirectError(error)) throw error;
+      return [];
+    }),
+  ]).then(([categories, foods]) => toOrdersMenu(categories, foods));
+
   try {
     // "today"/date ranges are resolved in the sagra time zone
     const timeZone = await getSettings()
@@ -37,11 +56,12 @@ export default async function OrdersPage({
     if (isRedirectError(error)) throw error;
     // fallback to empty
   }
+  const menu = await menuPromise;
 
   return (
     <>
       <DashboardHeader navKey="orders" />
-      <OrdersContent initialData={ordersData} initialState={pageState} />
+      <OrdersContent initialData={ordersData} initialState={pageState} menu={menu} />
     </>
   );
 }

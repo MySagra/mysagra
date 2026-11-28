@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { format } from "date-fns";
 import { it as itLocale } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
@@ -10,11 +10,15 @@ import {
   CalendarIcon,
   Check,
   Hash,
+  LayoutList,
+  PlusIcon,
   RotateCcw,
   SearchIcon,
   SlidersHorizontal,
   Tag,
   Ticket,
+  UtensilsCrossed,
+  X,
 } from "lucide-react";
 import {
   Dialog,
@@ -31,6 +35,15 @@ import { Switch } from "@/components/ui/switch";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "@/components/ui/command";
 import { useLocale } from "@/contexts/locale-context";
 import { cn } from "@/lib/utils";
 import type { OrderStatus } from "@/lib/api-types";
@@ -38,6 +51,7 @@ import {
   EMPTY_ADVANCED_FILTERS,
   type AdvancedOrderFilters,
   type DatePreset,
+  type OrdersMenuCategory,
   type OrdersSortBy,
   parseYmd,
   toYmd,
@@ -50,16 +64,18 @@ interface OrdersAdvancedSearchDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   filters: AdvancedOrderFilters;
+  menu: OrdersMenuCategory[];
   onApply: (filters: AdvancedOrderFilters) => void;
 }
 
-export function OrdersAdvancedSearchDialog({ open, onOpenChange, filters, onApply }: OrdersAdvancedSearchDialogProps) {
+export function OrdersAdvancedSearchDialog({ open, onOpenChange, filters, menu, onApply }: OrdersAdvancedSearchDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         {/* Content unmounts on close, so the form restarts from the last applied filters */}
         <AdvancedSearchForm
           initial={filters}
+          menu={menu}
           onApply={(f) => {
             onApply(f);
             onOpenChange(false);
@@ -73,10 +89,12 @@ export function OrdersAdvancedSearchDialog({ open, onOpenChange, filters, onAppl
 
 function AdvancedSearchForm({
   initial,
+  menu,
   onApply,
   onCancel,
 }: {
   initial: AdvancedOrderFilters;
+  menu: OrdersMenuCategory[];
   onApply: (filters: AdvancedOrderFilters) => void;
   onCancel: () => void;
 }) {
@@ -208,6 +226,19 @@ function AdvancedSearchForm({
         </div>
       </Field>
 
+      {/* Contained foods / categories */}
+      <Field icon={<UtensilsCrossed className="h-3 w-3" />} label={t.orders.advContains}>
+        <ContainsPicker
+          menu={menu}
+          food={draft.food}
+          category={draft.category}
+          onChange={(food, category) => setDraft((prev) => ({ ...prev, food, category }))}
+        />
+        {draft.food.length > 0 && draft.category.length > 0 && (
+          <p className="text-xs text-muted-foreground">{t.orders.advContainsBothHint}</p>
+        )}
+      </Field>
+
       {/* Creation date */}
       <Field icon={<CalendarIcon className="h-3 w-3" />} label={t.orders.advDate}>
         <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
@@ -326,6 +357,150 @@ function AdvancedSearchForm({
         </Button>
       </DialogFooter>
     </form>
+  );
+}
+
+function ContainsPicker({
+  menu,
+  food,
+  category,
+  onChange,
+}: {
+  menu: OrdersMenuCategory[];
+  food: string[];
+  category: string[];
+  onChange: (food: string[], category: string[]) => void;
+}) {
+  const { t } = useLocale();
+  const [open, setOpen] = useState(false);
+
+  const toggle = (list: string[], id: string) =>
+    list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+
+  // Picking a category drops its single foods: they are already included
+  function toggleCategory(c: OrdersMenuCategory) {
+    if (category.includes(c.id)) {
+      onChange(food, toggle(category, c.id));
+    } else {
+      const own = new Set(c.foods.map((f) => f.id));
+      onChange(food.filter((id) => !own.has(id)), [...category, c.id]);
+    }
+  }
+
+  // The trailing check of CommandItem is replaced by the checkbox on the left
+  const itemClass = "gap-2.5 py-2 [&>svg:last-child]:hidden";
+
+  const selectedCategories = menu.filter((c) => category.includes(c.id));
+  const selectedFoods = menu.flatMap((c) => c.foods).filter((f) => food.includes(f.id));
+
+  const chipClass =
+    "inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border bg-muted/40 pl-2.5 pr-1 text-xs font-medium";
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {selectedCategories.map((c) => (
+        <span key={c.id} className={chipClass}>
+          <LayoutList className="h-3 w-3 shrink-0 text-muted-foreground" />
+          <span className="truncate">{c.name}</span>
+          <RemoveChip
+            label={t.orders.advContainsRemove.replace("{name}", c.name)}
+            onClick={() => onChange(food, toggle(category, c.id))}
+          />
+        </span>
+      ))}
+      {selectedFoods.map((f) => (
+        <span key={f.id} className={chipClass}>
+          <UtensilsCrossed className="h-3 w-3 shrink-0 text-muted-foreground" />
+          <span className="truncate">{f.name}</span>
+          <RemoveChip
+            label={t.orders.advContainsRemove.replace("{name}", f.name)}
+            onClick={() => onChange(toggle(food, f.id), category)}
+          />
+        </span>
+      ))}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button type="button" variant="outline" className="h-8 border-dashed text-xs" disabled={menu.length === 0}>
+            <PlusIcon className="h-3.5 w-3.5" />
+            {t.orders.advContainsAdd}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-80 p-0" align="start">
+          <Command>
+            <CommandInput placeholder={t.orders.advContainsSearch} />
+            <CommandList className="max-h-80">
+              <CommandEmpty>{t.orders.advContainsEmpty}</CommandEmpty>
+              {menu.map((c, i) => {
+                const categoryChecked = category.includes(c.id);
+                return (
+                  <Fragment key={c.id}>
+                    {i > 0 && <CommandSeparator className="my-1" />}
+                    <CommandGroup className="p-0">
+                      {/* The category name is in every value: searching it keeps the whole group */}
+                      <CommandItem
+                        value={`${c.name} ${c.id}`}
+                        onSelect={() => toggleCategory(c)}
+                        className={itemClass}
+                      >
+                        <CheckBox checked={categoryChecked} />
+                        <span className="flex-1 truncate font-semibold">{c.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {categoryChecked
+                            ? t.orders.advContainsWholeCategory
+                            : c.foods.length === 1
+                              ? t.orders.advContainsFoodOne
+                              : t.orders.advContainsFoodCount.replace("{n}", String(c.foods.length))}
+                        </span>
+                      </CommandItem>
+                      {c.foods.map((f) => (
+                        <CommandItem
+                          key={f.id}
+                          value={`${f.name} ${c.name} ${f.id}`}
+                          // the whole category is already in: its foods come with it
+                          disabled={categoryChecked}
+                          onSelect={() => onChange(toggle(food, f.id), category)}
+                          className={cn(itemClass, "pl-8")}
+                        >
+                          <CheckBox checked={categoryChecked || food.includes(f.id)} />
+                          <span className="flex-1 truncate">{f.name}</span>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </Fragment>
+                );
+              })}
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
+function CheckBox({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+        checked ? "border-primary bg-primary text-primary-foreground" : "border-input",
+      )}
+    >
+      {checked && <Check className="size-3" strokeWidth={3} />}
+    </span>
+  );
+}
+
+function RemoveChip({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <X className="h-3 w-3" />
+    </button>
   );
 }
 

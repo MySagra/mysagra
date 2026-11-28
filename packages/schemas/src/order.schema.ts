@@ -154,6 +154,24 @@ export const GetOrdersQuerySchema = z.object({
             description: "Filter by status(es)"
         })
     ),
+    food: z.preprocess(
+        (val) => {
+            if (!val) return undefined;
+            return Array.isArray(val) ? val : [val];
+        },
+        z.array(z.cuid()).optional().meta({
+            description: "Filter orders containing at least one of these food IDs"
+        })
+    ),
+    category: z.preprocess(
+        (val) => {
+            if (!val) return undefined;
+            return Array.isArray(val) ? val : [val];
+        },
+        z.array(z.cuid()).optional().meta({
+            description: "Filter orders containing at least one food from these category IDs"
+        })
+    ),
     dateFrom: z.coerce.date().optional().meta({
         description: "Filter orders created after this date"
     }),

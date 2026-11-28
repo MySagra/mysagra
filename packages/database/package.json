@@ -18,6 +18,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed:test": "tsx src/tests/seed.test.ts",
     "db:seed:orders": "tsx src/tests/seed.orders.ts",
+    "db:seed:order-filters": "tsx src/tests/seed.order-filters.ts",
     "studio": "prisma studio"
   },
   "devDependencies": {

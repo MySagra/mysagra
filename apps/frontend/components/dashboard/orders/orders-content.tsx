@@ -11,9 +11,11 @@ import {
   countActiveFilters,
   loadStoredFilters,
   pageStateToQuery,
+  pruneMenuFilters,
   pageStateToSearchParams,
   storeFilters,
   type AdvancedOrderFilters,
+  type OrdersMenuCategory,
   type OrdersPageState,
 } from "./advanced-filters";
 import { getOrders } from "@/actions/orders";
@@ -27,9 +29,11 @@ interface OrdersContentProps {
   initialData: PaginatedOrders;
   /** Page state parsed from the URL by the server page (same filters as initialData) */
   initialState: OrdersPageState;
+  /** Categories and foods for the "contains" filter */
+  menu: OrdersMenuCategory[];
 }
 
-export function OrdersContent({ initialData, initialState }: OrdersContentProps) {
+export function OrdersContent({ initialData, initialState, menu }: OrdersContentProps) {
   const { t } = useLocale();
   const timezone = useTimezone();
   const [orders, setOrders] = useState<OrderListResponse[]>(
@@ -56,7 +60,8 @@ export function OrdersContent({ initialData, initialState }: OrdersContentProps)
   useEffect(() => {
     if (initialState.advanced) return;
     const stored = loadStoredFilters();
-    if (stored) setDialogFilters(stored);
+    if (stored) setDialogFilters(pruneMenuFilters(stored, menu));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialState.advanced]);
 
   async function loadOrders(state: OrdersPageState) {
@@ -128,6 +133,7 @@ export function OrdersContent({ initialData, initialState }: OrdersContentProps)
           onOpenAdvanced={() => setAdvancedOpen(true)}
           advancedActive={advancedActive}
           advancedFilters={shownFilters}
+          menu={menu}
           advancedCount={countActiveFilters(shownFilters)}
           onClearAdvanced={handleClearAdvanced}
           onRefresh={handleRefresh}
@@ -151,6 +157,7 @@ export function OrdersContent({ initialData, initialState }: OrdersContentProps)
         open={advancedOpen}
         onOpenChange={setAdvancedOpen}
         filters={shownFilters}
+        menu={menu}
         onApply={handleApplyAdvanced}
       />
     </div>

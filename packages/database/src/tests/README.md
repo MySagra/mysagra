@@ -47,6 +47,18 @@ pnpm --filter @mysagra/database db:seed:orders
 # runs: tsx src/tests/seed.orders.ts
 ```
 
+### Order filters seed
+
+Adds three test categories, five foods and eight orders (display codes `FT1`…`FT8`)
+with known content, to check the `food` and `category` filters of `GET /v1/orders`.
+It can be re-run: it removes the data of its previous run first. At the end it prints,
+for each filter, the URL to call and the display codes it must return.
+
+```bash
+pnpm --filter @mysagra/database db:seed:order-filters
+# runs: tsx src/tests/seed.order-filters.ts
+```
+
 ## Running from inside the package
 
 If you `cd packages/database` you can drop the filter:
@@ -54,6 +66,7 @@ If you `cd packages/database` you can drop the filter:
 ```bash
 pnpm db:seed:test
 pnpm db:seed:orders
+pnpm db:seed:order-filters
 ```
 
 ## Running a script directly
@@ -63,6 +76,7 @@ Any seed script can be launched directly with `tsx`:
 ```bash
 tsx src/tests/seed.test.ts
 tsx src/tests/seed.orders.ts
+tsx src/tests/seed.order-filters.ts
 ```
 
 ## Tuning the generated volume

@@ -386,6 +386,18 @@ class OrdersService {
             where.createdAt = { gte: queryParams.dateFrom, lte: queryParams.dateTo };
         }
 
+        // any of the values within a filter, every filter across them
+        const itemFilters: Prisma.OrderWhereInput[] = [];
+        if (queryParams.food?.length) {
+            itemFilters.push({ orderItems: { some: { foodId: { in: queryParams.food } } } });
+        }
+        if (queryParams.category?.length) {
+            itemFilters.push({ orderItems: { some: { food: { categoryId: { in: queryParams.category } } } } });
+        }
+        if (itemFilters.length) {
+            where.AND = itemFilters;
+        }
+
         // confirmedAt and completedAt live on the confirmation
         const orderBy: Prisma.OrderOrderByWithRelationInput = queryParams.sortBy === 'createdAt'
             ? { createdAt: 'desc' }
