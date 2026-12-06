@@ -25,6 +25,8 @@ export function flattenOrder<O extends FlattenableOrder>(order: O) {
             confirmedAt: null,
             completedAt: null,
             paymentMethod: null,
+            manualDiscount: new Prisma.Decimal(0),
+            campaignDiscount: new Prisma.Decimal(0),
             discount: new Prisma.Decimal(0),
             total: base.subTotal.add(base.surcharge),
             userId: null,
@@ -33,5 +35,7 @@ export function flattenOrder<O extends FlattenableOrder>(order: O) {
     }
 
     const { orderId: _orderId, ...confirmation } = confirmedOrder as NonNullable<O["confirmedOrder"]>;
-    return { ...base, ...confirmation };
+    // the API exposes the total discount, the DB stores its two components
+    const discount = (confirmation.manualDiscount ?? new Prisma.Decimal(0)).add(confirmation.campaignDiscount ?? 0);
+    return { ...base, ...confirmation, discount };
 }

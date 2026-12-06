@@ -398,6 +398,8 @@ export const ModelName = {
   ConfirmedOrder: 'ConfirmedOrder',
   OrderStationStatus: 'OrderStationStatus',
   OrderItem: 'OrderItem',
+  DiscountCampaign: 'DiscountCampaign',
+  DiscountCode: 'DiscountCode',
   Station: 'Station',
   Printer: 'Printer',
   CashRegister: 'CashRegister',
@@ -423,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "user" | "session" | "apiKey" | "banner" | "orderInstruction" | "category" | "ingredient" | "food" | "foodIngredient" | "order" | "confirmedOrder" | "orderStationStatus" | "orderItem" | "station" | "printer" | "cashRegister" | "display" | "report" | "cashRegisterStats" | "categoryStats" | "foodStats" | "sagra" | "settings"
+    modelProps: "role" | "user" | "session" | "apiKey" | "banner" | "orderInstruction" | "category" | "ingredient" | "food" | "foodIngredient" | "order" | "confirmedOrder" | "orderStationStatus" | "orderItem" | "discountCampaign" | "discountCode" | "station" | "printer" | "cashRegister" | "display" | "report" | "cashRegisterStats" | "categoryStats" | "foodStats" | "sagra" | "settings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1351,6 +1353,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DiscountCampaign: {
+      payload: Prisma.$DiscountCampaignPayload<ExtArgs>
+      fields: Prisma.DiscountCampaignFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DiscountCampaignFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCampaignPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DiscountCampaignFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCampaignPayload>
+        }
+        findFirst: {
+          args: Prisma.DiscountCampaignFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCampaignPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DiscountCampaignFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCampaignPayload>
+        }
+        findMany: {
+          args: Prisma.DiscountCampaignFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCampaignPayload>[]
+        }
+        create: {
+          args: Prisma.DiscountCampaignCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCampaignPayload>
+        }
+        createMany: {
+          args: Prisma.DiscountCampaignCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.DiscountCampaignDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCampaignPayload>
+        }
+        update: {
+          args: Prisma.DiscountCampaignUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCampaignPayload>
+        }
+        deleteMany: {
+          args: Prisma.DiscountCampaignDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DiscountCampaignUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.DiscountCampaignUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCampaignPayload>
+        }
+        aggregate: {
+          args: Prisma.DiscountCampaignAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDiscountCampaign>
+        }
+        groupBy: {
+          args: Prisma.DiscountCampaignGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DiscountCampaignGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DiscountCampaignCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DiscountCampaignCountAggregateOutputType> | number
+        }
+      }
+    }
+    DiscountCode: {
+      payload: Prisma.$DiscountCodePayload<ExtArgs>
+      fields: Prisma.DiscountCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DiscountCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DiscountCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        findFirst: {
+          args: Prisma.DiscountCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DiscountCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        findMany: {
+          args: Prisma.DiscountCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>[]
+        }
+        create: {
+          args: Prisma.DiscountCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        createMany: {
+          args: Prisma.DiscountCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.DiscountCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        update: {
+          args: Prisma.DiscountCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.DiscountCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DiscountCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.DiscountCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        aggregate: {
+          args: Prisma.DiscountCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDiscountCode>
+        }
+        groupBy: {
+          args: Prisma.DiscountCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DiscountCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DiscountCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DiscountCodeCountAggregateOutputType> | number
+        }
+      }
+    }
     Station: {
       payload: Prisma.$StationPayload<ExtArgs>
       fields: Prisma.StationFieldRefs
@@ -2192,7 +2326,8 @@ export const ConfirmedOrderScalarFieldEnum = {
   completedAt: 'completedAt',
   ticketNumber: 'ticketNumber',
   paymentMethod: 'paymentMethod',
-  discount: 'discount',
+  manualDiscount: 'manualDiscount',
+  campaignDiscount: 'campaignDiscount',
   total: 'total',
   userId: 'userId',
   cashRegisterId: 'cashRegisterId'
@@ -2224,6 +2359,33 @@ export const OrderItemScalarFieldEnum = {
 } as const
 
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
+
+
+export const DiscountCampaignScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  type: 'type',
+  value: 'value',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DiscountCampaignScalarFieldEnum = (typeof DiscountCampaignScalarFieldEnum)[keyof typeof DiscountCampaignScalarFieldEnum]
+
+
+export const DiscountCodeScalarFieldEnum = {
+  code: 'code',
+  campaignId: 'campaignId',
+  orderId: 'orderId',
+  redeemAt: 'redeemAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DiscountCodeScalarFieldEnum = (typeof DiscountCodeScalarFieldEnum)[keyof typeof DiscountCodeScalarFieldEnum]
 
 
 export const StationScalarFieldEnum = {
@@ -2503,6 +2665,24 @@ export const OrderItemOrderByRelevanceFieldEnum = {
 export type OrderItemOrderByRelevanceFieldEnum = (typeof OrderItemOrderByRelevanceFieldEnum)[keyof typeof OrderItemOrderByRelevanceFieldEnum]
 
 
+export const DiscountCampaignOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description'
+} as const
+
+export type DiscountCampaignOrderByRelevanceFieldEnum = (typeof DiscountCampaignOrderByRelevanceFieldEnum)[keyof typeof DiscountCampaignOrderByRelevanceFieldEnum]
+
+
+export const DiscountCodeOrderByRelevanceFieldEnum = {
+  code: 'code',
+  campaignId: 'campaignId',
+  orderId: 'orderId'
+} as const
+
+export type DiscountCodeOrderByRelevanceFieldEnum = (typeof DiscountCodeOrderByRelevanceFieldEnum)[keyof typeof DiscountCodeOrderByRelevanceFieldEnum]
+
+
 export const StationOrderByRelevanceFieldEnum = {
   id: 'id',
   name: 'name'
@@ -2680,6 +2860,13 @@ export type EnumPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'DiscountType'
+ */
+export type EnumDiscountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscountType'>
+    
+
+
+/**
  * Reference to a field of type 'PrinterStatus'
  */
 export type EnumPrinterStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PrinterStatus'>
@@ -2822,6 +3009,8 @@ export type GlobalOmitConfig = {
   confirmedOrder?: Prisma.ConfirmedOrderOmit
   orderStationStatus?: Prisma.OrderStationStatusOmit
   orderItem?: Prisma.OrderItemOmit
+  discountCampaign?: Prisma.DiscountCampaignOmit
+  discountCode?: Prisma.DiscountCodeOmit
   station?: Prisma.StationOmit
   printer?: Prisma.PrinterOmit
   cashRegister?: Prisma.CashRegisterOmit

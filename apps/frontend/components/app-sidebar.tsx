@@ -28,6 +28,7 @@ import {
   BarChart3,
   UtensilsIcon,
   MonitorIcon,
+  TicketPercentIcon,
 } from "lucide-react"
 import { useLocale } from "@/contexts/locale-context"
 
@@ -74,6 +75,9 @@ export function AppSidebar({ user, userRole, ...props }: AppSidebarProps) {
             url: "/dashboard/orders",
             icon: ClipboardListIcon,
           }]
+        : []),
+      ...(isAdmin
+        ? [{ title: t.nav.discounts, url: "/dashboard/discounts", icon: TicketPercentIcon }]
         : []),
     ],
     // banners and order instructions in one place

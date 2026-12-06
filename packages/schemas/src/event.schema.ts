@@ -20,6 +20,7 @@ const eventName = z.enum([
     "open-drawer",
     "settings-update",
     "display-update",
+    "print-discount-codes",
 ]).meta({
     id: "EventName",
     description: "Type of event",

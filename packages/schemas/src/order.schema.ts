@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { decimalString } from './common.schema'
+import { DiscountCodeSchema } from './discount.schema'
 
 export const OrderStatusSchema = z.enum(["PENDING", "CONFIRMED", "PARTIAL", "COMPLETED", "PICKED_UP", "CANCELLED"]).meta({
     id: "OrderStatus",
@@ -70,7 +71,11 @@ const ConfirmationDataSchema = z.object({
         description: "Cash register processing the order"
     }),
     discount: z.number().min(0).default(0).meta({
-        description: "Discount amount applied"
+        description: "Manual discount applied by the operator (the discount code amount is computed by the server)"
+    }),
+    discountCode: DiscountCodeSchema.optional().meta({
+        description: "Single-use discount code to redeem, its amount is computed by the server and applied before the manual discount",
+        example: "X4HD-ZYT6"
     }),
     customer: z.string().min(1).nullish().meta({
         description: "Updated customer name (null removes it)",
@@ -236,7 +241,9 @@ export const OrderResponseSchema = z.object({
     }),
     subTotal: decimalString("Sub-total before discounts/charges"),
     total: decimalString("Final total amount"),
-    discount: decimalString("Total discount applied"),
+    discount: decimalString("Total discount applied (manualDiscount + campaignDiscount)"),
+    manualDiscount: decimalString("Discount applied by the operator"),
+    campaignDiscount: decimalString("Discount computed from the redeemed discount code"),
     surcharge: decimalString("Total additional charges"),
     paymentMethod: PaymentMethodSchema.nullish().meta({
         description: "Payment method used"
@@ -314,7 +321,9 @@ export const OrderDetailResponseSchema = z.object({
     completedAt: z.date().nullish().meta({ description: "Timestamp when order was completed" }),
     subTotal: decimalString("Sub-total before discounts/surcharges"),
     total: decimalString("Final total amount"),
-    discount: decimalString("Total discount applied"),
+    discount: decimalString("Total discount applied (manualDiscount + campaignDiscount)"),
+    manualDiscount: decimalString("Discount applied by the operator"),
+    campaignDiscount: decimalString("Discount computed from the redeemed discount code"),
     surcharge: decimalString("Total surcharge applied"),
     paymentMethod: PaymentMethodSchema.nullish().meta({ description: "Payment method used" }),
     userId: z.string().nullish().meta({ description: "ID of the user who confirmed the order" }),

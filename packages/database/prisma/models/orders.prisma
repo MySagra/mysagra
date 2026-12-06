@@ -30,6 +30,7 @@ model Order {
 
   orderItems     OrderItem[]
   confirmedOrder ConfirmedOrder?
+  discountCode   DiscountCode?
 
   @@index([status, createdAt])
   @@map("orders")
@@ -43,10 +44,11 @@ model ConfirmedOrder {
   confirmedAt DateTime  @default(now())
   completedAt DateTime?
 
-  ticketNumber  Int
-  paymentMethod PaymentMethod
-  discount      Decimal       @default(0) @db.Decimal(10, 2)
-  total         Decimal       @db.Decimal(10, 2)
+  ticketNumber     Int
+  paymentMethod    PaymentMethod
+  manualDiscount   Decimal       @default(0) @db.Decimal(10, 2) // applied by the operator
+  campaignDiscount Decimal       @default(0) @db.Decimal(10, 2) // computed from the redeemed discount code
+  total            Decimal       @db.Decimal(10, 2)
 
   userId String?
   user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -94,4 +96,38 @@ model OrderItem {
 
   @@unique([orderId, foodId, notes], name: "unique_order_food_notes")
   @@map("order_items")
+}
+
+enum DiscountType {
+  FIXED
+  PERCENT
+}
+
+model DiscountCampaign {
+  id          String       @id @default(cuid())
+  name        String       @db.VarChar(100)
+  description String?      @db.VarChar(250)
+  type        DiscountType
+  value       Decimal      @db.Decimal(10, 2)
+  validFrom   DateTime?
+  validTo     DateTime?
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  codes DiscountCode[]
+  @@map("discount_campaigns")
+}
+
+model DiscountCode {
+  code       String           @id
+  campaignId String
+  campaign   DiscountCampaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  orderId    String?          @unique
+  order      Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  redeemAt   DateTime?
+  createdAt  DateTime         @default(now())
+
+  @@index([campaignId])
+  @@map("discount_codes")
 }

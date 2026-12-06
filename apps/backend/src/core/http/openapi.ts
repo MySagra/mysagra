@@ -47,6 +47,7 @@ export function generateOpenApiDocument() {
             { name: 'Foods' },
             { name: 'Ingredients' },
             { name: 'Orders' },
+            { name: 'Discounts'},
             { name: 'Printers' },
             { name: 'Displays' },
             { name: 'CashRegisters' },

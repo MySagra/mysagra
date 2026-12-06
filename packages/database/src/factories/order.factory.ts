@@ -9,7 +9,7 @@ export interface CreateOrderInput {
   status?: OrderStatus;
   paymentMethod?: PaymentMethod | null;
   subTotal: number;
-  discount?: number;
+  manualDiscount?: number;
   surcharge?: number;
   total: number;
   userId?: string | null;
@@ -104,7 +104,7 @@ export async function createOrder(
     ? {
       ticketNumber: input.ticketNumber ?? faker.number.int({ min: 1, max: 999 }),
       paymentMethod: input.paymentMethod ?? faker.helpers.arrayElement(["CASH", "CARD"] as const),
-      discount: input.discount ?? 0,
+      manualDiscount: input.manualDiscount ?? 0,
       total: input.total,
       userId: input.userId ?? null,
       cashRegisterId: input.cashRegisterId ?? null,

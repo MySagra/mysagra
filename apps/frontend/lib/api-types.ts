@@ -298,6 +298,24 @@ export interface Banner {
   image: string | null;
 }
 
+// Discount campaigns
+export type DiscountType = "FIXED" | "PERCENT";
+
+export interface DiscountCampaignRequest {
+  name: string;
+  description: string | null;
+  validFrom: string | null;
+  validTo: string | null;
+  active: boolean;
+}
+
+// type and value can be set only on creation
+export interface CreateDiscountCampaignRequest extends DiscountCampaignRequest {
+  type: DiscountType;
+  value: number;
+  codesQuantity: number;
+}
+
 // Order Instructions
 export interface OrderInstruction {
   id: string;
@@ -326,6 +344,11 @@ export const API_ENDPOINTS = {
   DISPLAYS: {
     ALL: "/v1/displays",
     BY_ID: (id: string) => `/v1/displays/${id}`,
+  },
+  DISCOUNT_CAMPAIGNS: {
+    ALL: "/v1/discount-campaigns",
+    BY_ID: (id: string) => `/v1/discount-campaigns/${id}`,
+    PRINT: (id: string) => `/v1/discount-campaigns/${id}/print`,
   },
   CATEGORIES: {
     ALL: "/v1/categories",

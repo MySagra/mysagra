@@ -67,7 +67,7 @@ export default async function middleware(req: NextRequest) {
 
   // Maintainer non può accedere agli utenti
   if (isLoggedIn && role === "maintainer") {
-    const restricted = ["/dashboard/users", "/dashboard/api-keys", "/dashboard/settings"];
+    const restricted = ["/dashboard/users", "/dashboard/api-keys", "/dashboard/settings", "/dashboard/discounts"];
     if (restricted.some((p) => pathname.startsWith(p))) {
       return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
     }

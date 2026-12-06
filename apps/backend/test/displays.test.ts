@@ -129,7 +129,7 @@ describe("display schemas", () => {
 
     it("accepts a null alert and rejects one longer than the column", () => {
         expect(PatchDisplaySchema.parse({ alert: null })).toEqual({ alert: null });
-        expect(PatchDisplaySchema.safeParse({ alert: "x".repeat(192) }).success).toBe(false);
+        expect(PatchDisplaySchema.safeParse({ alert: "x".repeat(251) }).success).toBe(false);
     });
 
     it("accepts partial settings on patch", () => {

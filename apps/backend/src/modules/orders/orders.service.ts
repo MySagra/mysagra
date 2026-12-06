@@ -13,6 +13,7 @@ import { redisConnection } from "@/lib/redis";
 import { BadRequestError, NotFoundError } from "@/common/errors";
 import { displayCodeGenerator } from "@/lib/displayCodeGenerator";
 import { flattenOrder } from "./orders.mapper";
+import { discountsService } from "../discounts/discounts.service";
 
 type Decimal = Prisma.Decimal;
 type DbClient = Prisma.TransactionClient;
@@ -231,13 +232,29 @@ class OrdersService {
         };
     }
 
-    // discount and total belong to the confirmation (confirmed_orders), subTotal and surcharge to the order
-    private _computeTotals(subTotal: Decimal, surcharge: Decimal, discount: DecimalInput = 0) {
-        const discountAmount = money(discount);
+    // discounts and total belong to the confirmation (confirmed_orders), subTotal and surcharge to the order
+    private _computeTotals(subTotal: Decimal, surcharge: Decimal, manualDiscount: DecimalInput = 0, campaignDiscount: DecimalInput = 0) {
+        const manualAmount = money(manualDiscount);
+        const campaignAmount = money(campaignDiscount);
         return {
-            discount: discountAmount,
-            total: Prisma.Decimal.max(subTotal.add(surcharge).sub(discountAmount), ZERO)
+            manualDiscount: manualAmount,
+            campaignDiscount: campaignAmount,
+            total: Prisma.Decimal.max(subTotal.add(surcharge).sub(manualAmount).sub(campaignAmount), ZERO)
         };
+    }
+
+    // The code discount is applied first, on the whole order (items + surcharge), and never exceeds it.
+    // Throws when the code can't be redeemed.
+    private async _campaignDiscount(code: string | undefined, subTotal: Decimal, surcharge: Decimal, tx: DbClient = prisma) {
+        if (!code) return ZERO;
+
+        const { campaign } = await discountsService.validateCode(code, tx);
+        const gross = subTotal.add(surcharge);
+        const amount = campaign.type === "PERCENT"
+            ? money(gross.mul(campaign.value).div(100))
+            : money(campaign.value);
+
+        return Prisma.Decimal.min(amount, gross);
     }
 
     // Orders whose foods have no pickup station have nothing to prepare, so they complete immediately.
@@ -361,7 +378,9 @@ class OrdersService {
 
         const confirmedWhere: Prisma.ConfirmedOrderWhereInput = {
             ticketNumber: queryParams.ticketNumber,
-            discount: queryParams.onlyDiscounted ? { gt: 0 } : undefined
+            OR: queryParams.onlyDiscounted
+                ? [{ manualDiscount: { gt: 0 } }, { campaignDiscount: { gt: 0 } }]
+                : undefined
         };
 
         const where: Prisma.OrderWhereInput = {
@@ -503,6 +522,8 @@ class OrdersService {
         const { orderItems, confirm } = input;
 
         const priced = await this._priceItems(orderItems, Boolean(confirm));
+        // validated before taking a ticket number, so an invalid code doesn't burn one
+        const campaignDiscount = await this._campaignDiscount(confirm?.discountCode, priced.subTotal, priced.surcharge);
         const status: OrderStatus = confirm ? this._confirmedStatus(priced.stationIds.length > 0) : 'PENDING';
         const ticketNumber = confirm ? await this._getNextTicketNumber() : null;
 
@@ -515,15 +536,16 @@ class OrdersService {
                 // recorded from the authenticated session, never from the client body
                 userId: actingUserId ?? null,
                 cashRegisterId: confirm.cashRegisterId,
-                ...this._computeTotals(priced.subTotal, priced.surcharge, confirm.discount),
+                ...this._computeTotals(priced.subTotal, priced.surcharge, confirm.discount, campaignDiscount),
                 orderStationStates: {
                     createMany: { data: priced.stationIds.map(stationId => ({ stationId, status })) }
                 }
             }
             : undefined;
 
-        const createdOrder = flattenOrder(await this._withDisplayCode(displayCode =>
-            prisma.order.create({
+        // the code is claimed in the same transaction: if it was redeemed meanwhile, the order isn't created
+        const createdOrder = flattenOrder(await this._withDisplayCode(displayCode => prisma.$transaction(async (tx) => {
+            const order = await tx.order.create({
                 data: {
                     displayCode,
                     table: input.table ?? null,
@@ -537,8 +559,14 @@ class OrdersService {
                     confirmedOrder: confirmedOrder ? { create: confirmedOrder } : undefined
                 },
                 include: orderWithItemsInclude
-            })
-        ));
+            });
+
+            if (confirm?.discountCode) {
+                await discountsService.claimCode(tx, confirm.discountCode, order.id);
+            }
+
+            return order;
+        })));
 
         if (confirm) {
             this._broadcastConfirmedOrder(createdOrder, priced.stationIds);
@@ -601,6 +629,11 @@ class OrdersService {
                 stationIds = [...stations] as string[];
             }
 
+            const campaignDiscount = await this._campaignDiscount(confirm.discountCode, subTotal, surcharge, tx);
+            if (confirm.discountCode) {
+                await discountsService.claimCode(tx, confirm.discountCode, orderId);
+            }
+
             const status = this._confirmedStatus(stationIds.length > 0);
 
             const order = await tx.order.update({
@@ -620,7 +653,7 @@ class OrdersService {
                             // recorded from the authenticated session, never from the client body
                 userId: actingUserId ?? null,
                             cashRegisterId: confirm.cashRegisterId,
-                            ...this._computeTotals(subTotal, surcharge, confirm.discount),
+                            ...this._computeTotals(subTotal, surcharge, confirm.discount, campaignDiscount),
                             orderStationStates: {
                                 createMany: { data: stationIds.map(stationId => ({ stationId, status })) }
                             }
@@ -713,6 +746,8 @@ class OrdersService {
             }
 
             await this._updateReportsOnOrderCancellation(tx, order);
+            // the campaignDiscount stays on the confirmation as history, the code can be used again
+            await discountsService.releaseCode(tx, id);
 
             const cancelledOrder = flattenOrder(await tx.order.update({
                 where: { id },

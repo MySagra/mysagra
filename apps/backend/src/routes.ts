@@ -17,6 +17,7 @@ import { reportModule } from "@/modules/report/report.route";
 import { orderInstructionsModule } from "@/modules/order-instructions/order-instruction.route";
 import { stationsModule } from "@/modules/station/stations.route";
 import { displaysModule } from "@/modules/displays/displays.route";
+import { discountsModule, discountCodesModule } from "@/modules/discounts/discounts.route";
 import { setupModule } from "@/modules/setup/setup.route";
 
 export default registerModules([
@@ -37,5 +38,7 @@ export default registerModules([
     orderInstructionsModule,
     stationsModule,
     displaysModule,
+    discountsModule,
+    discountCodesModule,
     setupModule,
 ]);

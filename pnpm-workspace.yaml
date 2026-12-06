@@ -37,6 +37,7 @@ allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': true
   bcrypt: true
+  core-js: false
   esbuild: true
   msgpackr-extract: false
   prisma: true

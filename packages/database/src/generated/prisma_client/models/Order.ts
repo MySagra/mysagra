@@ -254,6 +254,7 @@ export type OrderWhereInput = {
   surcharge?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemListRelationFilter
   confirmedOrder?: Prisma.XOR<Prisma.ConfirmedOrderNullableScalarRelationFilter, Prisma.ConfirmedOrderWhereInput> | null
+  discountCode?: Prisma.XOR<Prisma.DiscountCodeNullableScalarRelationFilter, Prisma.DiscountCodeWhereInput> | null
 }
 
 export type OrderOrderByWithRelationInput = {
@@ -268,6 +269,7 @@ export type OrderOrderByWithRelationInput = {
   surcharge?: Prisma.SortOrder
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
   confirmedOrder?: Prisma.ConfirmedOrderOrderByWithRelationInput
+  discountCode?: Prisma.DiscountCodeOrderByWithRelationInput
   _relevance?: Prisma.OrderOrderByRelevanceInput
 }
 
@@ -286,6 +288,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   surcharge?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemListRelationFilter
   confirmedOrder?: Prisma.XOR<Prisma.ConfirmedOrderNullableScalarRelationFilter, Prisma.ConfirmedOrderWhereInput> | null
+  discountCode?: Prisma.XOR<Prisma.DiscountCodeNullableScalarRelationFilter, Prisma.DiscountCodeWhereInput> | null
 }, "id" | "displayCode">
 
 export type OrderOrderByWithAggregationInput = {
@@ -332,6 +335,7 @@ export type OrderCreateInput = {
   surcharge?: runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   confirmedOrder?: Prisma.ConfirmedOrderCreateNestedOneWithoutOrderInput
+  discountCode?: Prisma.DiscountCodeCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateInput = {
@@ -346,6 +350,7 @@ export type OrderUncheckedCreateInput = {
   surcharge?: runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
   confirmedOrder?: Prisma.ConfirmedOrderUncheckedCreateNestedOneWithoutOrderInput
+  discountCode?: Prisma.DiscountCodeUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUpdateInput = {
@@ -360,6 +365,7 @@ export type OrderUpdateInput = {
   surcharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   confirmedOrder?: Prisma.ConfirmedOrderUpdateOneWithoutOrderNestedInput
+  discountCode?: Prisma.DiscountCodeUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateInput = {
@@ -374,6 +380,7 @@ export type OrderUncheckedUpdateInput = {
   surcharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   confirmedOrder?: Prisma.ConfirmedOrderUncheckedUpdateOneWithoutOrderNestedInput
+  discountCode?: Prisma.DiscountCodeUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateManyInput = {
@@ -469,6 +476,11 @@ export type OrderScalarRelationFilter = {
   isNot?: Prisma.OrderWhereInput
 }
 
+export type OrderNullableScalarRelationFilter = {
+  is?: Prisma.OrderWhereInput | null
+  isNot?: Prisma.OrderWhereInput | null
+}
+
 export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
 }
@@ -501,6 +513,22 @@ export type OrderUpdateOneRequiredWithoutOrderItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutOrderItemsInput, Prisma.OrderUpdateWithoutOrderItemsInput>, Prisma.OrderUncheckedUpdateWithoutOrderItemsInput>
 }
 
+export type OrderCreateNestedOneWithoutDiscountCodeInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutDiscountCodeInput, Prisma.OrderUncheckedCreateWithoutDiscountCodeInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutDiscountCodeInput
+  connect?: Prisma.OrderWhereUniqueInput
+}
+
+export type OrderUpdateOneWithoutDiscountCodeNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutDiscountCodeInput, Prisma.OrderUncheckedCreateWithoutDiscountCodeInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutDiscountCodeInput
+  upsert?: Prisma.OrderUpsertWithoutDiscountCodeInput
+  disconnect?: Prisma.OrderWhereInput | boolean
+  delete?: Prisma.OrderWhereInput | boolean
+  connect?: Prisma.OrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutDiscountCodeInput, Prisma.OrderUpdateWithoutDiscountCodeInput>, Prisma.OrderUncheckedUpdateWithoutDiscountCodeInput>
+}
+
 export type OrderCreateWithoutConfirmedOrderInput = {
   id?: string
   displayCode: string
@@ -512,6 +540,7 @@ export type OrderCreateWithoutConfirmedOrderInput = {
   subTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   surcharge?: runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  discountCode?: Prisma.DiscountCodeCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutConfirmedOrderInput = {
@@ -525,6 +554,7 @@ export type OrderUncheckedCreateWithoutConfirmedOrderInput = {
   subTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   surcharge?: runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  discountCode?: Prisma.DiscountCodeUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutConfirmedOrderInput = {
@@ -554,6 +584,7 @@ export type OrderUpdateWithoutConfirmedOrderInput = {
   subTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   surcharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  discountCode?: Prisma.DiscountCodeUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutConfirmedOrderInput = {
@@ -567,6 +598,7 @@ export type OrderUncheckedUpdateWithoutConfirmedOrderInput = {
   subTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   surcharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  discountCode?: Prisma.DiscountCodeUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutOrderItemsInput = {
@@ -580,6 +612,7 @@ export type OrderCreateWithoutOrderItemsInput = {
   subTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   surcharge?: runtime.Decimal | runtime.DecimalJsLike | number | string
   confirmedOrder?: Prisma.ConfirmedOrderCreateNestedOneWithoutOrderInput
+  discountCode?: Prisma.DiscountCodeCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutOrderItemsInput = {
@@ -593,6 +626,7 @@ export type OrderUncheckedCreateWithoutOrderItemsInput = {
   subTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   surcharge?: runtime.Decimal | runtime.DecimalJsLike | number | string
   confirmedOrder?: Prisma.ConfirmedOrderUncheckedCreateNestedOneWithoutOrderInput
+  discountCode?: Prisma.DiscountCodeUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutOrderItemsInput = {
@@ -622,6 +656,7 @@ export type OrderUpdateWithoutOrderItemsInput = {
   subTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   surcharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   confirmedOrder?: Prisma.ConfirmedOrderUpdateOneWithoutOrderNestedInput
+  discountCode?: Prisma.DiscountCodeUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutOrderItemsInput = {
@@ -634,6 +669,79 @@ export type OrderUncheckedUpdateWithoutOrderItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   surcharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  confirmedOrder?: Prisma.ConfirmedOrderUncheckedUpdateOneWithoutOrderNestedInput
+  discountCode?: Prisma.DiscountCodeUncheckedUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderCreateWithoutDiscountCodeInput = {
+  id?: string
+  displayCode: string
+  table?: string | null
+  customer?: string | null
+  status?: $Enums.OrderStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  surcharge?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  confirmedOrder?: Prisma.ConfirmedOrderCreateNestedOneWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutDiscountCodeInput = {
+  id?: string
+  displayCode: string
+  table?: string | null
+  customer?: string | null
+  status?: $Enums.OrderStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  surcharge?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  confirmedOrder?: Prisma.ConfirmedOrderUncheckedCreateNestedOneWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutDiscountCodeInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutDiscountCodeInput, Prisma.OrderUncheckedCreateWithoutDiscountCodeInput>
+}
+
+export type OrderUpsertWithoutDiscountCodeInput = {
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutDiscountCodeInput, Prisma.OrderUncheckedUpdateWithoutDiscountCodeInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutDiscountCodeInput, Prisma.OrderUncheckedCreateWithoutDiscountCodeInput>
+  where?: Prisma.OrderWhereInput
+}
+
+export type OrderUpdateToOneWithWhereWithoutDiscountCodeInput = {
+  where?: Prisma.OrderWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutDiscountCodeInput, Prisma.OrderUncheckedUpdateWithoutDiscountCodeInput>
+}
+
+export type OrderUpdateWithoutDiscountCodeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCode?: Prisma.StringFieldUpdateOperationsInput | string
+  table?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  surcharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  orderItems?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  confirmedOrder?: Prisma.ConfirmedOrderUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutDiscountCodeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayCode?: Prisma.StringFieldUpdateOperationsInput | string
+  table?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  surcharge?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   confirmedOrder?: Prisma.ConfirmedOrderUncheckedUpdateOneWithoutOrderNestedInput
 }
 
@@ -680,6 +788,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   surcharge?: boolean
   orderItems?: boolean | Prisma.Order$orderItemsArgs<ExtArgs>
   confirmedOrder?: boolean | Prisma.Order$confirmedOrderArgs<ExtArgs>
+  discountCode?: boolean | Prisma.Order$discountCodeArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
@@ -701,6 +810,7 @@ export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orderItems?: boolean | Prisma.Order$orderItemsArgs<ExtArgs>
   confirmedOrder?: boolean | Prisma.Order$confirmedOrderArgs<ExtArgs>
+  discountCode?: boolean | Prisma.Order$discountCodeArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -709,6 +819,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
     confirmedOrder: Prisma.$ConfirmedOrderPayload<ExtArgs> | null
+    discountCode: Prisma.$DiscountCodePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1062,6 +1173,7 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   orderItems<T extends Prisma.Order$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   confirmedOrder<T extends Prisma.Order$confirmedOrderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$confirmedOrderArgs<ExtArgs>>): Prisma.Prisma__ConfirmedOrderClient<runtime.Types.Result.GetResult<Prisma.$ConfirmedOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  discountCode<T extends Prisma.Order$discountCodeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$discountCodeArgs<ExtArgs>>): Prisma.Prisma__DiscountCodeClient<runtime.Types.Result.GetResult<Prisma.$DiscountCodePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1483,6 +1595,25 @@ export type Order$confirmedOrderArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.ConfirmedOrderInclude<ExtArgs> | null
   where?: Prisma.ConfirmedOrderWhereInput
+}
+
+/**
+ * Order.discountCode
+ */
+export type Order$discountCodeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DiscountCode
+   */
+  select?: Prisma.DiscountCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DiscountCode
+   */
+  omit?: Prisma.DiscountCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DiscountCodeInclude<ExtArgs> | null
+  where?: Prisma.DiscountCodeWhereInput
 }
 
 /**

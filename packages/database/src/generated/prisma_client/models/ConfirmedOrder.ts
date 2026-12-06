@@ -28,13 +28,15 @@ export type AggregateConfirmedOrder = {
 
 export type ConfirmedOrderAvgAggregateOutputType = {
   ticketNumber: number | null
-  discount: runtime.Decimal | null
+  manualDiscount: runtime.Decimal | null
+  campaignDiscount: runtime.Decimal | null
   total: runtime.Decimal | null
 }
 
 export type ConfirmedOrderSumAggregateOutputType = {
   ticketNumber: number | null
-  discount: runtime.Decimal | null
+  manualDiscount: runtime.Decimal | null
+  campaignDiscount: runtime.Decimal | null
   total: runtime.Decimal | null
 }
 
@@ -44,7 +46,8 @@ export type ConfirmedOrderMinAggregateOutputType = {
   completedAt: Date | null
   ticketNumber: number | null
   paymentMethod: $Enums.PaymentMethod | null
-  discount: runtime.Decimal | null
+  manualDiscount: runtime.Decimal | null
+  campaignDiscount: runtime.Decimal | null
   total: runtime.Decimal | null
   userId: string | null
   cashRegisterId: string | null
@@ -56,7 +59,8 @@ export type ConfirmedOrderMaxAggregateOutputType = {
   completedAt: Date | null
   ticketNumber: number | null
   paymentMethod: $Enums.PaymentMethod | null
-  discount: runtime.Decimal | null
+  manualDiscount: runtime.Decimal | null
+  campaignDiscount: runtime.Decimal | null
   total: runtime.Decimal | null
   userId: string | null
   cashRegisterId: string | null
@@ -68,7 +72,8 @@ export type ConfirmedOrderCountAggregateOutputType = {
   completedAt: number
   ticketNumber: number
   paymentMethod: number
-  discount: number
+  manualDiscount: number
+  campaignDiscount: number
   total: number
   userId: number
   cashRegisterId: number
@@ -78,13 +83,15 @@ export type ConfirmedOrderCountAggregateOutputType = {
 
 export type ConfirmedOrderAvgAggregateInputType = {
   ticketNumber?: true
-  discount?: true
+  manualDiscount?: true
+  campaignDiscount?: true
   total?: true
 }
 
 export type ConfirmedOrderSumAggregateInputType = {
   ticketNumber?: true
-  discount?: true
+  manualDiscount?: true
+  campaignDiscount?: true
   total?: true
 }
 
@@ -94,7 +101,8 @@ export type ConfirmedOrderMinAggregateInputType = {
   completedAt?: true
   ticketNumber?: true
   paymentMethod?: true
-  discount?: true
+  manualDiscount?: true
+  campaignDiscount?: true
   total?: true
   userId?: true
   cashRegisterId?: true
@@ -106,7 +114,8 @@ export type ConfirmedOrderMaxAggregateInputType = {
   completedAt?: true
   ticketNumber?: true
   paymentMethod?: true
-  discount?: true
+  manualDiscount?: true
+  campaignDiscount?: true
   total?: true
   userId?: true
   cashRegisterId?: true
@@ -118,7 +127,8 @@ export type ConfirmedOrderCountAggregateInputType = {
   completedAt?: true
   ticketNumber?: true
   paymentMethod?: true
-  discount?: true
+  manualDiscount?: true
+  campaignDiscount?: true
   total?: true
   userId?: true
   cashRegisterId?: true
@@ -217,7 +227,8 @@ export type ConfirmedOrderGroupByOutputType = {
   completedAt: Date | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount: runtime.Decimal
+  manualDiscount: runtime.Decimal
+  campaignDiscount: runtime.Decimal
   total: runtime.Decimal
   userId: string | null
   cashRegisterId: string | null
@@ -252,7 +263,8 @@ export type ConfirmedOrderWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"ConfirmedOrder"> | Date | string | null
   ticketNumber?: Prisma.IntFilter<"ConfirmedOrder"> | number
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"ConfirmedOrder"> | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringNullableFilter<"ConfirmedOrder"> | string | null
   cashRegisterId?: Prisma.StringNullableFilter<"ConfirmedOrder"> | string | null
@@ -268,7 +280,8 @@ export type ConfirmedOrderOrderByWithRelationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   ticketNumber?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
-  discount?: Prisma.SortOrder
+  manualDiscount?: Prisma.SortOrder
+  campaignDiscount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   cashRegisterId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -288,7 +301,8 @@ export type ConfirmedOrderWhereUniqueInput = Prisma.AtLeast<{
   completedAt?: Prisma.DateTimeNullableFilter<"ConfirmedOrder"> | Date | string | null
   ticketNumber?: Prisma.IntFilter<"ConfirmedOrder"> | number
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"ConfirmedOrder"> | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringNullableFilter<"ConfirmedOrder"> | string | null
   cashRegisterId?: Prisma.StringNullableFilter<"ConfirmedOrder"> | string | null
@@ -304,7 +318,8 @@ export type ConfirmedOrderOrderByWithAggregationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   ticketNumber?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
-  discount?: Prisma.SortOrder
+  manualDiscount?: Prisma.SortOrder
+  campaignDiscount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   cashRegisterId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -324,7 +339,8 @@ export type ConfirmedOrderScalarWhereWithAggregatesInput = {
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConfirmedOrder"> | Date | string | null
   ticketNumber?: Prisma.IntWithAggregatesFilter<"ConfirmedOrder"> | number
   paymentMethod?: Prisma.EnumPaymentMethodWithAggregatesFilter<"ConfirmedOrder"> | $Enums.PaymentMethod
-  discount?: Prisma.DecimalWithAggregatesFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalWithAggregatesFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalWithAggregatesFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalWithAggregatesFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringNullableWithAggregatesFilter<"ConfirmedOrder"> | string | null
   cashRegisterId?: Prisma.StringNullableWithAggregatesFilter<"ConfirmedOrder"> | string | null
@@ -335,7 +351,8 @@ export type ConfirmedOrderCreateInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   order: Prisma.OrderCreateNestedOneWithoutConfirmedOrderInput
   user?: Prisma.UserCreateNestedOneWithoutConfirmedOrdersInput
@@ -349,7 +366,8 @@ export type ConfirmedOrderUncheckedCreateInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: string | null
   cashRegisterId?: string | null
@@ -361,7 +379,8 @@ export type ConfirmedOrderUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   order?: Prisma.OrderUpdateOneRequiredWithoutConfirmedOrderNestedInput
   user?: Prisma.UserUpdateOneWithoutConfirmedOrdersNestedInput
@@ -375,7 +394,8 @@ export type ConfirmedOrderUncheckedUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cashRegisterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -388,7 +408,8 @@ export type ConfirmedOrderCreateManyInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: string | null
   cashRegisterId?: string | null
@@ -399,7 +420,8 @@ export type ConfirmedOrderUpdateManyMutationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
@@ -409,7 +431,8 @@ export type ConfirmedOrderUncheckedUpdateManyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cashRegisterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -442,7 +465,8 @@ export type ConfirmedOrderCountOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   ticketNumber?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
-  discount?: Prisma.SortOrder
+  manualDiscount?: Prisma.SortOrder
+  campaignDiscount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   cashRegisterId?: Prisma.SortOrder
@@ -450,7 +474,8 @@ export type ConfirmedOrderCountOrderByAggregateInput = {
 
 export type ConfirmedOrderAvgOrderByAggregateInput = {
   ticketNumber?: Prisma.SortOrder
-  discount?: Prisma.SortOrder
+  manualDiscount?: Prisma.SortOrder
+  campaignDiscount?: Prisma.SortOrder
   total?: Prisma.SortOrder
 }
 
@@ -460,7 +485,8 @@ export type ConfirmedOrderMaxOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   ticketNumber?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
-  discount?: Prisma.SortOrder
+  manualDiscount?: Prisma.SortOrder
+  campaignDiscount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   cashRegisterId?: Prisma.SortOrder
@@ -472,7 +498,8 @@ export type ConfirmedOrderMinOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   ticketNumber?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
-  discount?: Prisma.SortOrder
+  manualDiscount?: Prisma.SortOrder
+  campaignDiscount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   cashRegisterId?: Prisma.SortOrder
@@ -480,7 +507,8 @@ export type ConfirmedOrderMinOrderByAggregateInput = {
 
 export type ConfirmedOrderSumOrderByAggregateInput = {
   ticketNumber?: Prisma.SortOrder
-  discount?: Prisma.SortOrder
+  manualDiscount?: Prisma.SortOrder
+  campaignDiscount?: Prisma.SortOrder
   total?: Prisma.SortOrder
 }
 
@@ -628,7 +656,8 @@ export type ConfirmedOrderCreateWithoutUserInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   order: Prisma.OrderCreateNestedOneWithoutConfirmedOrderInput
   cashRegister?: Prisma.CashRegisterCreateNestedOneWithoutConfirmedOrdersInput
@@ -641,7 +670,8 @@ export type ConfirmedOrderUncheckedCreateWithoutUserInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   cashRegisterId?: string | null
   orderStationStates?: Prisma.OrderStationStatusUncheckedCreateNestedManyWithoutConfirmedOrderInput
@@ -682,7 +712,8 @@ export type ConfirmedOrderScalarWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"ConfirmedOrder"> | Date | string | null
   ticketNumber?: Prisma.IntFilter<"ConfirmedOrder"> | number
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"ConfirmedOrder"> | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFilter<"ConfirmedOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringNullableFilter<"ConfirmedOrder"> | string | null
   cashRegisterId?: Prisma.StringNullableFilter<"ConfirmedOrder"> | string | null
@@ -693,7 +724,8 @@ export type ConfirmedOrderCreateWithoutOrderInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   user?: Prisma.UserCreateNestedOneWithoutConfirmedOrdersInput
   cashRegister?: Prisma.CashRegisterCreateNestedOneWithoutConfirmedOrdersInput
@@ -705,7 +737,8 @@ export type ConfirmedOrderUncheckedCreateWithoutOrderInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: string | null
   cashRegisterId?: string | null
@@ -733,7 +766,8 @@ export type ConfirmedOrderUpdateWithoutOrderInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   user?: Prisma.UserUpdateOneWithoutConfirmedOrdersNestedInput
   cashRegister?: Prisma.CashRegisterUpdateOneWithoutConfirmedOrdersNestedInput
@@ -745,7 +779,8 @@ export type ConfirmedOrderUncheckedUpdateWithoutOrderInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cashRegisterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -757,7 +792,8 @@ export type ConfirmedOrderCreateWithoutOrderStationStatesInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   order: Prisma.OrderCreateNestedOneWithoutConfirmedOrderInput
   user?: Prisma.UserCreateNestedOneWithoutConfirmedOrdersInput
@@ -770,7 +806,8 @@ export type ConfirmedOrderUncheckedCreateWithoutOrderStationStatesInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: string | null
   cashRegisterId?: string | null
@@ -797,7 +834,8 @@ export type ConfirmedOrderUpdateWithoutOrderStationStatesInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   order?: Prisma.OrderUpdateOneRequiredWithoutConfirmedOrderNestedInput
   user?: Prisma.UserUpdateOneWithoutConfirmedOrdersNestedInput
@@ -810,7 +848,8 @@ export type ConfirmedOrderUncheckedUpdateWithoutOrderStationStatesInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cashRegisterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -821,7 +860,8 @@ export type ConfirmedOrderCreateWithoutCashRegisterInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   order: Prisma.OrderCreateNestedOneWithoutConfirmedOrderInput
   user?: Prisma.UserCreateNestedOneWithoutConfirmedOrdersInput
@@ -834,7 +874,8 @@ export type ConfirmedOrderUncheckedCreateWithoutCashRegisterInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: string | null
   orderStationStates?: Prisma.OrderStationStatusUncheckedCreateNestedManyWithoutConfirmedOrderInput
@@ -872,7 +913,8 @@ export type ConfirmedOrderCreateManyUserInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   cashRegisterId?: string | null
 }
@@ -882,7 +924,8 @@ export type ConfirmedOrderUpdateWithoutUserInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   order?: Prisma.OrderUpdateOneRequiredWithoutConfirmedOrderNestedInput
   cashRegister?: Prisma.CashRegisterUpdateOneWithoutConfirmedOrdersNestedInput
@@ -895,7 +938,8 @@ export type ConfirmedOrderUncheckedUpdateWithoutUserInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cashRegisterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderStationStates?: Prisma.OrderStationStatusUncheckedUpdateManyWithoutConfirmedOrderNestedInput
@@ -907,7 +951,8 @@ export type ConfirmedOrderUncheckedUpdateManyWithoutUserInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cashRegisterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -918,7 +963,8 @@ export type ConfirmedOrderCreateManyCashRegisterInput = {
   completedAt?: Date | string | null
   ticketNumber: number
   paymentMethod: $Enums.PaymentMethod
-  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: string | null
 }
@@ -928,7 +974,8 @@ export type ConfirmedOrderUpdateWithoutCashRegisterInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   order?: Prisma.OrderUpdateOneRequiredWithoutConfirmedOrderNestedInput
   user?: Prisma.UserUpdateOneWithoutConfirmedOrdersNestedInput
@@ -941,7 +988,8 @@ export type ConfirmedOrderUncheckedUpdateWithoutCashRegisterInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderStationStates?: Prisma.OrderStationStatusUncheckedUpdateManyWithoutConfirmedOrderNestedInput
@@ -953,7 +1001,8 @@ export type ConfirmedOrderUncheckedUpdateManyWithoutCashRegisterInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ticketNumber?: Prisma.IntFieldUpdateOperationsInput | number
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  campaignDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -995,7 +1044,8 @@ export type ConfirmedOrderSelect<ExtArgs extends runtime.Types.Extensions.Intern
   completedAt?: boolean
   ticketNumber?: boolean
   paymentMethod?: boolean
-  discount?: boolean
+  manualDiscount?: boolean
+  campaignDiscount?: boolean
   total?: boolean
   userId?: boolean
   cashRegisterId?: boolean
@@ -1014,13 +1064,14 @@ export type ConfirmedOrderSelectScalar = {
   completedAt?: boolean
   ticketNumber?: boolean
   paymentMethod?: boolean
-  discount?: boolean
+  manualDiscount?: boolean
+  campaignDiscount?: boolean
   total?: boolean
   userId?: boolean
   cashRegisterId?: boolean
 }
 
-export type ConfirmedOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"orderId" | "confirmedAt" | "completedAt" | "ticketNumber" | "paymentMethod" | "discount" | "total" | "userId" | "cashRegisterId", ExtArgs["result"]["confirmedOrder"]>
+export type ConfirmedOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"orderId" | "confirmedAt" | "completedAt" | "ticketNumber" | "paymentMethod" | "manualDiscount" | "campaignDiscount" | "total" | "userId" | "cashRegisterId", ExtArgs["result"]["confirmedOrder"]>
 export type ConfirmedOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   user?: boolean | Prisma.ConfirmedOrder$userArgs<ExtArgs>
@@ -1043,7 +1094,8 @@ export type $ConfirmedOrderPayload<ExtArgs extends runtime.Types.Extensions.Inte
     completedAt: Date | null
     ticketNumber: number
     paymentMethod: $Enums.PaymentMethod
-    discount: runtime.Decimal
+    manualDiscount: runtime.Decimal
+    campaignDiscount: runtime.Decimal
     total: runtime.Decimal
     userId: string | null
     cashRegisterId: string | null
@@ -1425,7 +1477,8 @@ export interface ConfirmedOrderFieldRefs {
   readonly completedAt: Prisma.FieldRef<"ConfirmedOrder", 'DateTime'>
   readonly ticketNumber: Prisma.FieldRef<"ConfirmedOrder", 'Int'>
   readonly paymentMethod: Prisma.FieldRef<"ConfirmedOrder", 'PaymentMethod'>
-  readonly discount: Prisma.FieldRef<"ConfirmedOrder", 'Decimal'>
+  readonly manualDiscount: Prisma.FieldRef<"ConfirmedOrder", 'Decimal'>
+  readonly campaignDiscount: Prisma.FieldRef<"ConfirmedOrder", 'Decimal'>
   readonly total: Prisma.FieldRef<"ConfirmedOrder", 'Decimal'>
   readonly userId: Prisma.FieldRef<"ConfirmedOrder", 'String'>
   readonly cashRegisterId: Prisma.FieldRef<"ConfirmedOrder", 'String'>

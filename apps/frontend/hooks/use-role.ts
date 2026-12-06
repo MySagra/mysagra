@@ -36,5 +36,7 @@ export function useRole() {
     canManageBanners: role === "admin" || role === "maintainer",
     // Order Instructions — admin and maintainer can create/edit/delete/reorder
     canManageOrderInstructions: role === "admin" || role === "maintainer",
+    // Discount campaigns and codes — admin only
+    canManageDiscounts: role === "admin",
   };
 }
