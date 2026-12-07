@@ -11,7 +11,8 @@
 
 export const KeyTypes = {
   PRINTER: 'PRINTER',
-  WEBAPP: 'WEBAPP'
+  WEBAPP: 'WEBAPP',
+  DISPLAY: 'DISPLAY'
 } as const
 
 export type KeyTypes = (typeof KeyTypes)[keyof typeof KeyTypes]
@@ -19,7 +20,8 @@ export type KeyTypes = (typeof KeyTypes)[keyof typeof KeyTypes]
 
 export const BannerType = {
   EVENT: 'EVENT',
-  SPONSOR: 'SPONSOR'
+  SPONSOR: 'SPONSOR',
+  FOOD: 'FOOD'
 } as const
 
 export type BannerType = (typeof BannerType)[keyof typeof BannerType]
@@ -45,6 +47,14 @@ export const PaymentMethod = {
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
 
 
+export const DiscountType = {
+  FIXED: 'FIXED',
+  PERCENT: 'PERCENT'
+} as const
+
+export type DiscountType = (typeof DiscountType)[keyof typeof DiscountType]
+
+
 export const PrinterStatus = {
   ONLINE: 'ONLINE',
   OFFLINE: 'OFFLINE',
@@ -52,3 +62,12 @@ export const PrinterStatus = {
 } as const
 
 export type PrinterStatus = (typeof PrinterStatus)[keyof typeof PrinterStatus]
+
+
+export const DisplayView = {
+  READY: 'READY',
+  PREPARING: 'PREPARING',
+  HYBRID: 'HYBRID'
+} as const
+
+export type DisplayView = (typeof DisplayView)[keyof typeof DisplayView]

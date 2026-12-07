@@ -63,6 +63,23 @@ export interface StationRequest {
   name: string;
 }
 
+// Displays
+export type DisplayView = "READY" | "PREPARING" | "HYBRID";
+
+export interface Display {
+  id: string;
+  name: string;
+  description: string | null;
+  view: DisplayView;
+  showAlert: boolean;
+  autoScroll: boolean;
+  zoom: number;
+  alert: string | null;
+  stationIds: string[];
+}
+
+export type DisplayRequest = Omit<Display, "id">;
+
 // Categories
 export interface Category {
   id: string;
@@ -233,8 +250,8 @@ export interface CashRegisterRequest {
 }
 
 // API Keys
-export type ApiKeyType = "PRINTER" | "WEBAPP";
-export type ApiKeyPrefix = "ms_pt_" | "ms_wb_";
+export type ApiKeyType = "PRINTER" | "WEBAPP" | "DISPLAY";
+export type ApiKeyPrefix = "ms_pt_" | "ms_wb_" | "ms_ds_";
 
 export interface ApiKey {
   id: string;
@@ -260,7 +277,7 @@ export interface CreateApiKeyResponse {
 }
 
 // Banners
-export type BannerType = "EVENT" | "SPONSOR";
+export type BannerType = "EVENT" | "SPONSOR" | "FOOD";
 
 export interface Banner {
   id: string;
@@ -277,7 +294,26 @@ export interface Banner {
   startsAt?: Date | string | null;
   endsAt?: Date | string | null;
   visibleFrom: Date | string;
+  foodId?: string | null;
   image: string | null;
+}
+
+// Discount campaigns
+export type DiscountType = "FIXED" | "PERCENT";
+
+export interface DiscountCampaignRequest {
+  name: string;
+  description: string | null;
+  validFrom: string | null;
+  validTo: string | null;
+  active: boolean;
+}
+
+// type and value can be set only on creation
+export interface CreateDiscountCampaignRequest extends DiscountCampaignRequest {
+  type: DiscountType;
+  value: number;
+  codesQuantity: number;
 }
 
 // Order Instructions
@@ -304,6 +340,15 @@ export const API_ENDPOINTS = {
   STATIONS: {
     ALL: "/v1/stations",
     BY_ID: (id: string) => `/v1/stations/${id}`,
+  },
+  DISPLAYS: {
+    ALL: "/v1/displays",
+    BY_ID: (id: string) => `/v1/displays/${id}`,
+  },
+  DISCOUNT_CAMPAIGNS: {
+    ALL: "/v1/discount-campaigns",
+    BY_ID: (id: string) => `/v1/discount-campaigns/${id}`,
+    PRINT: (id: string) => `/v1/discount-campaigns/${id}/print`,
   },
   CATEGORIES: {
     ALL: "/v1/categories",

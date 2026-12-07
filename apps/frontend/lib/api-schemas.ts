@@ -3,6 +3,7 @@ import {
   CashRegisterStatsSchema,
   CategoryResponseSchema,
   CategoryStatsSchema,
+  DiscountCampaignResponseSchema,
   FoodResponseSchema,
   FoodStatsSchema,
   IngredientResponseSchema,
@@ -56,8 +57,28 @@ export const ReportNumberSchema = ReportSchema.extend({
 
 export const GetStatsResponseSchema = z.array(ReportNumberSchema);
 
+// Dates stay ISO strings: they are only formatted, in the sagra time zone
+export const DiscountCodeItemSchema = z.object({
+  code: z.string(),
+  campaignId: z.string(),
+  orderId: z.string().nullable(),
+  redeemAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+export const DiscountCampaignSchema = DiscountCampaignResponseSchema.extend({
+  value: money,
+  validFrom: z.string().nullable(),
+  validTo: z.string().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  codes: z.array(DiscountCodeItemSchema).optional(),
+});
+
 export type FoodStats = z.infer<typeof FoodStatsNumberSchema>;
 export type CategoryStats = z.infer<typeof CategoryStatsNumberSchema>;
 export type CashRegisterStats = z.infer<typeof CashRegisterStatsNumberSchema>;
 export type Report = z.infer<typeof ReportNumberSchema>;
 export type GetStatsResponse = z.infer<typeof GetStatsResponseSchema>;
+export type DiscountCode = z.infer<typeof DiscountCodeItemSchema>;
+export type DiscountCampaign = z.infer<typeof DiscountCampaignSchema>;

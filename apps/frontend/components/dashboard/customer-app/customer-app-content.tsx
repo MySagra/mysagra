@@ -35,6 +35,7 @@ import {
   BannerPreview,
   BannerThumb,
   bannerToDraft,
+  bannerTypeLabel,
   InstructionsPreview,
   isBannerShown,
   type BannerDraft,
@@ -47,6 +48,7 @@ import {
   sortByPosition,
   stripMarkdown,
   toZonedInput,
+  type BannerFoodGroup,
   type CustomerAppTab,
   type PreviewCategory,
 } from "./customer-app-utils";
@@ -62,6 +64,8 @@ interface CustomerAppContentProps {
   initialInstructions: OrderInstruction[];
   /** Categorie disponibili, per il menù nell'anteprima */
   categories: PreviewCategory[];
+  /** Piatti che un banner FOOD può promuovere */
+  foodGroups: BannerFoodGroup[];
 }
 
 function nextPositionOf(items: { position: number }[]) {
@@ -73,6 +77,7 @@ export function CustomerAppContent({
   initialBanners,
   initialInstructions,
   categories,
+  foodGroups,
 }: CustomerAppContentProps) {
   const { t, locale } = useLocale();
   const timezone = useTimezone();
@@ -178,9 +183,9 @@ export function CustomerAppContent({
 
   function bannerSubtitle(banner: Banner) {
     const now = new Date();
-    const type = banner.type === "EVENT" ? t.customerApp.typeEvent : t.customerApp.typeSponsor;
+    const type = bannerTypeLabel(banner.type, t);
     let detail: string;
-    if (banner.type === "SPONSOR") {
+    if (banner.type !== "EVENT") {
       detail =
         new Date(banner.visibleFrom) > now
           ? fill(t.customerApp.visibleFromShort, {
@@ -255,6 +260,7 @@ export function CustomerAppContent({
       key={bannerEditor.mode === "edit" ? bannerEditor.id : "new"}
       banner={editingBanner}
       nextPosition={nextPositionOf(banners)}
+      foodGroups={foodGroups}
       canEdit={!isSessionLoading && canManageBanners}
       canDelete={!isSessionLoading && canManageBanners}
       showHeader={editorShowsHeader}
@@ -442,8 +448,9 @@ export function CustomerAppContent({
             )}
           </section>
 
-          {/* Anteprima sul telefono del cliente */}
-          <aside className="hidden min-h-0 overflow-y-auto pb-4 min-[85rem]:block" aria-label={t.customerApp.previewHeading}>
+          {/* Anteprima sul telefono del cliente. Gutter fisso: la scrollbar che compare
+              non deve stringere la colonna, o PhoneFrame si riscala all'infinito */}
+          <aside className="hidden min-h-0 overflow-y-auto pb-4 [scrollbar-gutter:stable] min-[85rem]:block" aria-label={t.customerApp.previewHeading}>
             <p className="px-2 pb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
               {t.customerApp.previewHeading}
             </p>

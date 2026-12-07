@@ -22,12 +22,16 @@ export async function getReports(params: {
   return fetchApi<GetStatsResponse>(endpoint, {}, GetStatsResponseSchema);
 }
 
-// Prints the daily closure (07:00 → now) on the default printer of the given cash register
-export async function generalClosure(cashRegisterId: string): Promise<ActionResult<void>> {
+// Prints the closure on the default printer of the given cash register.
+// Without a range it is the daily one (07:00 → now); without `to` the range ends now.
+export async function generalClosure(
+  cashRegisterId: string,
+  range?: { from: string; to?: string }
+): Promise<ActionResult<void>> {
   try {
     await fetchApi(API_ENDPOINTS.REPORTS.GENERAL_CLOSURE, {
       method: "POST",
-      body: JSON.stringify({ cashRegister: cashRegisterId }),
+      body: JSON.stringify({ cashRegister: cashRegisterId, ...range }),
     });
     return { ok: true, data: undefined };
   } catch (error) {

@@ -112,6 +112,16 @@ export type OrderStationStatus = Prisma.OrderStationStatusModel
  */
 export type OrderItem = Prisma.OrderItemModel
 /**
+ * Model DiscountCampaign
+ * 
+ */
+export type DiscountCampaign = Prisma.DiscountCampaignModel
+/**
+ * Model DiscountCode
+ * 
+ */
+export type DiscountCode = Prisma.DiscountCodeModel
+/**
  * Model Station
  * 
  */
@@ -126,6 +136,11 @@ export type Printer = Prisma.PrinterModel
  * 
  */
 export type CashRegister = Prisma.CashRegisterModel
+/**
+ * Model Display
+ * 
+ */
+export type Display = Prisma.DisplayModel
 /**
  * Model Report
  * 

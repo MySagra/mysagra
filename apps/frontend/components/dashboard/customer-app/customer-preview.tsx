@@ -14,6 +14,7 @@ import {
 import { Banner, BannerType } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/locale-context";
+import type { Translations } from "@/lib/i18n";
 import { useTimezone } from "@/contexts/timezone-context";
 import { useCurrencyFormatter } from "@/contexts/sagra-settings-context";
 import { fill } from "@/components/dashboard/menu/menu-utils";
@@ -57,6 +58,15 @@ export function bannerToDraft(banner: Banner): BannerDraft {
       telephone: !!banner.telephone,
     },
   };
+}
+
+export function bannerTypeLabel(type: BannerType, t: Translations) {
+  const labels: Record<BannerType, string> = {
+    EVENT: t.customerApp.typeEvent,
+    SPONSOR: t.customerApp.typeSponsor,
+    FOOD: t.customerApp.typeFood,
+  };
+  return labels[type];
 }
 
 /** Stesso filtro di BannerCarousel in MyClienti. */
@@ -361,7 +371,7 @@ function BannerSlide({ draft }: { draft: BannerDraft }) {
           className="rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase"
           style={{ backgroundColor: `#${color}`, color: badgeText }}
         >
-          {draft.type === "EVENT" ? t.customerApp.typeEvent : t.customerApp.typeSponsor}
+          {bannerTypeLabel(draft.type, t)}
         </span>
         <div className="flex flex-col items-end gap-2">
           {/* sparisce da solo quando l'evento è iniziato */}

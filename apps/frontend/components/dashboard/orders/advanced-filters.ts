@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@/lib/api-types";
+import type { Category, Food, OrderStatus } from "@/lib/api-types";
 
 // Shared by the server page and the client: no browser-only APIs outside the storage helpers
 
@@ -9,6 +9,10 @@ export interface AdvancedOrderFilters {
   displayCode: string;
   ticketNumber: string;
   status: OrderStatus[];
+  /** Orders containing at least one of these foods (IDs) */
+  food: string[];
+  /** Orders containing at least one food of these categories (IDs) */
+  category: string[];
   onlyDiscounted: boolean;
   sortBy: OrdersSortBy;
   datePreset: DatePreset;
@@ -22,6 +26,8 @@ export interface OrdersQuery {
   displayCode?: string;
   ticketNumber?: number;
   status?: OrderStatus[];
+  food?: string[];
+  category?: string[];
   onlyDiscounted?: boolean;
   sortBy?: OrdersSortBy;
   dateFrom?: string;
@@ -39,6 +45,8 @@ export const EMPTY_ADVANCED_FILTERS: AdvancedOrderFilters = {
   displayCode: "",
   ticketNumber: "",
   status: [],
+  food: [],
+  category: [],
   onlyDiscounted: false,
   sortBy: "createdAt",
   datePreset: "any",
@@ -48,6 +56,41 @@ const ORDER_STATUSES: OrderStatus[] = ["PENDING", "CONFIRMED", "PARTIAL", "COMPL
 const DATE_PRESETS: DatePreset[] = ["any", "today", "yesterday", "range"];
 const SORT_FIELDS: OrdersSortBy[] = ["createdAt", "confirmedAt", "completedAt"];
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+// Same shape the backend accepts (cuid)
+const ID_RE = /^c[^\s-]{8,}$/i;
+
+// ─── Menu ────────────────────────────────────────────────────────────────────
+
+/** Categories and foods the "contains" filter can pick from. */
+export interface OrdersMenuCategory {
+  id: string;
+  name: string;
+  foods: { id: string; name: string }[];
+}
+
+export function toOrdersMenu(categories: Category[], foods: Food[]): OrdersMenuCategory[] {
+  return [...categories]
+    .sort((a, b) => a.position - b.position)
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      foods: foods
+        .filter((f) => f.categoryId === c.id)
+        .map((f) => ({ id: f.id, name: f.name }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    }));
+}
+
+/** Drops foods/categories that no longer exist (e.g. filters remembered from an older menu). */
+export function pruneMenuFilters(f: AdvancedOrderFilters, menu: OrdersMenuCategory[]): AdvancedOrderFilters {
+  const categoryIds = new Set(menu.map((c) => c.id));
+  const foodIds = new Set(menu.flatMap((c) => c.foods.map((food) => food.id)));
+  return {
+    ...f,
+    food: f.food.filter((id) => foodIds.has(id)),
+    category: f.category.filter((id) => categoryIds.has(id)),
+  };
+}
 
 // ─── Dates ───────────────────────────────────────────────────────────────────
 
@@ -148,6 +191,8 @@ export function toOrdersQuery(f: AdvancedOrderFilters, timeZone: string): Orders
     displayCode: code || undefined,
     ticketNumber: Number.isInteger(ticket) && ticket > 0 ? ticket : undefined,
     status: f.status.length > 0 ? f.status : undefined,
+    food: f.food.length > 0 ? f.food : undefined,
+    category: f.category.length > 0 ? f.category : undefined,
     onlyDiscounted: f.onlyDiscounted || undefined,
     sortBy: f.sortBy !== "createdAt" ? f.sortBy : undefined,
     ...resolveDateBounds(f, timeZone),
@@ -165,6 +210,8 @@ export function countActiveFilters(f: AdvancedOrderFilters): number {
   if (f.displayCode.trim()) n++;
   if (f.ticketNumber.trim()) n++;
   if (f.status.length > 0) n++;
+  if (f.food.length > 0) n++;
+  if (f.category.length > 0) n++;
   if (f.onlyDiscounted) n++;
   if (f.sortBy !== "createdAt") n++;
   if (f.datePreset !== "any") n++;
@@ -201,6 +248,8 @@ export function parsePageState(params: RawSearchParams): OrdersPageState {
     displayCode: /^[A-Z0-9]{3,5}$/.test(code) ? code : "",
     ticketNumber: /^[1-9]\d*$/.test(ticket) ? ticket : "",
     status: Array.from(new Set(status)),
+    food: Array.from(new Set(all(params.food).filter((id) => ID_RE.test(id)))),
+    category: Array.from(new Set(all(params.category).filter((id) => ID_RE.test(id)))),
     onlyDiscounted: first(params.onlyDiscounted) === "true",
     sortBy: sort && SORT_FIELDS.includes(sort) ? sort : "createdAt",
     datePreset: date && DATE_PRESETS.includes(date) ? date : "any",
@@ -229,6 +278,8 @@ export function pageStateToSearchParams(state: OrdersPageState): URLSearchParams
     if (f.displayCode) sp.set("code", f.displayCode);
     if (f.ticketNumber) sp.set("ticket", f.ticketNumber);
     f.status.forEach((s) => sp.append("status", s));
+    f.food.forEach((id) => sp.append("food", id));
+    f.category.forEach((id) => sp.append("category", id));
     if (f.datePreset !== "any") sp.set("date", f.datePreset);
     if (f.datePreset === "range" && f.rangeFrom) {
       sp.set("from", f.rangeFrom);

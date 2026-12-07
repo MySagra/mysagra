@@ -8,17 +8,19 @@ import {
   ArrowDownWideNarrow,
   CalendarIcon,
   Hash,
+  LayoutList,
   RefreshCw,
   SearchIcon,
   SlidersHorizontal,
   Tag,
   Ticket,
+  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { useLocale } from "@/contexts/locale-context";
 import { cn } from "@/lib/utils";
 import type { OrderStatus } from "@/lib/api-types";
-import { parseYmd, type AdvancedOrderFilters } from "./advanced-filters";
+import { parseYmd, type AdvancedOrderFilters, type OrdersMenuCategory } from "./advanced-filters";
 import { statusConfig } from "./order-status";
 
 interface OrdersToolbarProps {
@@ -27,6 +29,7 @@ interface OrdersToolbarProps {
   onOpenAdvanced: () => void;
   advancedActive: boolean;
   advancedFilters: AdvancedOrderFilters;
+  menu: OrdersMenuCategory[];
   advancedCount: number;
   onClearAdvanced: () => void;
   onRefresh: () => void;
@@ -39,6 +42,7 @@ export function OrdersToolbar({
   onOpenAdvanced,
   advancedActive,
   advancedFilters,
+  menu,
   advancedCount,
   onClearAdvanced,
   onRefresh,
@@ -106,7 +110,7 @@ export function OrdersToolbar({
 
       {/* Active advanced filters summary */}
       {advancedActive && (
-        <ActiveFilters filters={advancedFilters} onEdit={onOpenAdvanced} onClear={onClearAdvanced} />
+        <ActiveFilters filters={advancedFilters} menu={menu} onEdit={onOpenAdvanced} onClear={onClearAdvanced} />
       )}
     </div>
   );
@@ -114,10 +118,12 @@ export function OrdersToolbar({
 
 function ActiveFilters({
   filters,
+  menu,
   onEdit,
   onClear,
 }: {
   filters: AdvancedOrderFilters;
+  menu: OrdersMenuCategory[];
   onEdit: () => void;
   onClear: () => void;
 }) {
@@ -148,6 +154,14 @@ function ActiveFilters({
     dateLabel = to && to !== from ? `${from} → ${to}` : from;
   }
 
+  const categoryNames = new Map(menu.map((c) => [c.id, c.name]));
+  const foodNames = new Map(menu.flatMap((c) => c.foods.map((f) => [f.id, f.name] as const)));
+  // IDs missing from the menu (deleted meanwhile) have no name to show
+  const foods = filters.food.flatMap((id) => (foodNames.has(id) ? [{ id, name: foodNames.get(id)! }] : []));
+  const categories = filters.category.flatMap((id) =>
+    categoryNames.has(id) ? [{ id, name: categoryNames.get(id)! }] : [],
+  );
+
   // Chips are hidden on mobile: only the clear button with the filter count is shown
   const chipClass =
     "hidden sm:inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors hover:bg-muted/60";
@@ -156,6 +170,8 @@ function ActiveFilters({
     (filters.displayCode ? 1 : 0) +
     (filters.ticketNumber ? 1 : 0) +
     filters.status.length +
+    foods.length +
+    categories.length +
     (dateLabel ? 1 : 0) +
     (filters.sortBy !== "createdAt" ? 1 : 0) +
     (filters.onlyDiscounted ? 1 : 0);
@@ -193,6 +209,18 @@ function ActiveFilters({
           </button>
         );
       })}
+      {categories.map((c) => (
+        <button key={c.id} type="button" onClick={onEdit} className={chipClass}>
+          <LayoutList className="h-3 w-3 text-muted-foreground" />
+          {c.name}
+        </button>
+      ))}
+      {foods.map((f) => (
+        <button key={f.id} type="button" onClick={onEdit} className={chipClass}>
+          <UtensilsCrossed className="h-3 w-3 text-muted-foreground" />
+          {f.name}
+        </button>
+      ))}
       {dateLabel && (
         <button type="button" onClick={onEdit} className={chipClass}>
           <CalendarIcon className="h-3 w-3 text-muted-foreground" />

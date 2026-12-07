@@ -45,6 +45,7 @@ export type BannerMinAggregateOutputType = {
   instagram: string | null
   facebook: string | null
   telephone: string | null
+  foodId: string | null
   image: string | null
   color: string | null
   startsAt: Date | null
@@ -63,6 +64,7 @@ export type BannerMaxAggregateOutputType = {
   instagram: string | null
   facebook: string | null
   telephone: string | null
+  foodId: string | null
   image: string | null
   color: string | null
   startsAt: Date | null
@@ -81,6 +83,7 @@ export type BannerCountAggregateOutputType = {
   instagram: number
   facebook: number
   telephone: number
+  foodId: number
   image: number
   color: number
   startsAt: number
@@ -109,6 +112,7 @@ export type BannerMinAggregateInputType = {
   instagram?: true
   facebook?: true
   telephone?: true
+  foodId?: true
   image?: true
   color?: true
   startsAt?: true
@@ -127,6 +131,7 @@ export type BannerMaxAggregateInputType = {
   instagram?: true
   facebook?: true
   telephone?: true
+  foodId?: true
   image?: true
   color?: true
   startsAt?: true
@@ -145,6 +150,7 @@ export type BannerCountAggregateInputType = {
   instagram?: true
   facebook?: true
   telephone?: true
+  foodId?: true
   image?: true
   color?: true
   startsAt?: true
@@ -250,6 +256,7 @@ export type BannerGroupByOutputType = {
   instagram: string | null
   facebook: string | null
   telephone: string | null
+  foodId: string | null
   image: string | null
   color: string
   startsAt: Date | null
@@ -291,11 +298,13 @@ export type BannerWhereInput = {
   instagram?: Prisma.StringNullableFilter<"Banner"> | string | null
   facebook?: Prisma.StringNullableFilter<"Banner"> | string | null
   telephone?: Prisma.StringNullableFilter<"Banner"> | string | null
+  foodId?: Prisma.StringNullableFilter<"Banner"> | string | null
   image?: Prisma.StringNullableFilter<"Banner"> | string | null
   color?: Prisma.StringFilter<"Banner"> | string
   startsAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
   endsAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
   visibleFrom?: Prisma.DateTimeFilter<"Banner"> | Date | string
+  food?: Prisma.XOR<Prisma.FoodNullableScalarRelationFilter, Prisma.FoodWhereInput> | null
 }
 
 export type BannerOrderByWithRelationInput = {
@@ -309,11 +318,13 @@ export type BannerOrderByWithRelationInput = {
   instagram?: Prisma.SortOrderInput | Prisma.SortOrder
   facebook?: Prisma.SortOrderInput | Prisma.SortOrder
   telephone?: Prisma.SortOrderInput | Prisma.SortOrder
+  foodId?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   color?: Prisma.SortOrder
   startsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   visibleFrom?: Prisma.SortOrder
+  food?: Prisma.FoodOrderByWithRelationInput
   _relevance?: Prisma.BannerOrderByRelevanceInput
 }
 
@@ -331,11 +342,13 @@ export type BannerWhereUniqueInput = Prisma.AtLeast<{
   instagram?: Prisma.StringNullableFilter<"Banner"> | string | null
   facebook?: Prisma.StringNullableFilter<"Banner"> | string | null
   telephone?: Prisma.StringNullableFilter<"Banner"> | string | null
+  foodId?: Prisma.StringNullableFilter<"Banner"> | string | null
   image?: Prisma.StringNullableFilter<"Banner"> | string | null
   color?: Prisma.StringFilter<"Banner"> | string
   startsAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
   endsAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
   visibleFrom?: Prisma.DateTimeFilter<"Banner"> | Date | string
+  food?: Prisma.XOR<Prisma.FoodNullableScalarRelationFilter, Prisma.FoodWhereInput> | null
 }, "id">
 
 export type BannerOrderByWithAggregationInput = {
@@ -349,6 +362,7 @@ export type BannerOrderByWithAggregationInput = {
   instagram?: Prisma.SortOrderInput | Prisma.SortOrder
   facebook?: Prisma.SortOrderInput | Prisma.SortOrder
   telephone?: Prisma.SortOrderInput | Prisma.SortOrder
+  foodId?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   color?: Prisma.SortOrder
   startsAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -375,6 +389,7 @@ export type BannerScalarWhereWithAggregatesInput = {
   instagram?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
   facebook?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
   telephone?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
+  foodId?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
   image?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
   color?: Prisma.StringWithAggregatesFilter<"Banner"> | string
   startsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Banner"> | Date | string | null
@@ -398,6 +413,7 @@ export type BannerCreateInput = {
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   visibleFrom?: Date | string
+  food?: Prisma.FoodCreateNestedOneWithoutBannersInput
 }
 
 export type BannerUncheckedCreateInput = {
@@ -411,6 +427,7 @@ export type BannerUncheckedCreateInput = {
   instagram?: string | null
   facebook?: string | null
   telephone?: string | null
+  foodId?: string | null
   image?: string | null
   color?: string
   startsAt?: Date | string | null
@@ -434,6 +451,7 @@ export type BannerUpdateInput = {
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   visibleFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  food?: Prisma.FoodUpdateOneWithoutBannersNestedInput
 }
 
 export type BannerUncheckedUpdateInput = {
@@ -447,6 +465,7 @@ export type BannerUncheckedUpdateInput = {
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facebook?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  foodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -465,6 +484,7 @@ export type BannerCreateManyInput = {
   instagram?: string | null
   facebook?: string | null
   telephone?: string | null
+  foodId?: string | null
   image?: string | null
   color?: string
   startsAt?: Date | string | null
@@ -501,6 +521,7 @@ export type BannerUncheckedUpdateManyInput = {
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facebook?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  foodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -525,6 +546,7 @@ export type BannerCountOrderByAggregateInput = {
   instagram?: Prisma.SortOrder
   facebook?: Prisma.SortOrder
   telephone?: Prisma.SortOrder
+  foodId?: Prisma.SortOrder
   image?: Prisma.SortOrder
   color?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
@@ -547,6 +569,7 @@ export type BannerMaxOrderByAggregateInput = {
   instagram?: Prisma.SortOrder
   facebook?: Prisma.SortOrder
   telephone?: Prisma.SortOrder
+  foodId?: Prisma.SortOrder
   image?: Prisma.SortOrder
   color?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
@@ -565,6 +588,7 @@ export type BannerMinOrderByAggregateInput = {
   instagram?: Prisma.SortOrder
   facebook?: Prisma.SortOrder
   telephone?: Prisma.SortOrder
+  foodId?: Prisma.SortOrder
   image?: Prisma.SortOrder
   color?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
@@ -574,6 +598,16 @@ export type BannerMinOrderByAggregateInput = {
 
 export type BannerSumOrderByAggregateInput = {
   position?: Prisma.SortOrder
+}
+
+export type BannerListRelationFilter = {
+  every?: Prisma.BannerWhereInput
+  some?: Prisma.BannerWhereInput
+  none?: Prisma.BannerWhereInput
+}
+
+export type BannerOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type EnumBannerTypeFieldUpdateOperationsInput = {
@@ -586,6 +620,204 @@ export type IntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type BannerCreateNestedManyWithoutFoodInput = {
+  create?: Prisma.XOR<Prisma.BannerCreateWithoutFoodInput, Prisma.BannerUncheckedCreateWithoutFoodInput> | Prisma.BannerCreateWithoutFoodInput[] | Prisma.BannerUncheckedCreateWithoutFoodInput[]
+  connectOrCreate?: Prisma.BannerCreateOrConnectWithoutFoodInput | Prisma.BannerCreateOrConnectWithoutFoodInput[]
+  createMany?: Prisma.BannerCreateManyFoodInputEnvelope
+  connect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+}
+
+export type BannerUncheckedCreateNestedManyWithoutFoodInput = {
+  create?: Prisma.XOR<Prisma.BannerCreateWithoutFoodInput, Prisma.BannerUncheckedCreateWithoutFoodInput> | Prisma.BannerCreateWithoutFoodInput[] | Prisma.BannerUncheckedCreateWithoutFoodInput[]
+  connectOrCreate?: Prisma.BannerCreateOrConnectWithoutFoodInput | Prisma.BannerCreateOrConnectWithoutFoodInput[]
+  createMany?: Prisma.BannerCreateManyFoodInputEnvelope
+  connect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+}
+
+export type BannerUpdateManyWithoutFoodNestedInput = {
+  create?: Prisma.XOR<Prisma.BannerCreateWithoutFoodInput, Prisma.BannerUncheckedCreateWithoutFoodInput> | Prisma.BannerCreateWithoutFoodInput[] | Prisma.BannerUncheckedCreateWithoutFoodInput[]
+  connectOrCreate?: Prisma.BannerCreateOrConnectWithoutFoodInput | Prisma.BannerCreateOrConnectWithoutFoodInput[]
+  upsert?: Prisma.BannerUpsertWithWhereUniqueWithoutFoodInput | Prisma.BannerUpsertWithWhereUniqueWithoutFoodInput[]
+  createMany?: Prisma.BannerCreateManyFoodInputEnvelope
+  set?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  disconnect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  delete?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  connect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  update?: Prisma.BannerUpdateWithWhereUniqueWithoutFoodInput | Prisma.BannerUpdateWithWhereUniqueWithoutFoodInput[]
+  updateMany?: Prisma.BannerUpdateManyWithWhereWithoutFoodInput | Prisma.BannerUpdateManyWithWhereWithoutFoodInput[]
+  deleteMany?: Prisma.BannerScalarWhereInput | Prisma.BannerScalarWhereInput[]
+}
+
+export type BannerUncheckedUpdateManyWithoutFoodNestedInput = {
+  create?: Prisma.XOR<Prisma.BannerCreateWithoutFoodInput, Prisma.BannerUncheckedCreateWithoutFoodInput> | Prisma.BannerCreateWithoutFoodInput[] | Prisma.BannerUncheckedCreateWithoutFoodInput[]
+  connectOrCreate?: Prisma.BannerCreateOrConnectWithoutFoodInput | Prisma.BannerCreateOrConnectWithoutFoodInput[]
+  upsert?: Prisma.BannerUpsertWithWhereUniqueWithoutFoodInput | Prisma.BannerUpsertWithWhereUniqueWithoutFoodInput[]
+  createMany?: Prisma.BannerCreateManyFoodInputEnvelope
+  set?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  disconnect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  delete?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  connect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  update?: Prisma.BannerUpdateWithWhereUniqueWithoutFoodInput | Prisma.BannerUpdateWithWhereUniqueWithoutFoodInput[]
+  updateMany?: Prisma.BannerUpdateManyWithWhereWithoutFoodInput | Prisma.BannerUpdateManyWithWhereWithoutFoodInput[]
+  deleteMany?: Prisma.BannerScalarWhereInput | Prisma.BannerScalarWhereInput[]
+}
+
+export type BannerCreateWithoutFoodInput = {
+  id?: string
+  label: string
+  type: $Enums.BannerType
+  position: number
+  title?: string | null
+  description?: string | null
+  website?: string | null
+  instagram?: string | null
+  facebook?: string | null
+  telephone?: string | null
+  image?: string | null
+  color?: string
+  startsAt?: Date | string | null
+  endsAt?: Date | string | null
+  visibleFrom?: Date | string
+}
+
+export type BannerUncheckedCreateWithoutFoodInput = {
+  id?: string
+  label: string
+  type: $Enums.BannerType
+  position: number
+  title?: string | null
+  description?: string | null
+  website?: string | null
+  instagram?: string | null
+  facebook?: string | null
+  telephone?: string | null
+  image?: string | null
+  color?: string
+  startsAt?: Date | string | null
+  endsAt?: Date | string | null
+  visibleFrom?: Date | string
+}
+
+export type BannerCreateOrConnectWithoutFoodInput = {
+  where: Prisma.BannerWhereUniqueInput
+  create: Prisma.XOR<Prisma.BannerCreateWithoutFoodInput, Prisma.BannerUncheckedCreateWithoutFoodInput>
+}
+
+export type BannerCreateManyFoodInputEnvelope = {
+  data: Prisma.BannerCreateManyFoodInput | Prisma.BannerCreateManyFoodInput[]
+  skipDuplicates?: boolean
+}
+
+export type BannerUpsertWithWhereUniqueWithoutFoodInput = {
+  where: Prisma.BannerWhereUniqueInput
+  update: Prisma.XOR<Prisma.BannerUpdateWithoutFoodInput, Prisma.BannerUncheckedUpdateWithoutFoodInput>
+  create: Prisma.XOR<Prisma.BannerCreateWithoutFoodInput, Prisma.BannerUncheckedCreateWithoutFoodInput>
+}
+
+export type BannerUpdateWithWhereUniqueWithoutFoodInput = {
+  where: Prisma.BannerWhereUniqueInput
+  data: Prisma.XOR<Prisma.BannerUpdateWithoutFoodInput, Prisma.BannerUncheckedUpdateWithoutFoodInput>
+}
+
+export type BannerUpdateManyWithWhereWithoutFoodInput = {
+  where: Prisma.BannerScalarWhereInput
+  data: Prisma.XOR<Prisma.BannerUpdateManyMutationInput, Prisma.BannerUncheckedUpdateManyWithoutFoodInput>
+}
+
+export type BannerScalarWhereInput = {
+  AND?: Prisma.BannerScalarWhereInput | Prisma.BannerScalarWhereInput[]
+  OR?: Prisma.BannerScalarWhereInput[]
+  NOT?: Prisma.BannerScalarWhereInput | Prisma.BannerScalarWhereInput[]
+  id?: Prisma.StringFilter<"Banner"> | string
+  label?: Prisma.StringFilter<"Banner"> | string
+  type?: Prisma.EnumBannerTypeFilter<"Banner"> | $Enums.BannerType
+  position?: Prisma.IntFilter<"Banner"> | number
+  title?: Prisma.StringNullableFilter<"Banner"> | string | null
+  description?: Prisma.StringNullableFilter<"Banner"> | string | null
+  website?: Prisma.StringNullableFilter<"Banner"> | string | null
+  instagram?: Prisma.StringNullableFilter<"Banner"> | string | null
+  facebook?: Prisma.StringNullableFilter<"Banner"> | string | null
+  telephone?: Prisma.StringNullableFilter<"Banner"> | string | null
+  foodId?: Prisma.StringNullableFilter<"Banner"> | string | null
+  image?: Prisma.StringNullableFilter<"Banner"> | string | null
+  color?: Prisma.StringFilter<"Banner"> | string
+  startsAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
+  endsAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
+  visibleFrom?: Prisma.DateTimeFilter<"Banner"> | Date | string
+}
+
+export type BannerCreateManyFoodInput = {
+  id?: string
+  label: string
+  type: $Enums.BannerType
+  position: number
+  title?: string | null
+  description?: string | null
+  website?: string | null
+  instagram?: string | null
+  facebook?: string | null
+  telephone?: string | null
+  image?: string | null
+  color?: string
+  startsAt?: Date | string | null
+  endsAt?: Date | string | null
+  visibleFrom?: Date | string
+}
+
+export type BannerUpdateWithoutFoodInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumBannerTypeFieldUpdateOperationsInput | $Enums.BannerType
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebook?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telephone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  visibleFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BannerUncheckedUpdateWithoutFoodInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumBannerTypeFieldUpdateOperationsInput | $Enums.BannerType
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebook?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telephone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  visibleFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BannerUncheckedUpdateManyWithoutFoodInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumBannerTypeFieldUpdateOperationsInput | $Enums.BannerType
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebook?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telephone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  visibleFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -601,11 +833,13 @@ export type BannerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   instagram?: boolean
   facebook?: boolean
   telephone?: boolean
+  foodId?: boolean
   image?: boolean
   color?: boolean
   startsAt?: boolean
   endsAt?: boolean
   visibleFrom?: boolean
+  food?: boolean | Prisma.Banner$foodArgs<ExtArgs>
 }, ExtArgs["result"]["banner"]>
 
 
@@ -621,6 +855,7 @@ export type BannerSelectScalar = {
   instagram?: boolean
   facebook?: boolean
   telephone?: boolean
+  foodId?: boolean
   image?: boolean
   color?: boolean
   startsAt?: boolean
@@ -628,11 +863,16 @@ export type BannerSelectScalar = {
   visibleFrom?: boolean
 }
 
-export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "label" | "type" | "position" | "title" | "description" | "website" | "instagram" | "facebook" | "telephone" | "image" | "color" | "startsAt" | "endsAt" | "visibleFrom", ExtArgs["result"]["banner"]>
+export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "label" | "type" | "position" | "title" | "description" | "website" | "instagram" | "facebook" | "telephone" | "foodId" | "image" | "color" | "startsAt" | "endsAt" | "visibleFrom", ExtArgs["result"]["banner"]>
+export type BannerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  food?: boolean | Prisma.Banner$foodArgs<ExtArgs>
+}
 
 export type $BannerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Banner"
-  objects: {}
+  objects: {
+    food: Prisma.$FoodPayload<ExtArgs> | null
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     label: string
@@ -644,6 +884,7 @@ export type $BannerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     instagram: string | null
     facebook: string | null
     telephone: string | null
+    foodId: string | null
     image: string | null
     color: string
     startsAt: Date | null
@@ -989,6 +1230,7 @@ readonly fields: BannerFieldRefs;
  */
 export interface Prisma__BannerClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  food<T extends Prisma.Banner$foodArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Banner$foodArgs<ExtArgs>>): Prisma.Prisma__FoodClient<runtime.Types.Result.GetResult<Prisma.$FoodPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1028,6 +1270,7 @@ export interface BannerFieldRefs {
   readonly instagram: Prisma.FieldRef<"Banner", 'String'>
   readonly facebook: Prisma.FieldRef<"Banner", 'String'>
   readonly telephone: Prisma.FieldRef<"Banner", 'String'>
+  readonly foodId: Prisma.FieldRef<"Banner", 'String'>
   readonly image: Prisma.FieldRef<"Banner", 'String'>
   readonly color: Prisma.FieldRef<"Banner", 'String'>
   readonly startsAt: Prisma.FieldRef<"Banner", 'DateTime'>
@@ -1050,6 +1293,10 @@ export type BannerFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * Filter, which Banner to fetch.
    */
   where: Prisma.BannerWhereUniqueInput
@@ -1068,6 +1315,10 @@ export type BannerFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * Filter, which Banner to fetch.
    */
   where: Prisma.BannerWhereUniqueInput
@@ -1085,6 +1336,10 @@ export type BannerFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the Banner
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
   /**
    * Filter, which Banner to fetch.
    */
@@ -1134,6 +1389,10 @@ export type BannerFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * Filter, which Banner to fetch.
    */
   where?: Prisma.BannerWhereInput
@@ -1182,6 +1441,10 @@ export type BannerFindManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * Filter, which Banners to fetch.
    */
   where?: Prisma.BannerWhereInput
@@ -1225,6 +1488,10 @@ export type BannerCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * The data needed to create a Banner.
    */
   data: Prisma.XOR<Prisma.BannerCreateInput, Prisma.BannerUncheckedCreateInput>
@@ -1253,6 +1520,10 @@ export type BannerUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Banner
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
   /**
    * The data needed to update a Banner.
    */
@@ -1294,6 +1565,10 @@ export type BannerUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * The filter to search for the Banner to update in case it exists.
    */
   where: Prisma.BannerWhereUniqueInput
@@ -1320,6 +1595,10 @@ export type BannerDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * Filter which Banner to delete.
    */
   where: Prisma.BannerWhereUniqueInput
@@ -1340,6 +1619,25 @@ export type BannerDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
+ * Banner.food
+ */
+export type Banner$foodArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Food
+   */
+  select?: Prisma.FoodSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Food
+   */
+  omit?: Prisma.FoodOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FoodInclude<ExtArgs> | null
+  where?: Prisma.FoodWhereInput
+}
+
+/**
  * Banner without action
  */
 export type BannerDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1351,4 +1649,8 @@ export type BannerDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Omit specific fields from the Banner
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
 }

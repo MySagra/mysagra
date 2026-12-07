@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const BannerEnumSchema = z.enum(["EVENT", "SPONSOR"])
+export const BannerEnumSchema = z.enum(["EVENT", "SPONSOR", "FOOD"])
 
 const BannerBaseSchema = z.object({
     label: z.string().max(100).meta({
@@ -8,7 +8,7 @@ const BannerBaseSchema = z.object({
         example: "Queen band event"
     }),
     type: z.string().transform(v => v.toUpperCase()).pipe(BannerEnumSchema).meta({
-        description: "Determines whether the banner promotes a festival event or a sponsor. Accepted values: EVENT, SPONSOR",
+        description: "Determines whether the banner promotes a festival event, a sponsor or a food. Accepted values: EVENT, SPONSOR, FOOD",
         example: "EVENT"
     }),
     position: z.number().int().meta({
@@ -38,6 +38,10 @@ const BannerBaseSchema = z.object({
     telephone: z.string().regex(/^\+?[\d\s\-().]{6,20}$/).optional().nullable().meta({
         description: "Contact phone number, with or without country prefix. Null if not provided",
         example: "+39 02 1234567"
+    }),
+    foodId: z.cuid().optional().nullable().meta({
+        description: "ID of the food promoted by the banner. Required when type is 'FOOD', must be null otherwise",
+        example: "clxyz1234abcd5678efgh9012"
     }),
     color: z.string().transform(v => v.replace(/^#/, '')).pipe(z.hex()).optional().default("fecc01").meta({
         description: "Hex color code used for action buttons and accents on the banner card. Defaults to #fecc01",
@@ -76,6 +80,34 @@ export const BannerInputSchema = BannerBaseSchema.superRefine((data, ctx) => {
                 message: "endsAt is required for EVENT type",
                 path: ["endsAt"],
             })
+        }
+    }
+
+    if (data.type === "FOOD" && data.foodId == null) {
+        ctx.addIssue({
+            code: "custom",
+            message: "foodId is required for FOOD type",
+            path: ["foodId"],
+        })
+    }
+
+    if (data.type !== "FOOD" && data.foodId != null) {
+        ctx.addIssue({
+            code: "custom",
+            message: "foodId is allowed only for FOOD type",
+            path: ["foodId"],
+        })
+    }
+
+    if (data.type === "FOOD") {
+        for (const field of ["website", "facebook", "instagram", "telephone"] as const) {
+            if (data[field] != null) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: `${field} is not allowed for FOOD type`,
+                    path: [field],
+                })
+            }
         }
     }
 

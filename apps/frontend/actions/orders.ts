@@ -61,6 +61,8 @@ export async function getOrders(params?: {
   page?: number;
   limit?: number;
   status?: OrderStatus[];
+  food?: string[];
+  category?: string[];
   dateFrom?: string;
   dateTo?: string;
   onlyDiscounted?: boolean;
@@ -77,6 +79,8 @@ export async function getOrders(params?: {
   if (params?.status) {
     params.status.forEach((s) => searchParams.append("status", s));
   }
+  params?.food?.forEach((id) => searchParams.append("food", id));
+  params?.category?.forEach((id) => searchParams.append("category", id));
   if (params?.dateFrom) searchParams.set("dateFrom", params.dateFrom);
   if (params?.dateTo) searchParams.set("dateTo", params.dateTo);
   if (params?.onlyDiscounted) searchParams.set("onlyDiscounted", "true");
