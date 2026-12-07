@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { decimalString } from './common.schema'
-import { DiscountCodeSchema } from './discount.schema'
+import { AppliedDiscountCodeSchema, DiscountCodeSchema } from './discount.schema'
 
 export const OrderStatusSchema = z.enum(["PENDING", "CONFIRMED", "PARTIAL", "COMPLETED", "PICKED_UP", "CANCELLED"]).meta({
     id: "OrderStatus",
@@ -188,8 +188,8 @@ export const GetOrdersQuerySchema = z.object({
             if (!val) return undefined;
             return Array.isArray(val) ? val : [val];
         },
-        z.array(z.enum(["ordersStationsStates", "items"])).optional().meta({
-            description: "Relations to include"
+        z.array(z.enum(["ordersStationsStates", "items", "discountCode"])).optional().meta({
+            description: "Relations to include: `ordersStationsStates`, `items`, `discountCode` (the redeemed code and its campaign)"
         })
     )
 }).meta({
@@ -256,6 +256,9 @@ export const OrderResponseSchema = z.object({
     }),
     orderItems: z.array(OrderItemResponseSchema).optional().meta({
         description: "Order items with pricing"
+    }),
+    discountCode: AppliedDiscountCodeSchema.nullable().optional().meta({
+        description: "Discount code redeemed on the order, null if none. Present only with include=discountCode"
     })
 }).meta({
     id: "OrderResponse",
@@ -328,6 +331,7 @@ export const OrderDetailResponseSchema = z.object({
     paymentMethod: PaymentMethodSchema.nullish().meta({ description: "Payment method used" }),
     userId: z.string().nullish().meta({ description: "ID of the user who confirmed the order" }),
     cashRegisterId: z.string().nullish().meta({ description: "Cash register that processed the order" }),
+    discountCode: AppliedDiscountCodeSchema.nullable().meta({ description: "Discount code redeemed on the order, null if none" }),
     categorizedItems: z.array(CategoryItemGroupSchema).meta({ description: "Order items grouped by food category" })
 }).meta({
     id: "OrderDetailResponse",

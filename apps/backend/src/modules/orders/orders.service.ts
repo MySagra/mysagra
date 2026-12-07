@@ -105,6 +105,12 @@ type CancelledOrder = Prisma.OrderGetPayload<{
     };
 }>;
 
+// The code an order was confirmed with, and the discount it gave
+const appliedDiscountCodeSelect = {
+    code: true,
+    campaign: { select: { id: true, name: true, type: true, value: true } }
+} satisfies Prisma.DiscountCodeSelect;
+
 // COMPLETED stamps the completion time, PICKED_UP keeps it, any earlier status clears it.
 function completedAtFor(status: OrderStatus): Date | null | undefined {
     if (status === "COMPLETED") return new Date();
@@ -439,6 +445,9 @@ class OrdersService {
                     },
                     orderItems: include?.includes("items")
                         ? { omit: { orderId: true } }
+                        : false,
+                    discountCode: include?.includes("discountCode")
+                        ? { select: appliedDiscountCodeSelect }
                         : false
                 }
             })
@@ -469,6 +478,7 @@ class OrdersService {
                         cashRegister: true
                     }
                 },
+                discountCode: { select: appliedDiscountCodeSelect },
                 orderItems: {
                     orderBy: { food: { categoryId: 'asc' } },
                     omit: { orderId: true, foodId: true },

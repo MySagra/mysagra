@@ -155,12 +155,39 @@ export const DiscountCodeResponseSchema = z.object({
     redeemAt: z.date().nullable().meta({
         description: "Redemption timestamp, null while unused"
     }),
+    order: z.object({
+        id: z.cuid().meta({ description: "Unique order identifier" }),
+        displayCode: z.string().meta({ description: "Customer-facing display code", example: "A1B" }),
+        // OrderStatus: not imported, order.schema already depends on this file
+        status: z.string().meta({ description: "Current order status (OrderStatus)", example: "COMPLETED" }),
+        ticketNumber: z.number().int().nullable().meta({ description: "Ticket number of the order" }),
+        confirmedAt: z.date().nullable().meta({ description: "Timestamp when the order was confirmed" }),
+        total: decimalString("Final total of the order").nullable()
+    }).nullable().optional().meta({
+        description: "Order the code was redeemed on, null while unused. Present only with include=orders"
+    }),
     createdAt: z.date().meta({
         description: "Code creation timestamp"
     })
 }).meta({
     id: "DiscountCodeResponse",
     description: "Single-use discount code"
+})
+
+// The code an order was confirmed with and the discount it gave
+export const AppliedDiscountCodeSchema = z.object({
+    code: DiscountCodeSchema,
+    campaign: z.object({
+        id: z.cuid().meta({
+            description: "Campaign the code belongs to"
+        }),
+        name: DiscountCampaignBase.name,
+        type: DiscountTypeEnum,
+        value: decimalString("Discount amount in euros (FIXED) or percentage (PERCENT)")
+    })
+}).meta({
+    id: "AppliedDiscountCode",
+    description: "Discount code redeemed on an order, with its campaign"
 })
 
 // What the cash desk needs to show a valid code: the code and the discount it gives
@@ -182,7 +209,7 @@ export const ValidateDiscountCodeResponseSchema = z.object({
 
 export const DiscountCampaignWithCodesResponseSchema = DiscountCampaignResponseSchema.extend({
     codes: z.array(DiscountCodeResponseSchema).optional().meta({
-        description: "Codes of the campaign, present on creation, on print and with include=codes"
+        description: "Codes of the campaign, present on creation, on print and with include=codes or include=orders"
     })
 }).meta({
     id: "DiscountCampaignWithCodesResponse",
@@ -190,9 +217,15 @@ export const DiscountCampaignWithCodesResponseSchema = DiscountCampaignResponseS
 })
 
 export const GetDiscountCampaignQuerySchema = z.object({
-    include: z.enum(["codes"]).optional().meta({
-        description: "Relations to include in response"
-    })
+    include: z.preprocess(
+        (val) => {
+            if (!val) return undefined;
+            return Array.isArray(val) ? val : [val];
+        },
+        z.array(z.enum(["codes", "orders"])).optional().meta({
+            description: "Relations to include: `codes`, `orders` (the codes with the order each one was redeemed on)"
+        })
+    )
 }).meta({
     id: "GetDiscountCampaignQuery",
     description: "Query parameters for retrieving a discount campaign"

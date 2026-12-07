@@ -23,6 +23,23 @@ function generateCode() {
     return `${code.slice(0, CODE_LENGTH / 2)}-${code.slice(CODE_LENGTH / 2)}`;
 }
 
+// The order a code was redeemed on, as listed with the campaign codes
+const codeOrderSelect = {
+    id: true,
+    displayCode: true,
+    status: true,
+    confirmedOrder: { select: { ticketNumber: true, confirmedAt: true, total: true } }
+} satisfies Prisma.OrderSelect;
+
+function toCodeOrder({ confirmedOrder, ...order }: Prisma.OrderGetPayload<{ select: typeof codeOrderSelect }>) {
+    return {
+        ...order,
+        ticketNumber: confirmedOrder?.ticketNumber ?? null,
+        confirmedAt: confirmedOrder?.confirmedAt ?? null,
+        total: confirmedOrder?.total ?? null
+    };
+}
+
 class DiscountsService {
     private printerEvent = EventsService.getInstance('printer');
 
@@ -87,12 +104,12 @@ class DiscountsService {
     }
 
     async getCampaignById(id: string, queryParams?: GetDiscountCampaignQuery) {
+        const withOrders = Boolean(queryParams?.include?.includes("orders"));
+        const withCodes = withOrders || Boolean(queryParams?.include?.includes("codes"));
+
         const campaign = await prisma.discountCampaign.findUnique({
             where: { id },
-            include: {
-                _count: { select: { codes: true } },
-                codes: queryParams?.include === "codes" && { orderBy: { code: "asc" } }
-            }
+            include: { _count: { select: { codes: true } } }
         });
 
         if (!campaign) {
@@ -100,7 +117,22 @@ class DiscountsService {
         }
 
         const [withCounts] = await this._withCounts([campaign]);
-        return withCounts;
+        if (!withCodes) return withCounts;
+
+        // the order is loaded with the codes and kept only with include=orders
+        const codes = await prisma.discountCode.findMany({
+            where: { campaignId: id },
+            orderBy: { code: "asc" },
+            include: { order: { select: codeOrderSelect } }
+        });
+
+        return {
+            ...withCounts,
+            codes: codes.map(({ order, ...code }) => ({
+                ...code,
+                ...(withOrders && { order: order ? toCodeOrder(order) : null })
+            }))
+        };
     }
 
     // type and value are not part of the input: they can't change after creation
@@ -126,7 +158,7 @@ class DiscountsService {
             throw new NotFoundError("Printer not found");
         }
 
-        const campaign = await this.getCampaignById(id, { include: "codes" });
+        const campaign = await this.getCampaignById(id, { include: ["codes"] });
 
         this.printerEvent.broadcastEvent(
             {
