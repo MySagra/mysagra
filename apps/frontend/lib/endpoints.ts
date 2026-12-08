@@ -1,0 +1,47 @@
+export const API = {
+  SETUP: { STATUS: "/v1/setup/status", CREATE: "/v1/setup" },
+  SETTINGS: "/v1/settings",
+  AUTH: {
+    LOGIN: "/auth/login",
+    LOGOUT: "/auth/logout",
+    SESSIONS: "/auth/sessions",
+    SESSION_BY_ID: (id: string) => `/auth/session/${id}`,
+  },
+  EVENTS: (channel: string) => `/events/${channel}`,
+  STATIONS: { ALL: "/v1/stations", BY_ID: (id: string) => `/v1/stations/${id}` },
+  DISPLAYS: { ALL: "/v1/displays", BY_ID: (id: string) => `/v1/displays/${id}` },
+  DISCOUNT_CAMPAIGNS: {
+    ALL: "/v1/discount-campaigns",
+    BY_ID: (id: string) => `/v1/discount-campaigns/${id}`,
+    PRINT: (id: string) => `/v1/discount-campaigns/${id}/print`,
+  },
+  CATEGORIES: {
+    ALL: "/v1/categories",
+    ORDER: "/v1/categories/order",
+    BY_ID: (id: string) => `/v1/categories/${id}`,
+    IMAGE: (id: string) => `/v1/categories/${id}/image`,
+    FOODS: (id: string) => `/v1/categories/${id}/foods`,
+  },
+  FOODS: { ALL: "/v1/foods", BY_ID: (id: string) => `/v1/foods/${id}` },
+  INGREDIENTS: { ALL: "/v1/ingredients", BY_ID: (id: string) => `/v1/ingredients/${id}` },
+  ORDERS: {
+    ALL: "/v1/orders",
+    BY_ID: (id: string) => `/v1/orders/${id}`,
+    REPRINT: (id: string) => `/v1/orders/${id}/reprint`,
+  },
+  PRINTERS: { ALL: "/v1/printers", BY_ID: (id: string) => `/v1/printers/${id}` },
+  CASH_REGISTERS: { ALL: "/v1/cash-registers", BY_ID: (id: string) => `/v1/cash-registers/${id}` },
+  USERS: { ALL: "/v1/users", BY_ID: (id: string) => `/v1/users/${id}` },
+  ROLES: { ALL: "/v1/roles" },
+  API_KEYS: { ALL: "/v1/api-keys", BY_ID: (id: string) => `/v1/api-keys/${id}` },
+  BANNERS: {
+    ALL: "/v1/banners",
+    BY_ID: (id: string) => `/v1/banners/${id}`,
+    IMAGE: (id: string) => `/v1/banners/${id}/image`,
+  },
+  ORDER_INSTRUCTIONS: {
+    ALL: "/v1/order-instructions",
+    BY_ID: (id: string) => `/v1/order-instructions/${id}`,
+  },
+  REPORTS: { ALL: "/v1/reports", GENERAL_CLOSURE: "/v1/reports/general-closure" },
+} as const;

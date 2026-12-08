@@ -1,11 +1,30 @@
 import { jsPDF } from "jspdf";
-import type { DiscountCampaign } from "@/lib/api-schemas";
-import type { Translations } from "@/lib/i18n";
-import {
-  dateTimeFormatter,
-  formatDiscountValue,
-  formatValidity,
-} from "@/components/dashboard/discounts/discount-utils";
+import type { DiscountCampaignWithCodes } from "@/lib/types";
+
+/** Texts printed on the PDF, already translated. */
+export interface PdfLabels {
+  title: string;
+  generatedAt: string; // "{date}"
+  discount: string;
+  codesCount: string; // "{count}"
+  createdAt: string;
+  page: string; // "{page}" "{total}"
+  from: string; // "{date}"
+  until: string; // "{date}"
+  always: string;
+}
+
+function dateTimeFormatter(intlLocale: string, timeZone: string) {
+  const formatter = new Intl.DateTimeFormat(intlLocale, { dateStyle: "medium", timeStyle: "short", timeZone });
+  return (value: string) => formatter.format(new Date(value));
+}
+
+function formatValidity(l: PdfLabels, c: Pick<DiscountCampaignWithCodes, "validFrom" | "validTo">, formatDate: (v: string) => string) {
+  if (c.validFrom && c.validTo) return `${formatDate(c.validFrom)} – ${formatDate(c.validTo)}`;
+  if (c.validFrom) return l.from.replace("{date}", formatDate(c.validFrom));
+  if (c.validTo) return l.until.replace("{date}", formatDate(c.validTo));
+  return l.always;
+}
 
 type RGB = [number, number, number];
 
@@ -75,8 +94,8 @@ function drawCutLines(doc: jsPDF, x: number, y: number, count: number, ticketWid
 }
 
 export async function exportDiscountCodesToPdf(
-  campaign: DiscountCampaign,
-  t: Translations,
+  campaign: DiscountCampaignWithCodes,
+  l: PdfLabels,
   intlLocale: string,
   // sagra name and settings: amounts in its currency, times in its time zone
   { sagraName, currency, timeZone }: { sagraName: string; currency: string; timeZone: string }
@@ -87,9 +106,13 @@ export async function exportDiscountCodesToPdf(
   const pageHeight = doc.internal.pageSize.getHeight();
   const contentWidth = pageWidth - MARGIN * 2;
   const formatDate = dateTimeFormatter(intlLocale, timeZone);
-  const money = new Intl.NumberFormat(intlLocale, { style: "currency", currency });
+  const money = new Intl.NumberFormat(intlLocale, { style: "currency", currency, currencyDisplay: "narrowSymbol" });
   // shown as on a voucher: its value, without a minus sign
-  const discount = pdfText(formatDiscountValue(campaign, intlLocale, (v) => money.format(v)));
+  const discount = pdfText(
+    campaign.type === "PERCENT"
+      ? `${new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 2 }).format(Number(campaign.value))}%`
+      : money.format(Number(campaign.value))
+  );
   const codes = campaign.codes ?? [];
   const sagra = pdfText(sagraName);
 
@@ -101,11 +124,11 @@ export async function exportDiscountCodesToPdf(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(...BROWN);
-  doc.text(`${sagra} · ${pdfText(t.discounts.pdfTitle)}`.toUpperCase(), textX, MARGIN + 2, { charSpace: 0.3 });
+  doc.text(`${sagra} · ${pdfText(l.title)}`.toUpperCase(), textX, MARGIN + 2, { charSpace: 0.3 });
   doc.setFont("helvetica", "normal");
   doc.setTextColor(...MUTED);
   doc.text(
-    pdfText(t.discounts.pdfGeneratedAt.replace("{date}", formatDate(new Date().toISOString()))),
+    pdfText(l.generatedAt.replace("{date}", formatDate(new Date().toISOString()))),
     pageWidth - MARGIN,
     MARGIN + 2,
     { align: "right" }
@@ -122,10 +145,10 @@ export async function exportDiscountCodesToPdf(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   const details = [
-    `${t.discounts.columnDiscount} ${discount}`,
-    formatValidity(t, campaign, formatDate),
-    t.discounts.pdfCodesCount.replace("{count}", String(campaign.codesCount)),
-    `${t.discounts.pdfCreatedAt} ${formatDate(campaign.createdAt)}`,
+    `${l.discount} ${discount}`,
+    formatValidity(l, campaign, formatDate),
+    l.codesCount.replace("{count}", String(campaign.codesCount)),
+    `${l.createdAt} ${formatDate(campaign.createdAt)}`,
   ].join("  ·  ");
   const detailLines = doc.splitTextToSize(pdfText(details), textWidth);
   doc.text(detailLines, textX, y);
@@ -203,7 +226,7 @@ export async function exportDiscountCodesToPdf(
   for (let page = 1; page <= pageCount; page++) {
     doc.setPage(page);
     doc.text(
-      pdfText(t.discounts.pdfPage.replace("{page}", String(page)).replace("{total}", String(pageCount))),
+      pdfText(l.page.replace("{page}", String(page)).replace("{total}", String(pageCount))),
       pageWidth - MARGIN,
       pageHeight - MARGIN,
       { align: "right" }

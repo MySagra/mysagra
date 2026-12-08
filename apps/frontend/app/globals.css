@@ -3,173 +3,345 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * The ui components animate with data-open / data-closed; Radix marks state with data-state.
+ * These variants accept both, so dialogs, sheets, menus and popovers enter and leave with motion.
+ */
+@custom-variant data-open (&:where([data-state="open"]), &:where([data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-state="closed"]), &:where([data-closed]:not([data-closed="false"])));
+
+/*
+ * A list that scrolls inside a rounded card: its scrollbar stops short of the bottom corner and
+ * the right border instead of running into the curve.
+ */
+@utility scroll-inset {
+  margin-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
 @theme inline {
+  --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--yellow);
+  --color-primary-foreground: var(--ink);
+  --color-secondary: var(--panel);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--panel);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--yellow-soft);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--danger);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-yellow: var(--yellow);
+  --color-yellow-soft: var(--yellow-soft);
+  --color-yellow-strong: var(--yellow-strong);
+  --color-switch-off: var(--switch-off);
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-panel-strong: var(--panel-strong);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ochre: var(--ochre);
+  --color-ochre-soft: var(--ochre-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 20px;
+  --radius: 12px;
+
+  --shadow-soft: var(--elev-soft);
+  --shadow-lifted: var(--elev-lifted);
+
+  /* Fixed rem scale for an operational UI: no fluid type */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.3rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.45rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.65rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.9rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 2.75rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
-  --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.852 0.199 91.936);
-  --primary-foreground: oklch(0.421 0.095 57.708);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.852 0.199 91.936);
-  --chart-1: oklch(0.905 0.182 98.111);
-  --chart-2: oklch(0.795 0.184 86.047);
-  --chart-3: oklch(0.681 0.162 75.834);
-  --chart-4: oklch(0.554 0.135 66.442);
-  --chart-5: oklch(0.476 0.114 61.907);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.681 0.162 75.834);
-  --sidebar-primary-foreground: oklch(0.987 0.026 102.212);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.852 0.199 91.936);
+  --yellow: #fecc01;
+  --yellow-soft: rgb(254 204 1 / 0.16);
+  --yellow-strong: #f0c000;
+  --switch-off: #a9a79f;
+  --ink: #111111;
+
+  --background: #fafaf7;
+  --card: #ffffff;
+  --panel: #f1f0eb;
+  --panel-strong: #e7e5de;
+  --foreground: #111111;
+  --muted-foreground: #5c5e66;
+  --border: #e6e4dd;
+  --input: #dcdad2;
+  --ring: #111111;
+
+  --success: #15803d;
+  --success-soft: rgb(22 163 74 / 0.12);
+  --danger: #c81e1e;
+  --danger-soft: rgb(220 38 38 / 0.1);
+  --ochre: #7a5f00;
+  --ochre-soft: rgb(163 127 0 / 0.14);
+  --warning: #b45309;
+  --warning-soft: rgb(234 88 12 / 0.12);
+
+  --elev-soft: none;
+  --elev-lifted: 0 24px 48px -16px rgb(17 17 17 / 0.22), 0 8px 16px -8px rgb(17 17 17 / 0.1);
+
+  /* Charts: shades of the brand yellow and warm greys, stepped in lightness so neighbours stay apart */
+  --chart-main: #f0c000;
+  --chart-ink: #8a6d00;
+  --series-1: #fecc01;
+  --series-2: #8a6d00;
+  --series-3: #a9a79f;
+  --series-4: #ffe680;
+  --series-5: #4d3d00;
+  --series-6: #5c5e66;
+  --series-7: #d9a800;
+  --series-8: #dcdad2;
+  --series-other: #e7e5de;
+
+  color-scheme: light;
 }
 
 .dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.795 0.184 86.047);
-  --primary-foreground: oklch(0.421 0.095 57.708);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.421 0.095 57.708);
-  --chart-1: oklch(0.905 0.182 98.111);
-  --chart-2: oklch(0.795 0.184 86.047);
-  --chart-3: oklch(0.681 0.162 75.834);
-  --chart-4: oklch(0.554 0.135 66.442);
-  --chart-5: oklch(0.476 0.114 61.907);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.795 0.184 86.047);
-  --sidebar-primary-foreground: oklch(0.987 0.026 102.212);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.421 0.095 57.708);
+  --background: #121211;
+  --card: #1b1b19;
+  --switch-off: #5a5954;
+  --yellow-strong: #ffd83a;
+  --panel: #222220;
+  --panel-strong: #2c2b28;
+  --foreground: #f3f2ed;
+  --muted-foreground: #a6a59d;
+  --border: #2e2d2a;
+  --input: #3a3935;
+  --ring: #fecc01;
+
+  --success: #4ade80;
+  --success-soft: rgb(74 222 128 / 0.14);
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / 0.14);
+  --ochre: #e0b42a;
+  --ochre-soft: rgb(217 168 0 / 0.16);
+  --warning: #fb923c;
+  --warning-soft: rgb(251 146 60 / 0.14);
+
+  --elev-soft: none;
+  --elev-lifted: 0 24px 48px -16px rgb(0 0 0 / 0.6), 0 8px 16px -8px rgb(0 0 0 / 0.4);
+
+  --chart-main: #fecc01;
+  --chart-ink: #a37f00;
+  --series-1: #fecc01;
+  --series-2: #a37f00;
+  --series-3: #7d7b74;
+  --series-4: #fff0a8;
+  --series-5: #6b5408;
+  --series-6: #b8b6ae;
+  --series-7: #d9a800;
+  --series-8: #4a4944;
+  --series-other: #3a3935;
+
+  color-scheme: dark;
 }
 
-
 @layer base {
+  /* The scrollbar's room is always kept, so pages and open dialogs never shift sideways */
+  html {
+    scrollbar-gutter: stable;
+  }
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+    --removed-body-scroll-bar-size: 0px !important;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: var(--text-base);
+    caret-color: var(--yellow);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgb(254 204 1 / 0.45);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  /* Amounts, counts, codes and times always line up */
+  .tabular,
+  table,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--panel-strong) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--panel-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
   }
 }
 
-@layer utilities {
-  @keyframes scroll-text {
-    0% {
-      transform: translateX(0);
-    }
-
-    100% {
-      transform: translateX(calc(-100% + 100px));
-    }
-  }
-
-  .animate-scroll-text {
-    display: inline-block;
-    animation: scroll-text 3s ease-in-out infinite alternate;
-  }
-
-  @media (min-width: 768px) {
-    .animate-scroll-text {
-      animation: none;
-    }
+/*
+ * iOS zooms into a field whose text is under 16px when it takes focus, and stays zoomed after.
+ * On touch screens every field gets 16px. Left outside any layer on purpose: unlayered rules win
+ * over the text-sm utilities, so no field can bring the zoom back. No field here is above 16px.
+ */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: 16px;
   }
 }
-/* Setup wizard: completion animation */
-@keyframes setup-ring {
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Live dot: the one ambient motion of the panel, it says "data is flowing" */
+@keyframes live-pulse {
   0% {
-    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgb(254 204 1 / 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgb(254 204 1 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(254 204 1 / 0);
+  }
+}
+
+.live-dot {
+  animation: live-pulse 2.2s var(--ease-out-expo) infinite;
+}
+
+/* Reorder: the row just moved flashes yellow and fades, so the eye follows it to its new place */
+@keyframes reorder-pulse {
+  0% {
+    background-color: rgb(254 204 1 / 0);
+    box-shadow: inset 3px 0 0 rgb(254 204 1 / 0);
+  }
+  25% {
+    background-color: rgb(254 204 1 / 0.24);
+    box-shadow: inset 3px 0 0 rgb(254 204 1 / 0.85);
+  }
+  100% {
+    background-color: rgb(254 204 1 / 0);
+    box-shadow: inset 3px 0 0 rgb(254 204 1 / 0);
+  }
+}
+
+/* Slow and soft: it rises gently and fades, a glow rather than a flash */
+.reorder-pulse {
+  animation: reorder-pulse 1.8s ease-in-out both;
+}
+
+/* First-run setup: the MySagra tent lands on the welcome screen, rings spread out from it */
+@keyframes welcome-logo {
+  0% {
+    transform: scale(0.5) rotate(-8deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0);
     opacity: 1;
   }
+}
 
+@keyframes welcome-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
   100% {
-    transform: scale(2.2);
+    transform: scale(2);
     opacity: 0;
   }
 }
 
-@keyframes setup-confetti {
-  0% {
-    transform: translate(-50%, -50%) scale(0.4);
-    opacity: 0;
-  }
-
-  20% {
-    opacity: 1;
-  }
-
-  100% {
-    transform: translate(calc(-50% + var(--setup-x)), calc(-50% + var(--setup-y))) scale(1) rotate(160deg);
-    opacity: 0;
-  }
+/* Mode switch: Serata and Allestimento cross over with a short slide */
+::view-transition-old(mode-stage),
+::view-transition-new(mode-stage) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }

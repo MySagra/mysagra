@@ -1,15 +1,24 @@
+import "server-only";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import type { z } from "zod";
 import { getBackendSessionId } from "@/lib/auth";
+import { log, pathOnly } from "@/lib/log";
 
-const API_URL = process.env.API_URL || "";
+export const API_URL = process.env.API_URL || "";
 
-const buildHeaders = (): HeadersInit => {
-  return {
-    "Content-Type": "application/json",
-  };
-};
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number
+  ) {
+    super(message);
+  }
+}
 
+/**
+ * Server-side call to the MySagra backend. Forwards the backend session cookie,
+ * sends 401/403 to the force-logout route and throws ApiError on other failures.
+ */
 export async function fetchApi<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -17,50 +26,47 @@ export async function fetchApi<T>(
 ): Promise<T> {
   const sessionId = await getBackendSessionId();
 
-  // Merge default headers with custom headers, remove Content-Type for FormData
-  const headers: HeadersInit = {
-    ...buildHeaders(),
-    ...options.headers,
-    // Forward the backend session cookie so the API can authenticate the request
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options.headers as Record<string, string> | undefined),
     ...(sessionId ? { Cookie: `mysagra_session=${sessionId}` } : {}),
   };
+  if (options.body instanceof FormData) delete headers["Content-Type"];
 
-  if (options.body instanceof FormData) {
-    delete (headers as Record<string, string>)["Content-Type"];
+  const method = options.method ?? "GET";
+  const path = pathOnly(endpoint);
+  const started = Date.now();
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, { ...options, headers, cache: "no-store" });
+  } catch (error) {
+    // Network level: the backend is down, restarting or API_URL is wrong
+    const cause = (error as { cause?: { code?: string } }).cause?.code;
+    log.error("api.unreachable", { method, path, cause, error: (error as Error).message, ms: Date.now() - started });
+    throw new ApiError("Il server non risponde. Riprova tra poco.", 503);
   }
+  const ms = Date.now() - started;
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
-
-  // Handle 401 Unauthorized and 403 Forbidden
-  // Redirect to the force-logout Route Handler which can properly clear cookies
-  if (response.status === 401 || response.status === 403) {
+  // 401: the session is gone. 403 is only a missing permission: the caller shows it, the user stays signed in
+  if (response.status === 401) {
     redirect("/api/auth/force-logout?reason=expired");
   }
 
-  // Handle other error responses
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Errore sconosciuto" }));
-    throw new Error(error.message || error.error || `HTTP ${response.status}`);
+    const error = await response.json().catch(() => ({}));
+    const message = error.message || error.error || `HTTP ${response.status}`;
+    // 5xx is the backend failing, 4xx a request it refused (validation, permission, conflict)
+    (response.status >= 500 ? log.error : log.warn)("api.failed", { method, path, status: response.status, ms, message });
+    throw new ApiError(message, response.status);
   }
 
-  // Handle 204 No Content
-  if (response.status === 204) {
-    return {} as T;
-  }
+  if (response.status === 204) return {} as T;
 
   const data = await response.json();
-
   if (schema) {
     const result = schema.safeParse(data);
-    if (!result.success) {
-      console.warn(`[API] Response validation warning for ${endpoint}:`, result.error.issues);
-    } else {
-      return result.data;
-    }
+    if (result.success) return result.data;
+    log.warn("api.unexpected_shape", { method, path, issues: result.error.issues.slice(0, 5).map((i) => `${i.path.join(".")}: ${i.message}`) });
   }
-
   return data as T;
 }

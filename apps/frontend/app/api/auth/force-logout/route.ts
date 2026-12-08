@@ -27,10 +27,16 @@ export async function GET(req: Request) {
     }
   }
 
-  const loginUrl = new URL("/login", process.env.AUTH_URL || "http://localhost:3030");
-  if (reason) loginUrl.searchParams.set("reason", reason);
+  // Relative Location: back to /login on whatever host the browser used (localhost, LAN IP,
+  // the public domain behind a proxy), never an address the server guesses.
+  const loginPath = reason
+    ? `/login?${new URLSearchParams({ reason })}`
+    : "/login";
 
-  const response = NextResponse.redirect(loginUrl);
+  const response = new NextResponse(null, {
+    status: 307,
+    headers: { Location: loginPath },
+  });
 
   response.cookies.set(SESSION_COOKIE, "", { path: "/", maxAge: 0, expires: new Date(0) });
   response.cookies.set(USER_COOKIE, "", { path: "/", maxAge: 0, expires: new Date(0) });
