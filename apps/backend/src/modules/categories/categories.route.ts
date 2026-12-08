@@ -129,7 +129,7 @@ export const categoriesModule = createModule({
                 "unchanged values are not propagated. " +
                 "Can update station association via `stationId`.",
             security: [{ cookieAuth: [] }],
-            middlewares: [authenticate(["admin", "maintainer"])],
+            middlewares: [authenticate(["admin", "maintainer", "operator"])],
             params: cuidParamSchema,
             body: PatchCategorySchema,
             responses: {
@@ -137,6 +137,10 @@ export const categoriesModule = createModule({
                 404: { description: "Not Found - Category not found" },
             },
             handler: async (req, res) => {
+                // Operators run the night: they may mark items sold out, nothing else
+                if (req.user?.role === "operator" && Object.keys(req.validated.body).some((key) => key !== "available")) {
+                    throw new ForbiddenError("Operators can only change availability");
+                }
                 res.status(200).json(await categoriesService.patchCategory(req.validated.params.id, req.validated.body));
             },
         }),
