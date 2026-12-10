@@ -46,6 +46,34 @@ jobs:
  
       - name: Build
         run: pnpm build
-#      TODO: add test script      
+#      TODO: add test script
 #      - name: Test
 #        run: pnpm test
+
+  # Same Dockerfiles and platforms as publish.yml, without pushing:
+  # catches image build failures (e.g. arm64-only ones under QEMU) before a release
+  docker:
+    name: Docker build (${{ matrix.image }})
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [mysagra-backend, mysagra-frontend]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/images/${{ matrix.image }}/Dockerfile
+          push: false
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
