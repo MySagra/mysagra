@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const safeCallback = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/";
   return (
     <main className="grid min-h-svh grid-rows-[1fr_auto] bg-background">
-      <div className="flex items-center justify-center px-5 py-12">
+      <div className="flex items-center justify-center px-5 py-10 sm:px-8">
         <LoginForm expired={reason === "expired"} callbackUrl={safeCallback} />
       </div>
       <PrefsBar />

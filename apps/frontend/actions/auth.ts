@@ -51,8 +51,26 @@ export async function login(username: string, password: string): Promise<LoginRe
   return { ok: true };
 }
 
+/**
+ * Signing out on purpose: close the backend session and clear ours here, then go straight to
+ * /login. Going through /api/auth/force-logout made the page left behind refresh without a
+ * session, hit a 401 and land on "session expired".
+ */
 export async function logout() {
-  redirect("/api/auth/force-logout");
+  const store = await cookies();
+  const sessionId = store.get(SESSION_COOKIE)?.value;
+  try {
+    await fetch(`${API_URL}${API.AUTH.LOGOUT}`, {
+      method: "POST",
+      headers: sessionId ? { Cookie: `mysagra_session=${sessionId}` } : {},
+      cache: "no-store",
+    });
+  } catch {
+    // Backend unreachable: clear our cookies anyway, the session expires on its own
+  }
+  store.delete(SESSION_COOKIE);
+  store.delete(USER_COOKIE);
+  redirect("/login");
 }
 
 export async function setLocale(locale: Locale) {

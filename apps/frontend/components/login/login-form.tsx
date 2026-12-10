@@ -41,17 +41,25 @@ export function LoginForm({ expired, callbackUrl }: { expired: boolean; callback
   }
 
   return (
-    <div className="w-full max-w-[22rem]">
-      <div className="mb-8 flex items-center gap-3">
-        <Image src="/logo-amministratore.svg" alt="" width={44} height={37} priority />
-        <div>
-          <p className="font-heading text-lg leading-tight font-bold tracking-tight">MyAmministratore</p>
-          <p className="text-sm text-muted-foreground">{t.login.subtitle}</p>
-        </div>
+    // One card: the way in on the left, the sagra on the right (from md up)
+    <div className="grid w-full max-w-[24rem] overflow-hidden rounded-xl border border-border bg-card shadow-sm md:max-w-4xl md:grid-cols-2">
+      <div className="relative hidden md:order-last md:block">
+        <Image
+          src="/login.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 768px) 28rem, 0px"
+          className="object-cover object-[50%_65%] select-none"
+        />
       </div>
 
-      <form onSubmit={onSubmit} className="rounded-lg border border-border bg-card p-6" noValidate>
-        <h1 className="mb-5 text-2xl">{t.login.title}</h1>
+      <form onSubmit={onSubmit} className="flex flex-col justify-center px-6 py-9 sm:px-10 md:min-h-[36rem] md:py-12" noValidate>
+        <div className="mb-8 flex flex-col items-center text-center">
+          <Image src="/logo-amministratore.svg" alt="" width={96} height={81} priority className="mb-5 h-20 w-auto select-none" />
+          <h1 className="text-2xl">MyAmministratore</h1>
+          <p className="mt-1.5 text-sm text-balance text-muted-foreground">{t.login.subtitle}</p>
+        </div>
 
         <div className="grid gap-4">
           <div className="grid gap-1.5">
@@ -85,7 +93,7 @@ export function LoginForm({ expired, callbackUrl }: { expired: boolean; callback
           {error}
         </p>
 
-        <Button type="submit" size="lg" className="mt-2 w-full" disabled={pending}>
+        <Button type="submit" size="lg" className="mt-1 w-full" disabled={pending}>
           {pending && <LoaderIcon className="animate-spin" />}
           {pending ? t.login.submitting : t.login.submit}
         </Button>

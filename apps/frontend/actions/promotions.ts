@@ -18,6 +18,14 @@ export async function getCampaignWithCodes(id: string) {
   );
 }
 
+/** Only the codes that can be redeemed now: what the PDF and the printer hand out. */
+export async function getCampaignValidCodes(id: string) {
+  return attempt(
+    () => fetchApi<DiscountCampaignWithCodes>(`${API.DISCOUNT_CAMPAIGNS.BY_ID(id)}?include=codes&valid=true`),
+    "Campagna non trovata"
+  );
+}
+
 export async function createCampaign(data: CreateDiscountCampaignInput) {
   return attempt(async () => {
     const r = await fetchApi<DiscountCampaign>(API.DISCOUNT_CAMPAIGNS.ALL, json("POST", data));

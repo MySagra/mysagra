@@ -6,13 +6,22 @@ import { useRouter } from "next/navigation";
 import { DownloadIcon, FileTextIcon, PrinterIcon, TicketPercentIcon } from "lucide-react";
 import { toast } from "sonner";
 import { DISCOUNT_CODES_MAX_BATCH } from "@mysagra/schemas";
-import { createCampaign, getCampaignWithCodes, printCampaignCodes, updateCampaign } from "@/actions/promotions";
+import { createCampaign, getCampaignValidCodes, getCampaignWithCodes, printCampaignCodes, updateCampaign } from "@/actions/promotions";
 import { DetailCard, DetailPlaceholder, FormSection } from "@/components/common/detail-card";
 import { Field, NativeSelect, SwitchRow } from "@/components/common/field";
 import { ListDetail, ListEmpty, ListPanel, ListRow } from "@/components/common/list-detail";
 import { PageBody, PageHeader } from "@/components/common/page-header";
 import { AddButton } from "@/components/manage/kitchen/kitchen-manager";
 import { useFormat, useSagra } from "@/components/shell/sagra-context";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -274,6 +283,18 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
   const [errors, setErrors] = useState<{ name?: string; validTo?: string }>({});
   const [printerId, setPrinterId] = useState(printers[0]?.id ?? "");
   const [exporting, startExport] = useTransition();
+  // Codes are valid only while the saved campaign is on and within its dates: otherwise nothing to print
+  const state = stateOf(campaign);
+  const printable = state === "active";
+  const [blockedOpen, setBlockedOpen] = useState(false);
+  const freeCodes = codes.filter((c) => !c.orderId && !c.redeemAt).length;
+  /** Print and PDF stay clickable when blocked, so a click can say why instead of doing nothing. */
+  const guard = (action: () => void) => () => {
+    if (!printable) return setBlockedOpen(true);
+    if (freeCodes === 0) return void toast.error(p.noValidCodes);
+    action();
+  };
+  const blockedClass = !printable && "cursor-not-allowed opacity-50";
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   const set = <K extends keyof Common>(k: K, v: Common[K]) => setForm((f) => ({ ...f, [k]: v }));
   const used = campaign.codesCount ? campaign.redeemedCount / campaign.codesCount : 0;
@@ -291,9 +312,13 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
 
   const exportPdf = () =>
     startExport(async () => {
+      const r = await getCampaignValidCodes(campaign.id);
+      if (!r.ok) return void toast.error(r.error);
+      const valid = r.data.codes ?? [];
+      if (valid.length === 0) return void toast.error(p.noValidCodes);
       const { exportDiscountCodesToPdf } = await import("@/lib/export-discount-codes");
       await exportDiscountCodesToPdf(
-        { ...campaign, codes },
+        { ...campaign, codes: valid },
         {
           title: p.pdfTitle,
           generatedAt: p.pdfGeneratedAt,
@@ -364,7 +389,13 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
                   ))}
                 </NativeSelect>
               </div>
-              <Button variant="ink" disabled={pending || !printerId} onClick={() => run(() => printCampaignCodes(campaign.id, printerId), p.printed)}>
+              <Button
+                variant="ink"
+                disabled={pending || !printerId}
+                aria-disabled={!printable || undefined}
+                className={cn(blockedClass)}
+                onClick={guard(() => run(() => printCampaignCodes(campaign.id, printerId), p.printed))}
+              >
                 <PrinterIcon />
                 {p.print}
               </Button>
@@ -372,7 +403,13 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
           ) : (
             <p className="text-sm text-muted-foreground">{p.noPrinters}</p>
           )}
-          <Button variant="outline" disabled={exporting || codes.length === 0} onClick={exportPdf}>
+          <Button
+            variant="outline"
+            disabled={exporting || codes.length === 0}
+            aria-disabled={!printable || undefined}
+            className={cn(blockedClass)}
+            onClick={guard(exportPdf)}
+          >
             <FileTextIcon />
             {p.pdf}
           </Button>
@@ -386,6 +423,20 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
       <NameFields form={form} set={set} errors={errors} />
       <ValidityFields form={form} set={set} errors={errors} />
       <CodesList codes={codes} />
+
+      <AlertDialog open={blockedOpen} onOpenChange={setBlockedOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{p.blockedTitle}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {state === "expired" ? p.blockedExpired : state === "upcoming" ? p.blockedUpcoming : p.blockedInactive}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>{p.blockedOk}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DetailCard>
   );
 }
