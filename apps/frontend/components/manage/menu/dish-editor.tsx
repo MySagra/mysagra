@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckIcon, SearchIcon } from "lucide-react";
-import { createFood, deleteFood, updateFood } from "@/actions/menu";
+import { CheckIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { createFood, createIngredient, deleteFood, updateFood } from "@/actions/menu";
 import { ConfirmDelete } from "@/components/common/confirm-delete";
 import { DetailCard, FormSection } from "@/components/common/detail-card";
 import { Field, NativeSelect, SwitchRow } from "@/components/common/field";
@@ -53,13 +53,32 @@ export function DishEditor({
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<{ name?: string; price?: string }>({});
   const [ingQuery, setIngQuery] = useState("");
+  // Created from this form: shown and ticked at once, before the refreshed list arrives
+  const [added, setAdded] = useState<Ingredient[]>([]);
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   const readOnly = !can.edit;
 
+  const allIngredients = useMemo(
+    () => [...ingredients, ...added.filter((a) => !ingredients.some((i) => i.id === a.id))],
+    [ingredients, added]
+  );
+  const query = ingQuery.trim();
   const filteredIngredients = useMemo(() => {
-    const q = ingQuery.trim().toLowerCase();
-    return q ? ingredients.filter((i) => i.name.toLowerCase().includes(q)) : ingredients;
-  }, [ingredients, ingQuery]);
+    const q = query.toLowerCase();
+    return q ? allIngredients.filter((i) => i.name.toLowerCase().includes(q)) : allIngredients;
+  }, [allIngredients, query]);
+  const canCreateIngredient =
+    can.create && query.length > 0 && !allIngredients.some((i) => i.name.toLowerCase() === query.toLowerCase());
+
+  const addNewIngredient = () => {
+    if (!canCreateIngredient) return;
+    const name = query.slice(0, 100);
+    run(() => createIngredient({ name, surcharge: 0 }), fill(d.ingredientCreated, { name }), (ing) => {
+      setAdded((a) => [...a, ing]);
+      setForm((f) => ({ ...f, ingredients: [...f.ingredients, ing.id].sort() }));
+      setIngQuery("");
+    });
+  };
 
   const toggleIngredient = (id: string) =>
     setForm((f) => ({
@@ -195,56 +214,80 @@ export function DishEditor({
         </FormSection>
 
         <FormSection title={d.ingredients} description={d.ingredientsHint}>
-          {ingredients.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{d.noIngredients}</p>
-          ) : (
-            <div className="rounded-md border border-border">
-              <div className="flex items-center gap-3 border-b border-border px-3 py-2">
-                <SearchIcon className="size-4 text-muted-foreground" />
-                <input
-                  type="search"
-                  value={ingQuery}
-                  onChange={(e) => setIngQuery(e.target.value)}
-                  placeholder={d.searchIngredients}
-                  aria-label={d.searchIngredients}
-                  className="h-8 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                />
-                <span className="text-xs text-muted-foreground tabular">{fill(d.selectedIngredients, { n: form.ingredients.length })}</span>
-              </div>
-              <ul className="grid max-h-64 gap-0.5 overflow-y-auto p-1.5 sm:grid-cols-2">
-                {filteredIngredients.map((ing) => {
-                  const on = form.ingredients.includes(ing.id);
-                  return (
-                    <li key={ing.id}>
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={on}
-                        onClick={() => toggleIngredient(ing.id)}
+          <div className="rounded-md border border-border">
+            <div className="flex items-center gap-3 border-b border-border px-3 py-2">
+              <SearchIcon className="size-4 text-muted-foreground" />
+              <input
+                type="search"
+                value={ingQuery}
+                onChange={(e) => setIngQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && canCreateIngredient) {
+                    e.preventDefault();
+                    addNewIngredient();
+                  }
+                }}
+                placeholder={d.searchIngredients}
+                aria-label={d.searchIngredients}
+                className="h-8 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              />
+              <span className="text-xs text-muted-foreground tabular">{fill(d.selectedIngredients, { n: form.ingredients.length })}</span>
+            </div>
+            <ul className="grid h-64 content-start gap-0.5 overflow-y-auto overscroll-contain p-1.5 sm:grid-cols-2">
+              {canCreateIngredient && (
+                <li className="sm:col-span-2">
+                  <button
+                    type="button"
+                    onClick={addNewIngredient}
+                    disabled={pending}
+                    className="flex min-h-11 w-full items-center gap-2.5 rounded-sm border border-dashed border-foreground/30 px-2.5 py-1.5 text-left text-sm transition-colors hover:border-foreground hover:bg-yellow-soft disabled:opacity-60"
+                  >
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-background">
+                      <PlusIcon className="size-3.5" strokeWidth={3} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{fill(d.createIngredient, { name: query })}</span>
+                      <span className="block text-xs text-muted-foreground">{d.createIngredientHint}</span>
+                    </span>
+                    <kbd className="hidden rounded border border-border px-1.5 text-[11px] text-muted-foreground sm:inline">↵</kbd>
+                  </button>
+                </li>
+              )}
+              {allIngredients.length === 0 && !query && (
+                <li className="px-2.5 py-3 text-sm text-muted-foreground sm:col-span-2">{d.noIngredients}</li>
+              )}
+              {filteredIngredients.map((ing) => {
+                const on = form.ingredients.includes(ing.id);
+                return (
+                  <li key={ing.id}>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={on}
+                      onClick={() => toggleIngredient(ing.id)}
+                      className={cn(
+                        "flex min-h-10 w-full items-center gap-2.5 rounded-sm px-2.5 text-left text-sm transition-colors",
+                        on ? "bg-yellow-soft font-semibold" : "hover:bg-panel"
+                      )}
+                    >
+                      <span
                         className={cn(
-                          "flex min-h-10 w-full items-center gap-2.5 rounded-sm px-2.5 text-left text-sm transition-colors",
-                          on ? "bg-yellow-soft font-semibold" : "hover:bg-panel"
+                          "grid size-4 shrink-0 place-items-center rounded-[4px] border",
+                          on ? "border-foreground bg-foreground text-background" : "border-input"
                         )}
                       >
-                        <span
-                          className={cn(
-                            "grid size-4 shrink-0 place-items-center rounded-[4px] border",
-                            on ? "border-foreground bg-foreground text-background" : "border-input"
-                          )}
-                        >
-                          {on && <CheckIcon className="size-3" strokeWidth={3} />}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate">{ing.name}</span>
-                        {Number(ing.surcharge) > 0 && (
-                          <span className="text-xs text-muted-foreground tabular">+{fmt.money(ing.surcharge)}</span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
+                        {on && <CheckIcon className="size-3" strokeWidth={3} />}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{ing.name}</span>
+                      {Number(ing.surcharge) > 0 && (
+                        <span className="text-xs text-muted-foreground tabular">+{fmt.money(ing.surcharge)}</span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </FormSection>
       </fieldset>
     </DetailCard>

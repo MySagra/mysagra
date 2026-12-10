@@ -3,36 +3,38 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChefHatIcon, CheckIcon, PlusIcon, PrinterIcon } from "lucide-react";
-import { createPrinter, createStation, deletePrinter, deleteStation, setStationCategories, updatePrinter, updateStation } from "@/actions/devices";
+import { ChefHatIcon, CheckIcon, MonitorIcon, PlusIcon } from "lucide-react";
+import { DISPLAY_ZOOM_MAX, DISPLAY_ZOOM_MIN } from "@mysagra/schemas";
+import { createDisplay, createStation, deleteDisplay, deleteStation, setStationCategories, updateDisplay, updateStation } from "@/actions/devices";
 import { ConfirmDelete } from "@/components/common/confirm-delete";
 import { DetailCard, DetailPlaceholder, FormSection } from "@/components/common/detail-card";
-import { Field } from "@/components/common/field";
+import { Field, SwitchRow } from "@/components/common/field";
 import { ListDetail, ListEmpty, ListPanel, ListRow } from "@/components/common/list-detail";
 import { PageBody, PageHeader } from "@/components/common/page-header";
 import { ReadOnlyNote } from "@/components/common/read-only-note";
 import { SegmentedTabs } from "@/components/common/segmented-tabs";
 import { useSagra } from "@/components/shell/sagra-context";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/hooks/use-action";
 import { fill } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
-import type { Category, Printer, Station } from "@/lib/types";
+import type { Category, Display, Station } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function KitchenManager({
   tab,
   selected,
   stations,
-  printers,
+  displays,
   categories,
 }: {
-  tab: "stations" | "printers";
+  tab: "stations" | "displays";
   selected: string | null;
   stations: Station[];
-  printers: Printer[];
+  displays: Display[];
   categories: Category[];
 }) {
   const { t } = useI18n();
@@ -47,7 +49,7 @@ export function KitchenManager({
             active={tab}
             items={[
               { id: "stations", label: t.kitchen.tabStations, href: "/manage/kitchen", count: stations.length },
-              { id: "printers", label: t.kitchen.tabPrinters, href: "/manage/kitchen?tab=printers", count: printers.length },
+              { id: "displays", label: t.kitchen.tabDisplays, href: "/manage/kitchen?tab=displays", count: displays.length },
             ]}
           />
         }
@@ -56,7 +58,7 @@ export function KitchenManager({
         {tab === "stations" ? (
           <StationsView stations={stations} categories={categories} selected={selected} />
         ) : (
-          <PrintersView printers={printers} selected={selected} />
+          <DisplaysView displays={displays} stations={stations} selected={selected} />
         )}
       </div>
     </PageBody>
@@ -217,142 +219,6 @@ function StationEditor({ station, stations, categories }: { station: Station | n
   );
 }
 
-// Printers ---------------------------------------------------------------------
-
-const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
-
-function PrintersView({ printers, selected }: { printers: Printer[]; selected: string | null }) {
-  const { t } = useI18n();
-  const { can } = useSagra();
-  const p = t.kitchen.printer;
-  const base = "/manage/kitchen?tab=printers";
-  const current = printers.find((x) => x.id === selected) ?? null;
-
-  return (
-    <ListDetail
-      hasSelection={!!selected}
-      backHref={base}
-      list={
-        <ListPanel title={p.list} count={printers.length} addHref={can.create ? `${base}&id=new` : undefined} addLabel={p.new}>
-          {printers.length === 0 ? (
-            <ListEmpty>{p.none}</ListEmpty>
-          ) : (
-            printers.map((pr) => (
-              <ListRow key={pr.id} href={`${base}&id=${pr.id}`} active={pr.id === selected}>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">{pr.name}</span>
-                  <span className="block text-xs font-normal text-muted-foreground tabular">
-                    {pr.ip}:{pr.port}
-                  </span>
-                </span>
-                {pr.status !== "ONLINE" && <PrinterStatusBadge status={pr.status} />}
-              </ListRow>
-            ))
-          )}
-        </ListPanel>
-      }
-      detail={
-        selected === "new" && can.create ? (
-          <PrinterEditor key="new" printer={null} />
-        ) : current ? (
-          <PrinterEditor key={current.id} printer={current} />
-        ) : (
-          <DetailPlaceholder
-            icon={<PrinterIcon className="size-5" />}
-            title={p.pick}
-            body={printers.length ? p.pickBody : p.none}
-            action={can.create ? <AddButton href={`${base}&id=new`} label={p.new} /> : undefined}
-          />
-        )
-      }
-    />
-  );
-}
-
-function PrinterEditor({ printer }: { printer: Printer | null }) {
-  const { t } = useI18n();
-  const { can } = useSagra();
-  const router = useRouter();
-  const { pending, run } = useAction();
-  const p = t.kitchen.printer;
-  const initial = {
-    name: printer?.name ?? "",
-    ip: printer?.ip ?? "",
-    port: String(printer?.port ?? 9100),
-    description: printer?.description ?? "",
-  };
-  const [form, setForm] = useState(initial);
-  const [errors, setErrors] = useState<{ name?: string; ip?: string }>({});
-  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
-
-  const save = () => {
-    const next: typeof errors = {};
-    if (!form.name.trim()) next.name = t.common.required;
-    if (!IPV4.test(form.ip.trim())) next.ip = p.invalidIp;
-    setErrors(next);
-    if (Object.keys(next).length) return;
-    const payload = {
-      name: form.name.trim(),
-      ip: form.ip.trim(),
-      port: Number(form.port) || 9100,
-      description: form.description.trim(),
-      status: printer?.status ?? ("ONLINE" as const),
-    };
-    if (printer) run(() => updatePrinter(printer.id, payload), p.saved);
-    else run(() => createPrinter(payload), p.created, (c) => router.replace(`/manage/kitchen?tab=printers&id=${c.id}`, { scroll: false }));
-  };
-
-  return (
-    <DetailCard
-      title={printer ? printer.name : p.createTitle}
-      subtitle={printer ? `${printer.ip}:${printer.port}` : undefined}
-      badge={printer ? <PrinterStatusBadge status={printer.status} /> : undefined}
-      footer={
-        can.admin ? (
-          <>
-            <Button onClick={save} disabled={pending || (!dirty && !!printer)}>
-              {pending ? t.common.saving : printer ? t.common.save : t.common.create}
-            </Button>
-            {printer && can.delete && (
-              <div className="ml-auto">
-                <ConfirmDelete
-                  name={printer.name}
-                  onConfirm={() => run(() => deletePrinter(printer.id), p.deleted, () => router.replace("/manage/kitchen?tab=printers", { scroll: false }))}
-                />
-              </div>
-            )}
-          </>
-        ) : undefined
-      }
-    >
-      {!can.admin && <ReadOnlyNote />}
-      <fieldset disabled={!can.admin} className="grid gap-4">
-        <Field label={p.name} htmlFor="pr-name" error={errors.name}>
-          <Input id="pr-name" value={form.name} placeholder={p.namePlaceholder} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus={!printer} />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
-          <Field label={p.ip} htmlFor="pr-ip" hint={p.ipHint} error={errors.ip}>
-            <Input id="pr-ip" inputMode="decimal" value={form.ip} placeholder="192.168.1.50" className="tabular" onChange={(e) => setForm({ ...form, ip: e.target.value })} />
-          </Field>
-          <Field label={p.port} htmlFor="pr-port">
-            <Input id="pr-port" inputMode="numeric" value={form.port} className="tabular" onChange={(e) => setForm({ ...form, port: e.target.value.replace(/\D/g, "") })} />
-          </Field>
-        </div>
-        <Field label={p.description} htmlFor="pr-desc" optional={t.common.optional}>
-          <Input id="pr-desc" value={form.description} maxLength={250} placeholder={p.descriptionPlaceholder} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        </Field>
-      </fieldset>
-    </DetailCard>
-  );
-}
-
-function PrinterStatusBadge({ status }: { status: Printer["status"] }) {
-  const { t } = useI18n();
-  return (
-    <Badge variant={status === "ONLINE" ? "success" : status === "ERROR" ? "danger" : "warning"}>{t.kitchen.printer.statuses[status]}</Badge>
-  );
-}
-
 export function AddButton({ href, label }: { href: string; label: string }) {
   return (
     <Button asChild>
@@ -361,5 +227,219 @@ export function AddButton({ href, label }: { href: string; label: string }) {
         {label}
       </Link>
     </Button>
+  );
+}
+
+// Displays ---------------------------------------------------------------------
+
+const VIEWS = ["READY", "PREPARING", "HYBRID"] as const;
+
+function DisplaysView({ displays, stations, selected }: { displays: Display[]; stations: Station[]; selected: string | null }) {
+  const { t } = useI18n();
+  const { can } = useSagra();
+  const d = t.kitchen.display;
+  const base = "/manage/kitchen?tab=displays";
+  const current = displays.find((x) => x.id === selected) ?? null;
+
+  return (
+    <ListDetail
+      hasSelection={!!selected}
+      backHref={base}
+      list={
+        <ListPanel title={d.list} count={displays.length} addHref={can.create ? `${base}&id=new` : undefined} addLabel={d.new}>
+          {displays.length === 0 ? (
+            <ListEmpty>{d.none}</ListEmpty>
+          ) : (
+            displays.map((dp) => (
+              <ListRow key={dp.id} href={`${base}&id=${dp.id}`} active={dp.id === selected}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{dp.name}</span>
+                  <span className="block truncate text-xs font-normal text-muted-foreground">{d.views[dp.view]}</span>
+                </span>
+              </ListRow>
+            ))
+          )}
+        </ListPanel>
+      }
+      detail={
+        selected === "new" && can.create ? (
+          <DisplayEditor key="new" display={null} stations={stations} />
+        ) : current ? (
+          <DisplayEditor key={current.id} display={current} stations={stations} />
+        ) : (
+          <DetailPlaceholder
+            icon={<MonitorIcon className="size-5" />}
+            title={d.pick}
+            body={displays.length ? d.pickBody : d.none}
+            action={can.create ? <AddButton href={`${base}&id=new`} label={d.new} /> : undefined}
+          />
+        )
+      }
+    />
+  );
+}
+
+function DisplayEditor({ display, stations }: { display: Display | null; stations: Station[] }) {
+  const { t } = useI18n();
+  const { can } = useSagra();
+  const router = useRouter();
+  const { pending, run } = useAction();
+  const d = t.kitchen.display;
+  const initial = {
+    name: display?.name ?? "",
+    description: display?.description ?? "",
+    view: display?.view ?? ("READY" as Display["view"]),
+    stationIds: [...(display?.stationIds ?? [])].sort(),
+    zoom: display?.zoom ?? 100,
+    autoScroll: display?.autoScroll ?? true,
+    showAlert: display?.showAlert ?? true,
+    alert: display?.alert ?? "",
+  };
+  const [form, setForm] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
+
+  const toggleStation = (id: string) =>
+    set("stationIds", form.stationIds.includes(id) ? form.stationIds.filter((x) => x !== id) : [...form.stationIds, id].sort());
+
+  const save = () => {
+    if (!form.name.trim()) return setError(t.common.required);
+    const payload = {
+      name: form.name.trim(),
+      description: form.description.trim() || null,
+      view: form.view,
+      stationIds: form.stationIds,
+      zoom: form.zoom,
+      autoScroll: form.autoScroll,
+      showAlert: form.showAlert,
+      alert: form.alert.trim() || null,
+    };
+    if (display) run(() => updateDisplay(display.id, payload), d.saved);
+    else run(() => createDisplay(payload), d.created, (c) => router.replace(`/manage/kitchen?tab=displays&id=${c.id}`, { scroll: false }));
+  };
+
+  return (
+    <DetailCard
+      title={display ? display.name : d.createTitle}
+      subtitle={display?.description || undefined}
+      footer={
+        can.edit ? (
+          <>
+            <Button onClick={save} disabled={pending || (!dirty && !!display)}>
+              {pending ? t.common.saving : display ? t.common.save : t.common.create}
+            </Button>
+            {display && can.delete && (
+              <div className="ml-auto">
+                <ConfirmDelete
+                  name={display.name}
+                  onConfirm={() =>
+                    run(() => deleteDisplay(display.id), d.deleted, () => router.replace("/manage/kitchen?tab=displays", { scroll: false }))
+                  }
+                />
+              </div>
+            )}
+          </>
+        ) : undefined
+      }
+    >
+      {!can.edit && <ReadOnlyNote />}
+      <fieldset disabled={!can.edit} className="grid gap-7">
+        <div className="grid gap-4">
+          <Field label={d.name} htmlFor="dp-name" error={error}>
+            <Input
+              id="dp-name"
+              value={form.name}
+              placeholder={d.namePlaceholder}
+              onChange={(e) => {
+                setError(null);
+                set("name", e.target.value);
+              }}
+              autoFocus={!display}
+            />
+          </Field>
+          <Field label={d.description} htmlFor="dp-desc" optional={t.common.optional}>
+            <Input id="dp-desc" value={form.description} maxLength={250} onChange={(e) => set("description", e.target.value)} />
+          </Field>
+        </div>
+
+        <FormSection title={d.view}>
+          <div role="radiogroup" aria-label={d.view} className="grid gap-2 sm:grid-cols-3">
+            {VIEWS.map((v) => {
+              const on = form.view === v;
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => set("view", v)}
+                  className={cn(
+                    "min-h-11 rounded-md border px-3 py-2.5 text-left text-sm font-semibold transition-colors",
+                    on ? "border-foreground bg-yellow-soft" : "border-border hover:border-foreground/40"
+                  )}
+                >
+                  {d.views[v]}
+                </button>
+              );
+            })}
+          </div>
+        </FormSection>
+
+        <FormSection title={d.stations} description={d.stationsHint}>
+          {stations.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{d.noStations}</p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {stations.map((s) => {
+                const on = form.stationIds.includes(s.id);
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={on}
+                      onClick={() => toggleStation(s.id)}
+                      className={cn(
+                        "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors pointer-coarse:h-11",
+                        on ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground/40"
+                      )}
+                    >
+                      {on && <CheckIcon className="size-3.5" strokeWidth={3} />}
+                      {s.name}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </FormSection>
+
+        <FormSection title={d.zoom}>
+          <div className="flex items-center gap-4">
+            <input
+              type="range"
+              min={DISPLAY_ZOOM_MIN}
+              max={DISPLAY_ZOOM_MAX}
+              step={10}
+              value={form.zoom}
+              aria-label={d.zoom}
+              onChange={(e) => set("zoom", Number(e.target.value))}
+              className="h-2 flex-1 cursor-pointer accent-[var(--yellow)]"
+            />
+            <span className="w-14 text-right font-heading text-lg font-bold tabular">{form.zoom}%</span>
+          </div>
+        </FormSection>
+
+        <div className="grid gap-3">
+          <SwitchRow label={d.autoScroll} description={d.autoScrollHint} control={<Switch checked={form.autoScroll} onCheckedChange={(v) => set("autoScroll", v)} />} />
+          <SwitchRow label={d.showAlert} description={d.showAlertHint} control={<Switch checked={form.showAlert} onCheckedChange={(v) => set("showAlert", v)} />} />
+        </div>
+
+        <Field label={d.alert} htmlFor="dp-alert" hint={d.alertHint} optional={t.common.optional}>
+          <Textarea id="dp-alert" rows={2} maxLength={250} value={form.alert} onChange={(e) => set("alert", e.target.value)} />
+        </Field>
+      </fieldset>
+    </DetailCard>
   );
 }

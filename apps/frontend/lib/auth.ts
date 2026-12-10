@@ -52,6 +52,8 @@ export async function getBackendSessionId(): Promise<string | undefined> {
 export function can(role: AppRole | undefined) {
   return {
     edit: role === "admin" || role === "maintainer",
+    /** Allestimento, the takings and the end of night: operators run the night from Serata only. */
+    manage: role === "admin" || role === "maintainer",
     toggleAvailability: role === "admin" || role === "maintainer" || role === "operator",
     manageUsers: role === "admin",
     delete: role === "admin",

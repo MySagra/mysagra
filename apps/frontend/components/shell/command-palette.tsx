@@ -73,10 +73,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     const sub: { section: string; label: string; href: string; keywords?: string }[] = [
       { section: "/manage/menu", label: g.newDish, href: "/manage/menu", keywords: "piatto dish food aggiungi add" },
       { section: "/manage/menu", label: g.ingredients, href: "/manage/menu?view=ingredients", keywords: "ingredienti supplementi extra" },
-      { section: "/manage/kitchen", label: g.stations, href: "/manage/kitchen", keywords: "cucina griglia bar postazione station" },
-      { section: "/manage/kitchen", label: g.printers, href: "/manage/kitchen?tab=printers", keywords: "stampa printer ip comande" },
+      { section: "/manage/kitchen", label: g.stations, href: "/manage/kitchen", keywords: "cucina griglia bar postazione ritiro station pickup" },
+      { section: "/manage/registers", label: g.printers, href: "/manage/registers?tab=printers", keywords: "stampa printer ip comande" },
       { section: "/manage/registers", label: g.cashRegisters, href: "/manage/registers", keywords: "cassa till register" },
-      { section: "/manage/registers", label: g.displays, href: "/manage/registers?tab=displays", keywords: "schermo monitor tv numeri pronti display" },
+      { section: "/manage/kitchen", label: g.displays, href: "/manage/kitchen?tab=displays", keywords: "schermo monitor tv numeri pronti display" },
       { section: "/manage/customer-app", label: g.banners, href: "/manage/customer-app", keywords: "banner evento sponsor vetrina" },
       { section: "/manage/customer-app", label: g.instructions, href: "/manage/customer-app?tab=instructions", keywords: "istruzioni passi pagare" },
       { section: "/manage/customer-app", label: g.hours, href: "/manage/customer-app?tab=hours", keywords: "orari aperta chiusa ordini telefono qr" },

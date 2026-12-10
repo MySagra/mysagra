@@ -42,7 +42,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [finderOpen, setFinderOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  const { sagraName } = useSagra();
+  // Operators have Serata only: no Allestimento, so no switch between the two
+  const { sagraName, can } = useSagra();
   const router = useRouter();
 
   // Serata: "/" opens the order search from anywhere outside a field
@@ -82,15 +83,18 @@ function Shell({ children }: { children: React.ReactNode }) {
       />
       <ConnectionBanner />
       <div className="flex">
-        {mode === "manage" && (
-          <aside className="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-border lg:block">
+        {mode === "manage" && can.manage && (
+          <aside className="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-border lg:block">
             <SideNav />
           </aside>
         )}
         {/* Below lg the mode switch floats at the bottom: leave it room */}
         <main
           key={mode}
-          className="min-w-0 flex-1 animate-in fade-in-0 slide-in-from-bottom-1 duration-200 max-lg:pb-[calc(5rem+env(safe-area-inset-bottom))]"
+          className={cn(
+            "min-w-0 flex-1 animate-in fade-in-0 slide-in-from-bottom-1 duration-200",
+            can.manage && "max-lg:pb-[calc(5rem+env(safe-area-inset-bottom))]",
+          )}
         >
           {children}
         </main>
@@ -109,7 +113,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <div className="flex h-14 items-center border-b border-border px-4">
             <Brand name={sagraName} onClick={() => setNavOpen(false)} />
           </div>
-          {mode === "manage" ? (
+          {mode === "manage" && can.manage ? (
             <SideNav onNavigate={() => setNavOpen(false)} />
           ) : (
             <Suspense>
@@ -119,7 +123,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </SheetContent>
       </Sheet>
 
-      <ModeBar mode={mode} />
+      {can.manage && <ModeBar mode={mode} />}
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       {mode === "live" && (
@@ -171,7 +175,7 @@ function TopBar({
   onMenu: () => void;
 }) {
   const { t } = useI18n();
-  const { sagraName } = useSagra();
+  const { sagraName, can } = useSagra();
 
   return (
     <header className="sticky top-0 z-40 grid h-14 grid-cols-[5.5rem_minmax(0,1fr)_5.5rem] items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-sm sm:px-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-6">
@@ -192,7 +196,7 @@ function TopBar({
       {/* Desktop: name left, the switch in the middle of the bar, search and account right */}
       <Brand name={sagraName} className="justify-self-start max-lg:hidden" />
       <div className="max-lg:hidden">
-        <ModeSwitch mode={mode} />
+        {can.manage && <ModeSwitch mode={mode} />}
       </div>
 
       <div className="flex min-w-0 items-center justify-end gap-3">
@@ -234,11 +238,11 @@ function SectionTitle({
   const { t } = useI18n();
   const pathname = usePathname();
   const params = useSearchParams();
-  const { user, sagraName } = useSagra();
+  const { user, sagraName, can } = useSagra();
   let title = sagraName;
   if (mode === "live")
     title =
-      liveSections(t).find((s) => s.id === liveTab(params.get("tab")))?.label ??
+      liveSections(t, can.manage).find((s) => s.id === liveTab(params.get("tab"), can.manage))?.label ??
       t.modes.live;
   else
     title =
@@ -259,8 +263,8 @@ function SectionTitle({
 
 type LiveTab = "takings" | "orders" | "soldout";
 
-function liveSections(t: ReturnType<typeof useI18n>["t"]) {
-  return [
+function liveSections(t: ReturnType<typeof useI18n>["t"], withTakings: boolean) {
+  const all = [
     { id: "takings" as LiveTab, label: t.live.tabTakings, icon: WalletIcon },
     { id: "orders" as LiveTab, label: t.live.tabOrders, icon: ReceiptTextIcon },
     {
@@ -269,21 +273,25 @@ function liveSections(t: ReturnType<typeof useI18n>["t"]) {
       icon: ListChecksIcon,
     },
   ];
+  return withTakings ? all : all.filter((s) => s.id !== "takings");
 }
 
-/** The Serata section in the URL; the first one, Incassi, is the default. */
-function liveTab(value: string | null): LiveTab {
-  return value === "orders" || value === "soldout" ? value : "takings";
+/** The Serata section in the URL; the first one is the default (Incassi, or Ordini for operators). */
+function liveTab(value: string | null, withTakings: boolean): LiveTab {
+  if (value === "soldout") return value;
+  return value === "orders" || !withTakings ? "orders" : "takings";
 }
 
 /** Serata on phones: one section at a time, picked here (filters and the open order are kept). */
 function LiveNav({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useI18n();
   const params = useSearchParams();
-  const tab = liveTab(params.get("tab"));
+  const { can } = useSagra();
+  const tab = liveTab(params.get("tab"), can.manage);
+  const home: LiveTab = can.manage ? "takings" : "orders";
   const hrefFor = (id: LiveTab) => {
     const next = new URLSearchParams(params.toString());
-    if (id === "takings") next.delete("tab");
+    if (id === home) next.delete("tab");
     else next.set("tab", id);
     next.delete("order");
     const q = next.toString();
@@ -295,7 +303,7 @@ function LiveNav({ onNavigate }: { onNavigate: () => void }) {
         {t.modes.live}
       </p>
       <ul className="grid gap-0.5">
-        {liveSections(t).map((item) => {
+        {liveSections(t, can.manage).map((item) => {
           const active = tab === item.id;
           const Icon = item.icon;
           return (

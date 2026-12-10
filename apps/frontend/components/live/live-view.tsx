@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReportSummary } from "@/lib/report-summary";
 import type { CashRegister, Category, Order, Printer } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useSagra } from "@/components/shell/sagra-context";
 import { countFilters } from "@/lib/orders-query";
 import {
   ActiveFilters,
@@ -43,9 +44,12 @@ export function LiveView({
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  // Operators run the night without the takings and the closing: their first panel is Ordini
+  const { can } = useSagra();
+  const home: Tab = can.manage ? "takings" : "orders";
   const raw = params.get("tab");
   // "more" was the old closure tab: it now lives with the takings
-  const tab: Tab = raw === "orders" || raw === "soldout" ? raw : "takings";
+  const tab: Tab = raw === "soldout" || (raw === "orders" && can.manage) ? raw : home;
   const orderId = params.get("order");
 
   const setParam = useCallback(
@@ -99,9 +103,11 @@ export function LiveView({
           </div>
 
           <div className="flex flex-col gap-5 lg:min-h-0">
-            <div className={onTab("takings")}>
-              <Takings summary={takings} since={since} />
-            </div>
+            {can.manage && (
+              <div className={onTab("takings")}>
+                <Takings summary={takings} since={since} />
+              </div>
+            )}
             <RecentOrders
               orders={orders}
               total={totalOrders}
@@ -136,12 +142,13 @@ export function LiveView({
         {/* The night's status strip: printers and closing; on wide screens one row, closing as wide as it needs */}
         <div
           className={cn(
-            "mt-5 grid gap-5 lg:shrink-0 xl:grid-cols-[minmax(0,1fr)_auto]",
-            onTab("takings"),
+            "mt-5 grid gap-5 lg:shrink-0",
+            can.manage && "xl:grid-cols-[minmax(0,1fr)_auto]",
+            onTab(home),
           )}
         >
           <PrintersStatus printers={printers} />
-          <EndOfNight registers={registers} />
+          {can.manage && <EndOfNight registers={registers} />}
         </div>
       </div>
 

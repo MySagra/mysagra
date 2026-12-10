@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ChevronRightIcon, PrinterIcon } from "lucide-react";
+import { useSagra } from "@/components/shell/sagra-context";
 import { useI18n } from "@/lib/i18n/client";
 import type { Printer } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ export function PrintersStatus({
   className?: string;
 }) {
   const { t } = useI18n();
+  const { can } = useSagra();
   const l = t.live;
   const count = (s: Printer["status"]) =>
     printers?.filter((p) => p.status === s).length ?? 0;
@@ -75,13 +77,14 @@ export function PrintersStatus({
         <ul className="flex basis-full flex-wrap gap-1.5 @xl:ml-auto @xl:basis-auto @xl:justify-end">
           {problems.map((p) => (
             <li key={p.id}>
-              <Link
-                href={`/manage/kitchen?tab=printers&id=${p.id}`}
+              <PrinterChip
+                href={can.manage ? `/manage/registers?tab=printers&id=${p.id}` : null}
                 className={cn(
                   "flex h-9 items-center gap-2 rounded-full border pr-2 pl-3 text-sm transition-colors pointer-coarse:h-10",
                   p.status === "ERROR"
                     ? "border-danger/35 bg-danger-soft hover:border-danger/60"
                     : "border-warning/35 bg-warning-soft hover:border-warning/60",
+                  !can.manage && "pr-3",
                 )}
               >
                 <span className="max-w-[12rem] truncate font-semibold">
@@ -93,10 +96,10 @@ export function PrintersStatus({
                     p.status === "ERROR" ? "text-danger" : "text-warning",
                   )}
                 >
-                  {t.kitchen.printer.statuses[p.status]}
+                  {t.registers.printer.statuses[p.status]}
                 </span>
-                <ChevronRightIcon className="size-3.5 text-muted-foreground" />
-              </Link>
+                {can.manage && <ChevronRightIcon className="size-3.5 text-muted-foreground" />}
+              </PrinterChip>
             </li>
           ))}
         </ul>
@@ -143,4 +146,10 @@ function Count({
       </dd>
     </div>
   );
+}
+
+/** A printer with a problem: a way into its settings for whoever may change them. */
+function PrinterChip({ href, className, children }: { href: string | null; className: string; children: React.ReactNode }) {
+  if (href) return <Link href={href} className={className}>{children}</Link>;
+  return <span className={className}>{children}</span>;
 }

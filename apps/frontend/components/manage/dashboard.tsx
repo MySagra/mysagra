@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon, CircleSlashIcon, SearchIcon } from "lucide-react";
 import { OrderRow } from "@/components/live/order-row";
+import { PageBody } from "@/components/common/page-header";
 import { RevenueBars } from "@/components/manage/reports/revenue-bars";
 import { useFormat, useSagra } from "@/components/shell/sagra-context";
 import { Button } from "@/components/ui/button";
@@ -49,13 +50,13 @@ export function Dashboard({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
+    <PageBody>
       <header>
         <h1 className="text-2xl sm:text-3xl">{sagraName}</h1>
-        <p className="mt-1 text-muted-foreground">{fill(d.tonight, { time: fmt.time(since) })}</p>
+        <p className="mt-1.5 text-sm text-muted-foreground">{fill(d.tonight, { time: fmt.time(since) })}</p>
       </header>
 
-      <section aria-label={d.title} className={cn("mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:mt-6", summary && "lg:grid-cols-4")}>
+      <section aria-label={d.title} className={cn("mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border", summary && "lg:grid-cols-4")}>
         {summary ? (
           <Stat label={d.revenue} value={fmt.money(summary.revenue)} note={delta} big />
         ) : (
@@ -133,7 +134,7 @@ export function Dashboard({
           </ul>
         )}
       </section>
-    </div>
+    </PageBody>
   );
 }
 

@@ -2,26 +2,45 @@
 
 import { ImageCropDialog } from "@/components/common/image-crop-dialog";
 import { useMemo, useRef, useState } from "react";
-import { ImageIcon } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ChefHatIcon, HashIcon, ImageIcon, PrinterIcon, SlidersHorizontalIcon, WalletIcon } from "lucide-react";
 import {
   deleteReceiptLogo,
   updateSettings,
   uploadReceiptLogo,
 } from "@/actions/settings";
+import { DetailCard, FormSection } from "@/components/common/detail-card";
 import { Field, NativeSelect, SwitchRow } from "@/components/common/field";
+import { ListDetail, ListPanel } from "@/components/common/list-detail";
 import { PageBody, PageHeader } from "@/components/common/page-header";
 import { imageSrc } from "@/components/manage/menu/category-editor";
+import { SETTINGS_SECTIONS, type SettingsSection } from "@/components/manage/settings/sections";
 import { CallPicker, FieldModeRow, TableFields } from "@/components/manage/settings/setting-controls";
 import { useSagra } from "@/components/shell/sagra-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
+import { fill } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import type { SagraSettings } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const COMMON_CURRENCIES = ["EUR", "CHF", "GBP", "USD"];
 
+const ICONS: Record<SettingsSection, React.ComponentType<{ className?: string }>> = {
+  general: SlidersHorizontalIcon,
+  orders: HashIcon,
+  cashdesk: WalletIcon,
+  mycomanda: ChefHatIcon,
+  print: PrinterIcon,
+};
+
+/**
+ * Same frame as the other Allestimento pages: the sections on the left, the chosen one on the
+ * right. One form behind all of them, so changes in several sections are saved together.
+ */
 export function SettingsForm({ data }: { data: SagraSettings }) {
   const { t } = useI18n();
   const { can } = useSagra();
@@ -36,6 +55,16 @@ export function SettingsForm({ data }: { data: SagraSettings }) {
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   const st = form.settings;
   const readOnly = !can.admin;
+  // Switching section only rewrites the URL (no server round trip): the form and its unsaved
+  // changes stay, and the address still opens the same section
+  const params = useSearchParams();
+  const section = SETTINGS_SECTIONS.find((id) => id === params.get("section")) ?? null;
+  const current = section ?? "general";
+  const open = (e: React.MouseEvent<HTMLAnchorElement>, id: SettingsSection) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    window.history.pushState(null, "", `/manage/settings?section=${id}`);
+  };
 
   const patch = <G extends keyof typeof st>(
     group: G,
@@ -65,8 +94,32 @@ export function SettingsForm({ data }: { data: SagraSettings }) {
     }
   }, []);
 
+  // What each section holds, to mark the ones with unsaved changes
+  const parts = (v: typeof form): Record<SettingsSection, unknown> => ({
+    general: [v.name, v.settings.general],
+    orders: v.settings.tickets.showNumbers,
+    cashdesk: v.settings.orders,
+    mycomanda: v.settings.preparation,
+    print: v.settings.stations,
+  });
+  const now = parts(form);
+  const before = parts(initial);
+  const changed = (id: SettingsSection) => JSON.stringify(now[id]) !== JSON.stringify(before[id]);
+  const others = SETTINGS_SECTIONS.filter((id) => id !== current && changed(id));
+
+  const meta: Record<SettingsSection, { title: string; hint: string }> = {
+    general: { title: s.general, hint: s.generalHint },
+    orders: { title: s.identifier, hint: s.identifierHint },
+    cashdesk: { title: s.cashDesk, hint: s.cashDeskHint },
+    mycomanda: { title: s.monitor, hint: s.monitorHint },
+    print: { title: s.print, hint: s.printHint },
+  };
+
   const save = () => {
-    if (!form.name.trim()) return setNameError(t.common.required);
+    if (!form.name.trim()) {
+      setNameError(t.common.required);
+      return;
+    }
     run(
       () =>
         updateSettings({
@@ -77,47 +130,22 @@ export function SettingsForm({ data }: { data: SagraSettings }) {
     );
   };
 
-  return (
-    <PageBody>
-      <PageHeader title={s.title} description={s.subtitle} />
-      {readOnly && (
-        <p className="mt-4 rounded-md bg-panel px-4 py-3 text-sm text-muted-foreground">
-          {s.adminOnly}
-        </p>
-      )}
-
-      <fieldset disabled={readOnly} className="mt-6 grid max-w-3xl gap-5">
-        <Section title={s.sagra} description={s.sagraHint}>
-          <Field label={s.nameLabel} htmlFor="set-name" error={nameError}>
-            <Input
-              id="set-name"
-              value={form.name}
-              maxLength={100}
-              onChange={(e) => {
-                setNameError(null);
-                setForm({ ...form, name: e.target.value });
-              }}
-            />
-          </Field>
-          <LogoField logo={data.sagra.receiptLogo} disabled={readOnly} />
-        </Section>
-
-        {/* Shown by every app and on receipts, not only at the cash desk */}
-        <Section title={s.identifier} description={s.identifierHint}>
-          <div className="grid gap-2">
-            <CallPicker
-              numbers={st.tickets.showNumbers}
-              onChange={(v) => patch("tickets", { showNumbers: v })}
-              label={s.orderId}
-              showLabel={false}
-              code={{ label: s.orderIdCode, hint: s.orderIdCodeHint }}
-              number={{ label: s.orderIdNumber, hint: s.orderIdNumberHint }}
-            />
-            <p className="text-xs text-muted-foreground">{s.orderIdNote}</p>
-          </div>
-        </Section>
-
-        <Section title={s.regional}>
+  const body: Record<SettingsSection, React.ReactNode> = {
+    general: (
+      <>
+        <Field label={s.nameLabel} htmlFor="set-name" error={nameError}>
+          <Input
+            id="set-name"
+            value={form.name}
+            maxLength={100}
+            onChange={(e) => {
+              setNameError(null);
+              setForm({ ...form, name: e.target.value });
+            }}
+          />
+        </Field>
+        <LogoField logo={data.sagra.receiptLogo} disabled={readOnly} />
+        <FormSection title={s.regional}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={s.timezone} htmlFor="set-tz" hint={s.timezoneHint}>
               <NativeSelect
@@ -146,93 +174,150 @@ export function SettingsForm({ data }: { data: SagraSettings }) {
               </NativeSelect>
             </Field>
           </div>
-        </Section>
-
-        <Section title={s.cashDesk} description={s.cashDeskHint}>
-          <FieldModeRow
-            label={s.customer}
-            value={st.orders.customer}
-            onChange={(v) => patch("orders", { customer: v })}
+        </FormSection>
+      </>
+    ),
+    orders: (
+      <div className="grid gap-2">
+        <CallPicker
+          numbers={st.tickets.showNumbers}
+          onChange={(v) => patch("tickets", { showNumbers: v })}
+          label={s.orderId}
+          showLabel={false}
+          code={{ label: s.orderIdCode, hint: s.orderIdCodeHint }}
+          number={{ label: s.orderIdNumber, hint: s.orderIdNumberHint }}
+        />
+        <p className="text-xs text-muted-foreground">{s.orderIdNote}</p>
+      </div>
+    ),
+    cashdesk: (
+      <>
+        <FieldModeRow
+          label={s.customer}
+          value={st.orders.customer}
+          onChange={(v) => patch("orders", { customer: v })}
+        />
+        <FieldModeRow
+          label={s.table}
+          value={st.orders.table}
+          onChange={(v) => patch("orders", { table: v })}
+        />
+        <TableFields
+          inputs={st.orders.tableInputs}
+          maxTables={st.orders.maxTables}
+          disabled={st.orders.table === "HIDDEN"}
+          onChange={(v) => patch("orders", v)}
+        />
+      </>
+    ),
+    mycomanda: (
+      <SwitchRow
+        label={s.syncCompletion}
+        description={s.syncCompletionHint}
+        control={
+          <Switch
+            checked={st.preparation.syncCompletion}
+            onCheckedChange={(v) => patch("preparation", { syncCompletion: v })}
           />
-          <FieldModeRow
-            label={s.table}
-            value={st.orders.table}
-            onChange={(v) => patch("orders", { table: v })}
+        }
+      />
+    ),
+    print: (
+      <SwitchRow
+        label={s.pickupTickets}
+        description={s.pickupTicketsHint}
+        control={
+          <Switch
+            checked={st.stations.pickupTickets}
+            onCheckedChange={(v) => patch("stations", { pickupTickets: v })}
           />
-          <TableFields
-            inputs={st.orders.tableInputs}
-            maxTables={st.orders.maxTables}
-            disabled={st.orders.table === "HIDDEN"}
-            onChange={(v) => patch("orders", v)}
-          />
-        </Section>
+        }
+      />
+    ),
+  };
 
-        <Section title={s.monitor} description={s.monitorHint}>
-          <SwitchRow
-            label={s.syncCompletion}
-            description={s.syncCompletionHint}
-            control={
-              <Switch
-                checked={st.preparation.syncCompletion}
-                onCheckedChange={(v) =>
-                  patch("preparation", { syncCompletion: v })
-                }
-              />
-            }
-          />
-        </Section>
-
-        <Section title={s.print} description={s.printHint}>
-          <SwitchRow
-            label={s.pickupTickets}
-            description={s.pickupTicketsHint}
-            control={
-              <Switch
-                checked={st.stations.pickupTickets}
-                onCheckedChange={(v) => patch("stations", { pickupTickets: v })}
-              />
-            }
-          />
-        </Section>
-
-      </fieldset>
-
-      {can.admin && dirty && (
-        <div className="sticky bottom-4 z-20 mt-6 flex max-w-3xl max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] items-center gap-3 rounded-full border border-border bg-card/95 py-2 pr-2 pl-5 shadow-lifted backdrop-blur-sm">
-          <span className="mr-auto text-sm font-semibold">
-            {t.common.unsavedChanges}
-          </span>
-          <Button variant="ghost" onClick={() => setForm(initial)}>
-            {t.common.discard}
-          </Button>
-          <Button onClick={save} disabled={pending}>
-            {pending ? t.common.saving : t.common.save}
-          </Button>
-        </div>
-      )}
-    </PageBody>
-  );
-}
-
-function Section({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}) {
   return (
-    <section className="rounded-lg border border-border bg-card">
-      <header className="border-b border-border px-5 py-4 sm:px-6">
-        <h2 className="text-lg">{title}</h2>
-        {description && (
-          <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
-        )}
-      </header>
-      <div className="grid gap-5 px-5 py-5 sm:px-6">{children}</div>
-    </section>
+    <PageBody>
+      <PageHeader title={s.title} description={s.subtitle} />
+      {readOnly && (
+        <p className="mt-4 rounded-md bg-panel px-4 py-3 text-sm text-muted-foreground">
+          {s.adminOnly}
+        </p>
+      )}
+
+      <div className="mt-6">
+        <ListDetail
+          hasSelection={!!section}
+          backHref="/manage/settings"
+          listWidth="lg:w-[18rem]"
+          list={
+            <ListPanel>
+              <nav aria-label={s.title}>
+                <ul>
+                  {SETTINGS_SECTIONS.map((id) => {
+                    const Icon = ICONS[id];
+                    const active = id === current;
+                    // Phones open on the bare list: the default section is only marked beside its detail
+                    const shown = active && !section ? "lg:bg-yellow-soft lg:text-foreground hover:bg-panel" : "bg-yellow-soft text-foreground";
+                    return (
+                      <li key={id}>
+                        <Link
+                          href={`/manage/settings?section=${id}`}
+                          scroll={false}
+                          onClick={(e) => open(e, id)}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "flex min-h-12 items-center gap-3 border-b border-border px-4 py-2.5 text-sm transition-colors",
+                            active ? shown : "hover:bg-panel",
+                          )}
+                        >
+                          <Icon className={cn("size-4 shrink-0", active ? "text-foreground" : "text-muted-foreground")} />
+                          <span className={cn("min-w-0 flex-1 truncate", active && "font-semibold")}>{meta[id].title}</span>
+                          {changed(id) && (
+                            <span className="size-2 shrink-0 rounded-full bg-yellow ring-2 ring-yellow/30" title={t.common.unsavedChanges}>
+                              <span className="sr-only">{t.common.unsavedChanges}</span>
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </ListPanel>
+          }
+          detail={
+            <DetailCard
+              title={meta[current].title}
+              subtitle={meta[current].hint}
+              footer={
+                can.admin ? (
+                  <>
+                    <Button onClick={save} disabled={pending || !dirty}>
+                      {pending ? t.common.saving : t.common.save}
+                    </Button>
+                    {dirty && (
+                      <Button variant="ghost" onClick={() => setForm(initial)}>
+                        {t.common.discard}
+                      </Button>
+                    )}
+                    {others.length > 0 && (
+                      <p className="ml-auto text-xs text-muted-foreground">
+                        {fill(s.alsoChanged, { sections: others.map((id) => meta[id].title).join(", ") })}
+                      </p>
+                    )}
+                  </>
+                ) : undefined
+              }
+            >
+              <fieldset disabled={readOnly} className="grid gap-5">
+                {body[current]}
+              </fieldset>
+            </DetailCard>
+          }
+        />
+      </div>
+    </PageBody>
   );
 }
 

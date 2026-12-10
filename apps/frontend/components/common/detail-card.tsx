@@ -27,7 +27,7 @@ export function DetailCard({
       </header>
       <div className="grid gap-7 px-5 py-6 sm:px-6">{children}</div>
       {footer && (
-        <footer className="sticky bottom-0 flex flex-wrap items-center gap-2 rounded-b-lg border-t border-border bg-card/95 px-5 py-3 backdrop-blur-sm sm:px-6">
+        <footer className="sticky bottom-0 flex flex-wrap max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] items-center gap-2 rounded-b-lg border-t border-border bg-card/95 px-5 py-3 backdrop-blur-sm sm:px-6">
           {footer}
         </footer>
       )}

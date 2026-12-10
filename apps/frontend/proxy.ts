@@ -31,10 +31,10 @@ async function isSetupRequired(): Promise<boolean> {
   }
 }
 
-/** Sections an operator can open (read-only, plus sold-out toggles in Serata). */
 /** The backend serves these to admins only. */
 const ADMIN_ONLY = ["/manage/promotions", "/manage/access"];
-const OPERATOR_ALLOWED = ["/live", "/manage", "/manage/orders", "/manage/menu", "/manage/kitchen", "/manage/registers", "/manage/account"];
+/** Operators run the night from Serata (orders and sold-out toggles); their own account stays reachable. */
+const OPERATOR_ALLOWED = ["/live", "/manage/account"];
 
 export default async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -62,9 +62,9 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/", req.nextUrl.origin));
   }
 
-  if (isPage && role === "operator" && isApp && pathname !== "/") {
+  if (isPage && role === "operator" && isApp) {
     const ok = OPERATOR_ALLOWED.some((p) => pathname === p || pathname.startsWith(p + "/"));
-    if (!ok) return NextResponse.redirect(new URL("/manage", req.nextUrl.origin));
+    if (!ok) return NextResponse.redirect(new URL("/live", req.nextUrl.origin));
   }
 
   if (isPage && role !== "admin" && ADMIN_ONLY.some((p) => pathname === p || pathname.startsWith(p + "/"))) {

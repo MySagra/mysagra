@@ -30,7 +30,7 @@ export function OrderFinder({
 }) {
   const { t } = useI18n();
   const fmt = useFormat();
-  const { settings } = useSagra();
+  const { settings, can } = useSagra();
   const tz = settings.general.timezone;
   const l = t.live;
   const [query, setQuery] = useState("");
@@ -147,13 +147,15 @@ export function OrderFinder({
           </Command.List>
           <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
             <span className="max-sm:hidden">{l.searchHint}</span>
-            <Link
-              href={`/manage/orders?period=all${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-              onClick={() => close(false)}
-              className="font-semibold text-foreground underline decoration-yellow decoration-2 underline-offset-4 max-sm:ml-auto"
-            >
-              {t.orders.advanced}
-            </Link>
+            {can.manage && (
+              <Link
+                href={`/manage/orders?period=all${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+                onClick={() => close(false)}
+                className="font-semibold text-foreground underline decoration-yellow decoration-2 underline-offset-4 max-sm:ml-auto"
+              >
+                {t.orders.advanced}
+              </Link>
+            )}
           </div>
         </Command>
       </DialogContent>
