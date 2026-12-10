@@ -39,7 +39,7 @@ export const discountsModule = createModule({
             method: "get",
             path: "/{id}",
             summary: "Get discount campaign by ID",
-            description: "Returns a single discount campaign. Query parameters: `include` (codes) to also return its codes.",
+            description: "Returns a single discount campaign. Query parameters: `include` (codes) to also return its codes, `valid` (true/false) to return only the codes that can or can't be redeemed now.",
             security: [{ cookieAuth: [] }],
             middlewares: [authenticate(["admin"])],
             params: cuidParamSchema,
@@ -93,7 +93,7 @@ export const discountsModule = createModule({
             path: "/{id}/print",
             summary: "Print discount campaign codes",
             description:
-                "Sends the campaign with all its codes to the printer service, which prints one ticket per code " +
+                "Sends the campaign with its valid codes (unused, campaign active and within its validity) to the printer service, which prints one ticket per code " +
                 "on the printer `printerId`. Returns the printed campaign.",
             security: [{ cookieAuth: [] }],
             middlewares: [authenticate(["admin"])],

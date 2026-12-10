@@ -225,7 +225,15 @@ export const GetDiscountCampaignQuerySchema = z.object({
         z.array(z.enum(["codes", "orders"])).optional().meta({
             description: "Relations to include: `codes`, `orders` (the codes with the order each one was redeemed on)"
         })
-    )
+    ),
+    valid: z.preprocess(
+        (value) => value === 'true' ? true : value === 'false' ? false : value,
+        z.boolean().optional()
+    ).meta({
+        description:
+            "Filter the included codes: `true` only the ones that can be redeemed now (unused, campaign active and within its validity), " +
+            "`false` only the others. Omit to get all the codes"
+    })
 }).meta({
     id: "GetDiscountCampaignQuery",
     description: "Query parameters for retrieving a discount campaign"

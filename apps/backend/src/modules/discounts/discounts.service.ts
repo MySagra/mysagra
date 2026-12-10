@@ -40,6 +40,19 @@ function toCodeOrder({ confirmedOrder, ...order }: Prisma.OrderGetPayload<{ sele
     };
 }
 
+type CampaignValidity = Pick<Prisma.DiscountCampaignGetPayload<{}>, "active" | "validFrom" | "validTo">;
+
+function isCampaignRedeemable({ active, validFrom, validTo }: CampaignValidity, now = new Date()) {
+    return active && (!validFrom || now >= validFrom) && (!validTo || now <= validTo);
+}
+
+// Valid codes can be redeemed now: unused, of an active campaign within its validity range
+function codeValidityWhere(campaign: CampaignValidity, valid?: boolean): Prisma.DiscountCodeWhereInput {
+    if (valid === undefined) return {};
+    if (!isCampaignRedeemable(campaign)) return valid ? { code: { in: [] } } : {};
+    return { orderId: valid ? null : { not: null } };
+}
+
 class DiscountsService {
     private printerEvent = EventsService.getInstance('printer');
 
@@ -121,7 +134,7 @@ class DiscountsService {
 
         // the order is loaded with the codes and kept only with include=orders
         const codes = await prisma.discountCode.findMany({
-            where: { campaignId: id },
+            where: { campaignId: id, ...codeValidityWhere(campaign, queryParams?.valid) },
             orderBy: { code: "asc" },
             include: { order: { select: codeOrderSelect } }
         });
@@ -158,7 +171,8 @@ class DiscountsService {
             throw new NotFoundError("Printer not found");
         }
 
-        const campaign = await this.getCampaignById(id, { include: ["codes"] });
+        // only the codes that can still be redeemed are printed
+        const campaign = await this.getCampaignById(id, { include: ["codes"], valid: true });
 
         this.printerEvent.broadcastEvent(
             {
