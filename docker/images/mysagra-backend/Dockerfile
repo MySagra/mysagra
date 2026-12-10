@@ -22,7 +22,21 @@ COPY . .
 RUN pnpm dlx turbo@2.10.12 prune mysagra-backend --docker
 
 # ────────────────────────────────────────────────────
-# installer: dependencies + Prisma v7 client generation
+# prisma_generate: Prisma v7 client generation on the native build platform.
+# Prisma's WASM schema parser misreads the schema under QEMU emulation
+# (empty field names on linux/arm64 in CI); the generated client is plain
+# TypeScript, so it is generated once natively and copied into each target.
+# ────────────────────────────────────────────────────
+FROM --platform=$BUILDPLATFORM node:26-alpine AS prisma_generate
+RUN npm install -g corepack@0.36.0 && corepack enable && corepack prepare pnpm@12.3.4 --activate
+WORKDIR /app
+COPY --from=builder /app/out/json/ .
+RUN pnpm install --frozen-lockfile --ignore-scripts
+COPY --from=builder /app/out/full/ .
+RUN pnpm --filter @mysagra/database run generate
+
+# ────────────────────────────────────────────────────
+# installer: dependencies + generated Prisma v7 client
 # ────────────────────────────────────────────────────
 FROM pnpm_base AS installer
 RUN apk add --no-cache libc6-compat openssl
@@ -35,8 +49,8 @@ RUN pnpm install --frozen-lockfile
 # 2. Full source
 COPY --from=builder /app/out/full/ .
 
-# 3. Generate Prisma v7 client (no DATABASE_URL required: url removed from datasource)
-RUN pnpm --filter @mysagra/database run generate
+# 3. Prisma v7 client, generated natively in prisma_generate
+COPY --from=prisma_generate /app/packages/database/src/generated ./packages/database/src/generated
 
 # ────────────────────────────────────────────────────
 # runner: lightweight production image
