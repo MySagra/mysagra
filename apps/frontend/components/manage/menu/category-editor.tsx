@@ -11,10 +11,20 @@ import { Field, NativeSelect, SwitchRow } from "@/components/common/field";
 import { ReadOnlyNote } from "@/components/common/read-only-note";
 import { useSagra } from "@/components/shell/sagra-context";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
+import { cn } from "@/lib/utils";
 import { fill } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import type { Category, Printer, Station } from "@/lib/types";
@@ -77,6 +87,15 @@ export function CategoryEditor({
   };
 
   const foods = category?.foods ?? [];
+  const allOn = foods.length > 0 && foods.every((f) => f.separateTicket);
+  const allOff = foods.every((f) => !f.separateTicket);
+  // A button with nothing to change stays clickable, so a click can say why instead of doing nothing
+  const [sameOpen, setSameOpen] = useState<"on" | "off" | null>(null);
+  const setSeparate = (value: boolean) => {
+    if (!category) return;
+    if (value ? allOn : allOff) return setSameOpen(value ? "on" : "off");
+    run(() => setCategorySeparateTicket(category.id, value), c.separateUpdated);
+  };
 
   return (
     <DetailCard
@@ -194,13 +213,36 @@ export function CategoryEditor({
         {category && foods.length > 0 && (
           <FormSection title={c.separateTicket} description={c.separateTicketHint}>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" type="button" onClick={() => run(() => setCategorySeparateTicket(category.id, true), c.separateUpdated)}>
+              <Button
+                variant="outline"
+                type="button"
+                aria-disabled={allOn}
+                className={cn(allOn && "cursor-not-allowed opacity-50")}
+                onClick={() => setSeparate(true)}
+              >
                 {c.separateOn}
               </Button>
-              <Button variant="outline" type="button" onClick={() => run(() => setCategorySeparateTicket(category.id, false), c.separateUpdated)}>
+              <Button
+                variant="outline"
+                type="button"
+                aria-disabled={allOff}
+                className={cn(allOff && "cursor-not-allowed opacity-50")}
+                onClick={() => setSeparate(false)}
+              >
                 {c.separateOff}
               </Button>
             </div>
+            <AlertDialog open={!!sameOpen} onOpenChange={(open) => !open && setSameOpen(null)}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{c.separateSameTitle}</AlertDialogTitle>
+                  <AlertDialogDescription>{sameOpen === "on" ? c.separateAllOn : c.separateAllOff}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogAction>{c.separateSameOk}</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </FormSection>
         )}
       </fieldset>
