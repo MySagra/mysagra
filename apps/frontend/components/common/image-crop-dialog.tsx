@@ -100,7 +100,7 @@ function Editor({
   const [failed, setFailed] = useState(false);
   const [stage, setStage] = useState({ w: 0, h: 0 });
   const [ratioIdx, setRatioIdx] = useState(0);
-  const [zoom, setZoom] = useState(1);
+  const [zoomState, setZoom] = useState<number | null>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [busy, setBusy] = useState(false);
   // Thermal printing
@@ -154,22 +154,29 @@ function Editor({
   );
   const fh = fw / aspect;
   const cover = Math.max(fw / iw, fh / ih);
+  /** Logos may shrink until the whole picture fits: the space left over becomes white paper (or stays transparent). */
+  const canContain = thermal || keepTransparency;
+  const minZoom = canContain
+    ? Math.min(iw, ih * aspect) / Math.max(iw, ih * aspect)
+    : 1;
+  // Logos open whole, photos open filling the frame
+  const zoom = zoomState ?? minZoom;
   const scale = cover * zoom;
   const dw = iw * scale;
   const dh = ih * scale;
 
-  /** Keeps the frame always full of picture. */
+  /** A picture larger than the frame keeps it full; a smaller one stays inside it. */
   const fit = useCallback(
     (p: { x: number; y: number }, s: number) => {
-      const mx = Math.max(0, (iw * s - fw) / 2);
-      const my = Math.max(0, (ih * s - fh) / 2);
+      const mx = Math.abs(iw * s - fw) / 2;
+      const my = Math.abs(ih * s - fh) / 2;
       return { x: clamp(p.x, -mx, mx), y: clamp(p.y, -my, my) };
     },
     [iw, ih, fw, fh],
   );
 
   const zoomTo = (z: number) => {
-    const next = clamp(z, 1, MAX_ZOOM);
+    const next = clamp(z, minZoom, MAX_ZOOM);
     setZoom(next);
     setPos((p) =>
       fit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, cover * next),
@@ -241,7 +248,7 @@ function Editor({
 
   const pickRatio = (i: number) => {
     setRatioIdx(i);
-    setZoom(1);
+    setZoom(null);
     setPos({ x: 0, y: 0 });
   };
 
@@ -270,14 +277,18 @@ function Editor({
       canvas.height = out.h;
       const ctx = canvas.getContext("2d", { willReadFrequently: thermal });
       if (!ctx) return false;
-      // The framed area, in the picture's own pixels
-      const sw = fw / scale;
-      const sh = fh / scale;
-      const sx = iw / 2 - pos.x / scale - sw / 2;
-      const sy = ih / 2 - pos.y / scale - sh / 2;
+      // The picture placed as on the stage, scaled from frame to output pixels; what falls outside is cut
+      const r = out.w / fw;
+      const x = (fw / 2 + pos.x - (iw * scale) / 2) * r;
+      const y = (fh / 2 + pos.y - (ih * scale) / 2) * r;
       ctx.imageSmoothingQuality = "high";
       ctx.clearRect(0, 0, out.w, out.h);
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, out.w, out.h);
+      // Paper is white: a logo smaller than the frame gets white around it
+      if (!keepTransparency) {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, out.w, out.h);
+      }
+      ctx.drawImage(img, x, y, iw * scale * r, ih * scale * r);
       if (thermal) {
         const px = ctx.getImageData(0, 0, out.w, out.h);
         toMono(px, mono, { brightness, contrast, invert });
@@ -288,6 +299,7 @@ function Editor({
     [
       img,
       thermal,
+      keepTransparency,
       fw,
       fh,
       scale,
@@ -403,14 +415,14 @@ function Editor({
               variant="ghost"
               size="icon-sm"
               onClick={() => zoomTo(zoom - 0.25)}
-              disabled={zoom <= 1}
+              disabled={zoom <= minZoom}
               aria-label={c.zoomOut}
             >
               <MinusIcon />
             </Button>
             <input
               type="range"
-              min={1}
+              min={minZoom}
               max={MAX_ZOOM}
               step={0.01}
               value={zoom}
@@ -532,7 +544,7 @@ function Editor({
           size="sm"
           className="mr-auto"
           onClick={() => {
-            setZoom(1);
+            setZoom(null);
             setPos({ x: 0, y: 0 });
             setBrightness(0);
             setContrast(0);
