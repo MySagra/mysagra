@@ -37,6 +37,9 @@ yarn-error.log*
 .DS_Store
 *.pem
 
+# Impeccable design tool (local, per developer)
+.impeccable/
+
 # ide
 .idea
 .vscode
