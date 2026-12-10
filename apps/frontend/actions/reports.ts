@@ -1,36 +1,21 @@
 "use server";
 
-import { fetchApi } from "@/lib/api";
-import { API_ENDPOINTS } from "@/lib/api-types";
-import { ActionResult, extractErrorMessage } from "@/lib/action-result";
 import type { GroupInterval } from "@mysagra/schemas";
-import { GetStatsResponseSchema, type GetStatsResponse } from "@/lib/api-schemas";
+import { fetchApi } from "@/lib/api";
+import { attempt } from "@/lib/action-result";
+import { API } from "@/lib/endpoints";
+import type { Report } from "@/lib/types";
+import { json, refreshAll } from "./_shared";
 
-export async function getReports(params: {
-  from: string;
-  to?: string;
-  groupBy: GroupInterval;
-}): Promise<GetStatsResponse> {
-  const searchParams = new URLSearchParams();
-  searchParams.set("from", params.from);
-  if (params.to) {
-    searchParams.set("to", params.to);
-  }
-  searchParams.set("groupBy", params.groupBy);
-
-  const endpoint = `${API_ENDPOINTS.REPORTS.ALL}?${searchParams.toString()}`;
-  return fetchApi<GetStatsResponse>(endpoint, {}, GetStatsResponseSchema);
+export async function getReports(params: { from: string; to?: string; groupBy: GroupInterval }): Promise<Report[]> {
+  const sp = new URLSearchParams({ from: params.from, groupBy: params.groupBy });
+  if (params.to) sp.set("to", params.to);
+  return fetchApi<Report[]>(`${API.REPORTS.ALL}?${sp.toString()}`);
 }
 
-// Prints the daily closure (07:00 → now) on the default printer of the given cash register
-export async function generalClosure(cashRegisterId: string): Promise<ActionResult<void>> {
-  try {
-    await fetchApi(API_ENDPOINTS.REPORTS.GENERAL_CLOSURE, {
-      method: "POST",
-      body: JSON.stringify({ cashRegister: cashRegisterId }),
-    });
-    return { ok: true, data: undefined };
-  } catch (error) {
-    return { ok: false, error: extractErrorMessage(error, "Errore durante la chiusura") };
-  }
+export async function generalClosure(cashRegisterId: string, range?: { from: string; to?: string }) {
+  return attempt(async () => {
+    await fetchApi(API.REPORTS.GENERAL_CLOSURE, json("POST", { cashRegister: cashRegisterId, ...range }));
+    refreshAll();
+  }, "Chiusura non riuscita");
 }

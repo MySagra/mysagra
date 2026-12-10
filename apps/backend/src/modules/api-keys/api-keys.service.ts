@@ -1,33 +1,42 @@
 import { prisma } from "@mysagra/database"
-import { CreateApiKeyInput, ApiKeyPrefixSchema, CreateApiKeyResponse } from "@mysagra/schemas"
+import { CreateApiKeyInput, CreateApiKeyResponse, ApiKeyPrefix, ApiKeyType } from "@mysagra/schemas"
 import { randomBytes, createHmac } from 'node:crypto'
 import { env } from '@/config/env'
 import { redisConnection } from "@/lib/redis"
+
+function typeToPrefix(type: ApiKeyType): ApiKeyPrefix {
+    switch (type) {
+        case "PRINTER": return "ms_pt_";
+        case "WEBAPP": return "ms_wb_";
+        case "DISPLAY": return "ms_ds_";
+    }
+}
+
 class ApiKeysService {
 
     async getAPIKeys() {
         return await prisma.apiKey.findMany({
-            omit: { hash_key: true }
+            omit: { hashKey: true }
         });
     }
 
     async getAPIKey(id: string) {
         return await prisma.apiKey.findUnique({
             where: { id },
-            omit: { hash_key: true }
+            omit: { hashKey: true }
         })
     }
 
     async createApiKey(input: CreateApiKeyInput): Promise<CreateApiKeyResponse> {
         const key = await this.generateApiKey();
-        const prefix = input.type === "WEBAPP" ? ApiKeyPrefixSchema.enum.ms_wb_ : ApiKeyPrefixSchema.enum.ms_pt_
+        const prefix = typeToPrefix(input.type);
 
         const newKey = await prisma.apiKey.create({
             data: {
-                hash_key: await this.hashApiKey(prefix + key),
+                hashKey: await this.hashApiKey(prefix + key),
                 name: input.name,
                 type: input.type,
-                last_digits: key.slice(-4),
+                lastDigits: key.slice(-4),
                 prefix: prefix
             }
         })
@@ -49,7 +58,7 @@ class ApiKeysService {
                 revokedAt: new Date()
             }
         })
-        const redisKey = `apiKey:${key.hash_key}`;
+        const redisKey = `apiKey:${key.hashKey}`;
         await redisConnection.setex(redisKey, env.REDIS_CACHE_TTL, JSON.stringify({ status: 'REVOKED' }));
         return key;
     }

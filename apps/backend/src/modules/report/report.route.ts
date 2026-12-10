@@ -64,9 +64,11 @@ export const reportModule = createModule({
         route({
             method: "post",
             path: "/general-closure",
-            summary: "Generate daily closure report",
+            summary: "Generate closure report",
             description:
-                "Generates and broadcasts a daily closure report from 7:00 AM to current time. " +
+                "Generates and broadcasts a closure report for the given `from`/`to` range. " +
+                "Without `from` it is the daily closure, from 7:00 AM to current time; without `to` the range ends now. " +
+                "Totals are computed from the orders confirmed in the range. " +
                 "Report includes all order metrics, category and food statistics, and cash register breakdown. " +
                 "Automatically broadcasts to printer channel for receipt printing. Requires admin or maintainer role.",
             security: [{ cookieAuth: [] }],

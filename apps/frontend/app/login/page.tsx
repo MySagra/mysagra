@@ -1,57 +1,18 @@
-"use client";
+import type { Metadata } from "next";
+import { LoginForm } from "@/components/login/login-form";
+import { PrefsBar } from "@/components/shell/prefs-bar";
 
-import { useState, useEffect, Suspense } from "react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { LoginForm } from "@/components/login/login-card/login-form";
-import { SessionExpiredToast } from "@/components/login/session-expired-toast";
-import { useTheme } from "next-themes";
-import { Moon, Sun } from "lucide-react";
+export const metadata: Metadata = { title: "Login" };
 
-export default function LoginPage() {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ reason?: string; callbackUrl?: string }> }) {
+  const { reason, callbackUrl } = await searchParams;
+  const safeCallback = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/";
   return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-4 sm:p-6 md:p-10">
-      <Suspense>
-        <SessionExpiredToast />
-      </Suspense>
-      <div className="w-full max-w-sm md:max-w-4xl">
-        <LoginForm />
+    <main className="grid min-h-svh grid-rows-[1fr_auto] bg-background">
+      <div className="flex items-center justify-center px-5 py-10 sm:px-8">
+        <LoginForm expired={reason === "expired"} callbackUrl={safeCallback} />
       </div>
-
-      <div className="w-full max-w-sm md:max-w-4xl flex items-center justify-between mt-4 px-1">
-        <p className="text-sm text-muted-foreground select-none">
-          <Link
-            href="https://www.mysagra.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center"
-          >
-            {"Powered by"}
-            <Button variant="link" className="text-primary p-1.5">
-              {"MySagra"}
-            </Button>
-          </Link>
-        </p>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        >
-          {mounted &&
-            (theme === "dark" ? (
-              <Sun className="h-5 w-5" />
-            ) : (
-              <Moon className="h-5 w-5" />
-            ))}
-        </Button>
-      </div>
-    </div>
+      <PrefsBar />
+    </main>
   );
 }

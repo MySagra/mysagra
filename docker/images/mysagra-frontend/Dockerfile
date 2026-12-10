@@ -1,10 +1,10 @@
-FROM node:lts-alpine AS base
+FROM node:26-alpine AS base
  
 FROM base AS builder
 RUN apk add --no-cache libc6-compat
 # pnpm 12 must match the root package.json "packageManager" field so that the
 # pnpm-workspace.yaml overrides and the lockfile are read correctly.
-RUN corepack enable && corepack prepare pnpm@12.3.4 --activate
+RUN npm install -g corepack@0.36.0 && corepack enable && corepack prepare pnpm@12.3.4 --activate
 # Set working directory
 WORKDIR /app
 COPY . .
@@ -15,7 +15,7 @@ RUN pnpm dlx turbo@2.10.12 prune mysagra-frontend --docker
 # Add lockfile and package.json's of isolated subworkspace
 FROM base AS installer
 RUN apk add --no-cache libc6-compat
-RUN corepack enable && corepack prepare pnpm@12.3.4 --activate
+RUN npm install -g corepack@0.36.0 && corepack enable && corepack prepare pnpm@12.3.4 --activate
 WORKDIR /app
  
 # First install the dependencies (as they change less often)
@@ -48,9 +48,9 @@ COPY --from=installer --chown=nextjs:nodejs /app/apps/frontend/.next/standalone 
 COPY --from=installer --chown=nextjs:nodejs /app/apps/frontend/.next/static ./apps/frontend/.next/static
 COPY --from=installer --chown=nextjs:nodejs /app/apps/frontend/public ./apps/frontend/public
 
-EXPOSE 3000
+EXPOSE 3030
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=3030
 ENV HOSTNAME="0.0.0.0"
 
 CMD ["node", "apps/frontend/server.js"]

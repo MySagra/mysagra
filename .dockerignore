@@ -34,3 +34,6 @@ assets/
 # Licenze e README (opzionale)
 LICENSE
 README.md
+# Local env of each app: never sent into an image build (the frontend one holds a dev AUTH_SECRET)
+apps/*/.env
+apps/*/.env.local

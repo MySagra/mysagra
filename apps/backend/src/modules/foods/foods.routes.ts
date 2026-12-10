@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createModule, route, AUTH_RESPONSES } from "@/core/http";
 import { authenticate } from "@/middlewares/authenticate";
+import { ForbiddenError } from "@/common/errors";
 import { apiLimiter } from "@/middlewares/rateLimiter.middleware";
 import { foodsService } from "@/modules/foods/foods.service";
 import {
@@ -88,9 +89,9 @@ export const foodsModule = createModule({
         route({
             method: "patch",
             path: "/{id}",
-            summary: "Patch food availability or printer",
+            summary: "Patch food availability, printer or separate ticket (operators: availability only)",
             security: [{ cookieAuth: [] }],
-            middlewares: [authenticate(["admin", "maintainer"])],
+            middlewares: [authenticate(["admin", "maintainer", "operator"])],
             params: cuidParamSchema,
             body: PatchFoodSchema,
             responses: {
@@ -98,6 +99,10 @@ export const foodsModule = createModule({
                 404: { description: "Not Found - Food item not found" },
             },
             handler: async (req, res) => {
+                // Operators run the night: they may mark items sold out, nothing else
+                if (req.user?.role === "operator" && Object.keys(req.validated.body).some((key) => key !== "available")) {
+                    throw new ForbiddenError("Operators can only change availability");
+                }
                 res.status(200).json(await foodsService.patchFood(req.validated.params.id, req.validated.body));
             },
         }),

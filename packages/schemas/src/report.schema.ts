@@ -19,7 +19,7 @@ export const OrderStatsSchema = z.object({
   totalCashRevenue: decimalString("Revenue paid by cash"),
   totalCardRevenue: decimalString("Revenue paid by card"),
   totalOrders: z.number(),
-  averageCompletitionTime: z.number().nullable().optional()
+  averageCompletionTime: z.number().nullable().optional()
 })
 
 export type OrderStats = z.infer<typeof OrderStatsSchema>
@@ -68,7 +68,7 @@ export const ReportSchema = z.object({
   totalCashRevenue: decimalString("Revenue paid by cash"),
   totalCardRevenue: decimalString("Revenue paid by card"),
   totalOrders: z.number(),
-  averageCompletitionTime: z.number().nullable().optional(),
+  averageCompletionTime: z.number().nullable().optional(),
   categoryStats: z.array(CategoryStatsSchema),
   cashRegisterStats: z.array(CashRegisterStatsSchema)
 })
@@ -76,7 +76,31 @@ export const ReportSchema = z.object({
 export const GeneralClosureInputSchema = z.object({
   cashRegister: z.cuid().meta({
     description: "Cash register CUID that request the general closure"
+  }),
+  from: z.coerce.date().optional().meta({
+    description: "Start date and time of the closure (ISO 8601). If omitted, the daily closure is printed (from 7:00 AM)",
+    example: "2026-07-15T18:00:00.000Z"
+  }),
+  to: z.coerce.date().optional().meta({
+    description: "End date and time of the closure (ISO 8601). Requires from. If omitted, defaults to now",
+    example: "2026-07-15T23:59:59.000Z"
   })
+}).superRefine((data, ctx) => {
+  if (data.to && !data.from) {
+    ctx.addIssue({
+      code: "custom",
+      message: "from is required when to is set",
+      path: ["from"],
+    })
+  }
+
+  if (data.from && data.from >= (data.to ?? new Date())) {
+    ctx.addIssue({
+      code: "custom",
+      message: data.to ? "from must be before to" : "from must be in the past",
+      path: ["from"],
+    })
+  }
 })
 
 export type GeneralClosureInput = z.infer<typeof GeneralClosureInputSchema>

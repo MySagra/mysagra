@@ -12,6 +12,8 @@ import { prisma, Prisma } from "@mysagra/database";
 import { redisConnection } from "@/lib/redis";
 import { BadRequestError, NotFoundError } from "@/common/errors";
 import { displayCodeGenerator } from "@/lib/displayCodeGenerator";
+import { flattenOrder } from "./orders.mapper";
+import { discountsService } from "../discounts/discounts.service";
 
 type Decimal = Prisma.Decimal;
 type DbClient = Prisma.TransactionClient;
@@ -41,6 +43,7 @@ const STATUS_RANK: Record<OrderStatus, number> = {
 };
 
 const orderWithItemsInclude = {
+    confirmedOrder: true,
     orderItems: {
         select: {
             id: true,
@@ -56,6 +59,7 @@ const orderWithItemsInclude = {
                     id: true,
                     name: true,
                     printerId: true,
+                    separateTicket: true,
                     category: {
                         select: {
                             id: true,
@@ -69,12 +73,12 @@ const orderWithItemsInclude = {
     }
 } satisfies Prisma.OrderInclude;
 
-type OrderWithItems = Prisma.OrderGetPayload<{ include: typeof orderWithItemsInclude }>;
+type OrderSummary = { id: string; displayCode: string; ticketNumber: number | null; status: OrderStatus };
 
 type PricedItem = {
     foodId: string;
     quantity: number;
-    notes: string | null;
+    notes: string;
     unitPrice: Decimal;
     unitSurcharge: Decimal;
     total: Decimal;
@@ -89,6 +93,7 @@ type PricedItems = {
 
 type CancelledOrder = Prisma.OrderGetPayload<{
     include: {
+        confirmedOrder: true;
         orderItems: {
             select: {
                 foodId: true;
@@ -99,6 +104,12 @@ type CancelledOrder = Prisma.OrderGetPayload<{
         };
     };
 }>;
+
+// The code an order was confirmed with, and the discount it gave
+const appliedDiscountCodeSelect = {
+    code: true,
+    campaign: { select: { id: true, name: true, type: true, value: true } }
+} satisfies Prisma.DiscountCodeSelect;
 
 // COMPLETED stamps the completion time, PICKED_UP keeps it, any earlier status clears it.
 function completedAtFor(status: OrderStatus): Date | null | undefined {
@@ -160,11 +171,32 @@ class OrdersService {
         }
     }
 
+    // Same food with the same notes becomes one line: order items are unique on (orderId, foodId, notes).
+    private _mergeItems(inputs: OrderItemInput[]): OrderItemInput[] {
+        const merged = new Map<string, OrderItemInput>();
+
+        for (const input of inputs) {
+            const notes = input.notes ?? "";
+            const key = `${input.foodId}|${notes}`;
+            const existing = merged.get(key);
+
+            if (existing) {
+                existing.quantity += input.quantity;
+                existing.surcharge += input.surcharge;
+            } else {
+                merged.set(key, { ...input, notes });
+            }
+        }
+
+        return [...merged.values()];
+    }
+
     private async _priceItems(
-        inputs: OrderItemInput[],
+        rawInputs: OrderItemInput[],
         applySurcharge: boolean,
         client: DbClient = prisma
     ): Promise<PricedItems> {
+        const inputs = this._mergeItems(rawInputs);
         const foodIds = [...new Set(inputs.map(item => item.foodId))];
         const foods = await client.food.findMany({
             where: { id: { in: foodIds } },
@@ -189,7 +221,7 @@ class OrdersService {
             return {
                 foodId: input.foodId,
                 quantity: input.quantity,
-                notes: input.notes || null,
+                notes: input.notes ?? "",
                 unitPrice: food.price,
                 unitSurcharge: money(lineSurcharge.div(input.quantity)),
                 total: money(food.price.mul(input.quantity).add(lineSurcharge))
@@ -206,14 +238,29 @@ class OrdersService {
         };
     }
 
-    private _computeTotals(subTotal: Decimal, surcharge: Decimal, discount: DecimalInput = 0) {
-        const discountAmount = money(discount);
+    // discounts and total belong to the confirmation (confirmed_orders), subTotal and surcharge to the order
+    private _computeTotals(subTotal: Decimal, surcharge: Decimal, manualDiscount: DecimalInput = 0, campaignDiscount: DecimalInput = 0) {
+        const manualAmount = money(manualDiscount);
+        const campaignAmount = money(campaignDiscount);
         return {
-            subTotal,
-            surcharge,
-            discount: discountAmount,
-            total: Prisma.Decimal.max(subTotal.add(surcharge).sub(discountAmount), ZERO)
+            manualDiscount: manualAmount,
+            campaignDiscount: campaignAmount,
+            total: Prisma.Decimal.max(subTotal.add(surcharge).sub(manualAmount).sub(campaignAmount), ZERO)
         };
+    }
+
+    // The code discount is applied first, on the whole order (items + surcharge), and never exceeds it.
+    // Throws when the code can't be redeemed.
+    private async _campaignDiscount(code: string | undefined, subTotal: Decimal, surcharge: Decimal, tx: DbClient = prisma) {
+        if (!code) return ZERO;
+
+        const { campaign } = await discountsService.validateCode(code, tx);
+        const gross = subTotal.add(surcharge);
+        const amount = campaign.type === "PERCENT"
+            ? money(gross.mul(campaign.value).div(100))
+            : money(campaign.value);
+
+        return Prisma.Decimal.min(amount, gross);
     }
 
     // Orders whose foods have no pickup station have nothing to prepare, so they complete immediately.
@@ -221,7 +268,7 @@ class OrdersService {
         return hasStations ? 'CONFIRMED' : 'COMPLETED';
     }
 
-    private _broadcastStatusUpdate(order: { id: string; ticketNumber: number | null; displayCode: string; status: OrderStatus }) {
+    private _broadcastStatusUpdate(order: OrderSummary) {
         EventsService.broadcastEvents(
             [this.displayEvent, this.cashierEvent, this.ticketEvent],
             {
@@ -234,7 +281,7 @@ class OrdersService {
         );
     }
 
-    private _broadcastConfirmedOrder(order: OrderWithItems, ordersStations: string[]) {
+    private _broadcastConfirmedOrder(order: OrderSummary, ordersStations: string[]) {
         const summary = {
             displayCode: order.displayCode,
             ticketNumber: order.ticketNumber,
@@ -260,17 +307,18 @@ class OrdersService {
     }
 
     private async _updateReportsOnOrderCancellation(tx: DbClient, order: CancelledOrder) {
-        if (!order.confirmedAt) return;
+        const confirmation = order.confirmedOrder;
+        if (!confirmation) return;
 
         const report = await tx.report.findFirst({
-            where: { timestamp: { gt: order.confirmedAt } },
+            where: { timestamp: { gt: confirmation.confirmedAt } },
             orderBy: { timestamp: 'asc' },
             select: { id: true, timestamp: true, intervalInMinutes: true }
         });
         if (!report) return;
 
         const reportStartTime = new Date(report.timestamp.getTime() - report.intervalInMinutes * 60 * 1000);
-        if (order.confirmedAt < reportStartTime) return;
+        if (confirmation.confirmedAt < reportStartTime) return;
 
         type Stat = { revenue: Decimal; quantity: number };
         const categoryStats = new Map<string, Stat & { foods: Map<string, Stat> }>();
@@ -291,9 +339,9 @@ class OrdersService {
         }
 
         const revenueDecrements = {
-            totalRevenue: { decrement: order.total },
-            totalCashRevenue: { decrement: order.paymentMethod === 'CASH' ? order.total : ZERO },
-            totalCardRevenue: { decrement: order.paymentMethod === 'CARD' ? order.total : ZERO }
+            totalRevenue: { decrement: confirmation.total },
+            totalCashRevenue: { decrement: confirmation.paymentMethod === 'CASH' ? confirmation.total : ZERO },
+            totalCardRevenue: { decrement: confirmation.paymentMethod === 'CARD' ? confirmation.total : ZERO }
         };
 
         await tx.report.update({
@@ -301,9 +349,9 @@ class OrdersService {
             data: { ...revenueDecrements, totalOrders: { decrement: 1 } }
         });
 
-        if (order.cashRegisterId) {
+        if (confirmation.cashRegisterId) {
             await tx.cashRegisterStats.updateMany({
-                where: { reportId: report.id, cashRegisterId: order.cashRegisterId },
+                where: { reportId: report.id, cashRegisterId: confirmation.cashRegisterId },
                 data: revenueDecrements
             });
         }
@@ -332,11 +380,21 @@ class OrdersService {
     async getOrders(queryParams: GetOrdersQuery) {
         const { limit, page, include, search } = queryParams;
 
+        const includeStationStates = Boolean(include?.includes("ordersStationsStates"));
+
+        const confirmedWhere: Prisma.ConfirmedOrderWhereInput = {
+            ticketNumber: queryParams.ticketNumber,
+            OR: queryParams.onlyDiscounted
+                ? [{ manualDiscount: { gt: 0 } }, { campaignDiscount: { gt: 0 } }]
+                : undefined
+        };
+
         const where: Prisma.OrderWhereInput = {
             status: queryParams.status ? { in: queryParams.status } : undefined,
             displayCode: queryParams.displayCode,
-            ticketNumber: queryParams.ticketNumber,
-            discount: queryParams.onlyDiscounted ? { gt: 0 } : undefined
+            confirmedOrder: queryParams.ticketNumber || queryParams.onlyDiscounted
+                ? { is: confirmedWhere }
+                : undefined
         };
 
         if (search) {
@@ -345,7 +403,7 @@ class OrdersService {
                 { displayCode: { contains: search } },
                 { table: { contains: search } },
                 { customer: { contains: search } },
-                ...(Number.isNaN(searchedTicket) ? [] : [{ ticketNumber: searchedTicket }])
+                ...(Number.isNaN(searchedTicket) ? [] : [{ confirmedOrder: { is: { ticketNumber: searchedTicket } } }])
             ];
         }
 
@@ -353,26 +411,53 @@ class OrdersService {
             where.createdAt = { gte: queryParams.dateFrom, lte: queryParams.dateTo };
         }
 
+        // any of the values within a filter, every filter across them
+        const itemFilters: Prisma.OrderWhereInput[] = [];
+        if (queryParams.food?.length) {
+            itemFilters.push({ orderItems: { some: { foodId: { in: queryParams.food } } } });
+        }
+        if (queryParams.category?.length) {
+            itemFilters.push({ orderItems: { some: { food: { categoryId: { in: queryParams.category } } } } });
+        }
+        if (itemFilters.length) {
+            where.AND = itemFilters;
+        }
+
+        // confirmedAt and completedAt live on the confirmation
+        const orderBy: Prisma.OrderOrderByWithRelationInput = queryParams.sortBy === 'createdAt'
+            ? { createdAt: 'desc' }
+            : { confirmedOrder: { [queryParams.sortBy]: 'desc' } };
+
         const [count, orders] = await prisma.$transaction([
             prisma.order.count({ where }),
             prisma.order.findMany({
                 where,
                 skip: (page - 1) * limit,
                 take: limit,
-                orderBy: { [queryParams.sortBy]: 'desc' },
+                orderBy,
                 include: {
-                    orderStationStates: include?.includes("ordersStationsStates")
-                        ? { select: { stationId: true, status: true } }
-                        : false,
+                    confirmedOrder: {
+                        include: {
+                            orderStationStates: includeStationStates
+                                ? { select: { stationId: true, status: true } }
+                                : false
+                        }
+                    },
                     orderItems: include?.includes("items")
                         ? { omit: { orderId: true } }
+                        : false,
+                    discountCode: include?.includes("discountCode")
+                        ? { select: appliedDiscountCodeSelect }
                         : false
                 }
             })
         ]);
 
         return {
-            data: orders,
+            data: orders.map(order => {
+                const flat = flattenOrder(order);
+                return includeStationStates ? { orderStationStates: [], ...flat } : flat;
+            }),
             pagination: {
                 totalItems: count,
                 currentPage: page,
@@ -384,11 +469,16 @@ class OrdersService {
     async getOrderById(id: string) {
         const order = await prisma.order.findUnique({
             where: { id },
-            omit: { userId: true, cashRegisterId: true },
             include: {
-                orderStationStates: { include: { station: true } },
-                user: { omit: { password: true } },
-                cashRegister: true,
+                confirmedOrder: {
+                    omit: { userId: true, cashRegisterId: true },
+                    include: {
+                        orderStationStates: { include: { station: true } },
+                        user: { omit: { password: true } },
+                        cashRegister: true
+                    }
+                },
+                discountCode: { select: appliedDiscountCodeSelect },
                 orderItems: {
                     orderBy: { food: { categoryId: 'asc' } },
                     omit: { orderId: true, foodId: true },
@@ -428,41 +518,65 @@ class OrdersService {
             });
         }
 
-        return { ...orderData, categorizedItems: [...categoryMap.values()] };
+        return {
+            // pending orders have no confirmation: keep the same keys as confirmed ones
+            orderStationStates: [],
+            user: null,
+            cashRegister: null,
+            ...flattenOrder(orderData),
+            categorizedItems: [...categoryMap.values()]
+        };
     }
 
     async createOrder(input: CreateOrderInput, actingUserId?: string) {
         const { orderItems, confirm } = input;
 
         const priced = await this._priceItems(orderItems, Boolean(confirm));
+        // validated before taking a ticket number, so an invalid code doesn't burn one
+        const campaignDiscount = await this._campaignDiscount(confirm?.discountCode, priced.subTotal, priced.surcharge);
         const status: OrderStatus = confirm ? this._confirmedStatus(priced.stationIds.length > 0) : 'PENDING';
         const ticketNumber = confirm ? await this._getNextTicketNumber() : null;
 
-        const createdOrder = await this._withDisplayCode(displayCode =>
-            prisma.order.create({
+        // confirmation data and station states exist only for confirmed orders
+        const confirmedOrder: Prisma.ConfirmedOrderUncheckedCreateWithoutOrderInput | undefined = confirm
+            ? {
+                ticketNumber: ticketNumber!,
+                completedAt: completedAtFor(status),
+                paymentMethod: confirm.paymentMethod,
+                // recorded from the authenticated session, never from the client body
+                userId: actingUserId ?? null,
+                cashRegisterId: confirm.cashRegisterId,
+                ...this._computeTotals(priced.subTotal, priced.surcharge, confirm.discount, campaignDiscount),
+                orderStationStates: {
+                    createMany: { data: priced.stationIds.map(stationId => ({ stationId, status })) }
+                }
+            }
+            : undefined;
+
+        // the code is claimed in the same transaction: if it was redeemed meanwhile, the order isn't created
+        const createdOrder = flattenOrder(await this._withDisplayCode(displayCode => prisma.$transaction(async (tx) => {
+            const order = await tx.order.create({
                 data: {
                     displayCode,
-                    table: input.table,
-                    customer: input.customer,
+                    table: input.table ?? null,
+                    customer: input.customer ?? null,
                     status,
-                    ticketNumber,
-                    confirmedAt: confirm ? new Date() : null,
-                    completedAt: completedAtFor(status),
-                    paymentMethod: confirm?.paymentMethod ?? null,
-                    // recorded from the authenticated session, never from the client body
-                    userId: confirm ? actingUserId ?? null : null,
-                    cashRegisterId: confirm?.cashRegisterId ?? null,
-                    ...this._computeTotals(priced.subTotal, priced.surcharge, confirm?.discount),
+                    subTotal: priced.subTotal,
+                    surcharge: priced.surcharge,
                     orderItems: {
                         createMany: { data: priced.items }
                     },
-                    orderStationStates: {
-                        createMany: { data: priced.stationIds.map(stationId => ({ stationId, status })) }
-                    }
+                    confirmedOrder: confirmedOrder ? { create: confirmedOrder } : undefined
                 },
                 include: orderWithItemsInclude
-            })
-        );
+            });
+
+            if (confirm?.discountCode) {
+                await discountsService.claimCode(tx, confirm.discountCode, order.id);
+            }
+
+            return order;
+        })));
 
         if (confirm) {
             this._broadcastConfirmedOrder(createdOrder, priced.stationIds);
@@ -491,66 +605,79 @@ class OrdersService {
                     : new NotFoundError("Order not found");
             }
 
-            let itemsData: Pick<Prisma.OrderUpdateInput, "orderItems" | "orderStationStates">;
+            let itemsData: Pick<Prisma.OrderUpdateInput, "orderItems"> = {};
             let subTotal: Decimal;
             let surcharge: Decimal;
-            let hasStations: boolean;
+            let stationIds: string[];
 
             if (confirm.orderItems?.length) {
                 const priced = await this._priceItems(confirm.orderItems, true, tx);
-                ({ subTotal, surcharge } = priced);
-                hasStations = priced.stationIds.length > 0;
+                ({ subTotal, surcharge, stationIds } = priced);
                 itemsData = {
                     orderItems: {
                         deleteMany: {},
                         createMany: { data: priced.items }
-                    },
-                    orderStationStates: {
-                        deleteMany: {},
-                        createMany: {
-                            data: priced.stationIds.map(stationId => ({ stationId, status: 'CONFIRMED' as const }))
-                        }
                     }
                 };
             } else {
                 // Keep the prices snapshotted when the order was created.
                 const items = await tx.orderItem.findMany({
                     where: { orderId },
-                    select: { unitPrice: true, quantity: true, total: true }
+                    select: {
+                        unitPrice: true,
+                        quantity: true,
+                        total: true,
+                        food: { select: { category: { select: { stationId: true } } } }
+                    }
                 });
                 subTotal = sum(items.map(item => item.unitPrice.mul(item.quantity)));
                 surcharge = sum(items.map(item => item.total)).sub(subTotal);
-                hasStations = await tx.orderStationStatus.count({ where: { orderId } }) > 0;
-                itemsData = {
-                    orderStationStates: {
-                        updateMany: { where: {}, data: { status: 'CONFIRMED' } }
-                    }
-                };
+
+                // pending orders have no station states yet: derive the stations from the items
+                const stations = new Set(items.map(item => item.food.category.stationId));
+                stations.delete(null);
+                stationIds = [...stations] as string[];
             }
 
-            const status = this._confirmedStatus(hasStations);
+            const campaignDiscount = await this._campaignDiscount(confirm.discountCode, subTotal, surcharge, tx);
+            if (confirm.discountCode) {
+                await discountsService.claimCode(tx, confirm.discountCode, orderId);
+            }
 
-            return tx.order.update({
+            const status = this._confirmedStatus(stationIds.length > 0);
+
+            const order = await tx.order.update({
                 where: { id: orderId },
                 data: {
                     status,
-                    confirmedAt: new Date(),
-                    completedAt: completedAtFor(status),
-                    ticketNumber: await this._getNextTicketNumber(),
-                    paymentMethod: confirm.paymentMethod,
-                    // recorded from the authenticated session, never from the client body
-                    userId: actingUserId,
-                    cashRegisterId: confirm.cashRegisterId,
+                    subTotal,
+                    surcharge,
                     customer: confirm.customer,
                     table: confirm.table,
-                    ...this._computeTotals(subTotal, surcharge, confirm.discount),
-                    ...itemsData
+                    ...itemsData,
+                    confirmedOrder: {
+                        create: {
+                            ticketNumber: await this._getNextTicketNumber(),
+                            completedAt: completedAtFor(status),
+                            paymentMethod: confirm.paymentMethod,
+                            // recorded from the authenticated session, never from the client body
+                userId: actingUserId ?? null,
+                            cashRegisterId: confirm.cashRegisterId,
+                            ...this._computeTotals(subTotal, surcharge, confirm.discount, campaignDiscount),
+                            orderStationStates: {
+                                createMany: { data: stationIds.map(stationId => ({ stationId, status })) }
+                            }
+                        }
+                    }
                 },
                 include: {
                     ...orderWithItemsInclude,
-                    orderStationStates: { select: { stationId: true } }
+                    confirmedOrder: { include: { orderStationStates: { select: { stationId: true } } } }
                 }
             });
+
+            const { confirmedOrder, ...base } = order;
+            return { ...flattenOrder({ ...base, confirmedOrder }), orderStationStates: confirmedOrder!.orderStationStates };
         });
 
         this._broadcastConfirmedOrder(confirmedOrder, orderStationStates.map(({ stationId }) => stationId));
@@ -563,15 +690,39 @@ class OrdersService {
             return this.deleteOrder(id);
         }
 
-        const patchedOrder = await prisma.order.update({
-            where: { id },
-            data: {
-                status,
-                completedAt: completedAtFor(status),
-                orderStationStates: {
-                    updateMany: { where: {}, data: { status } }
-                }
+        const patchedOrder = await prisma.$transaction(async (tx) => {
+            const existing = await tx.order.findUnique({
+                where: { id },
+                select: { confirmedOrder: { select: { orderId: true } } }
+            });
+
+            if (!existing) throw new NotFoundError("Order not found");
+
+            // PENDING <=> no confirmation data
+            const isConfirmed = Boolean(existing.confirmedOrder);
+            if (isConfirmed === (status === "PENDING")) {
+                throw new BadRequestError(isConfirmed
+                    ? "A confirmed order can't go back to PENDING"
+                    : "Pending orders must be confirmed first");
             }
+
+            return flattenOrder(await tx.order.update({
+                where: { id },
+                data: {
+                    status,
+                    confirmedOrder: isConfirmed
+                        ? {
+                            update: {
+                                completedAt: completedAtFor(status),
+                                orderStationStates: {
+                                    updateMany: { where: {}, data: { status } }
+                                }
+                            }
+                        }
+                        : undefined
+                },
+                include: { confirmedOrder: true }
+            }));
         });
 
         this._broadcastStatusUpdate(patchedOrder);
@@ -584,6 +735,7 @@ class OrdersService {
             const order = await tx.order.findUnique({
                 where: { id },
                 include: {
+                    confirmedOrder: true,
                     orderItems: {
                         select: {
                             foodId: true,
@@ -604,16 +756,25 @@ class OrdersService {
             }
 
             await this._updateReportsOnOrderCancellation(tx, order);
+            // the campaignDiscount stays on the confirmation as history, the code can be used again
+            await discountsService.releaseCode(tx, id);
 
-            const cancelledOrder = await tx.order.update({
+            const cancelledOrder = flattenOrder(await tx.order.update({
                 where: { id },
                 data: {
                     status: "CANCELLED",
-                    orderStationStates: {
-                        updateMany: { where: {}, data: { status: "CANCELLED" } }
-                    }
-                }
-            });
+                    confirmedOrder: order.confirmedOrder
+                        ? {
+                            update: {
+                                orderStationStates: {
+                                    updateMany: { where: {}, data: { status: "CANCELLED" } }
+                                }
+                            }
+                        }
+                        : undefined
+                },
+                include: { confirmedOrder: true }
+            }));
 
             const printers = new Set(order.orderItems.map(item => item.food.printerId));
             printers.delete(null);
@@ -657,14 +818,15 @@ class OrdersService {
             where: { id },
             include: {
                 ...orderWithItemsInclude,
-                orderStationStates: { select: { stationId: true } }
+                confirmedOrder: { include: { orderStationStates: { select: { stationId: true } } } }
             }
         });
 
         if (!result) throw new NotFoundError("Order not found");
-        if (result.status === "PENDING") throw new BadRequestError("Pending orders can't be reprinted");
+        if (result.status === "PENDING" || !result.confirmedOrder) throw new BadRequestError("Pending orders can't be reprinted");
 
-        const { orderStationStates, ...order } = result;
+        const { orderStationStates, ...confirmation } = result.confirmedOrder;
+        const order = flattenOrder({ ...result, confirmedOrder: confirmation });
 
         const requestedIds = new Set(reprint.orderItems ?? []);
         const reprintOrderItems = order.orderItems.filter(item => requestedIds.has(item.id));
@@ -711,10 +873,15 @@ class OrdersService {
             // Only touch the order when its status really changes, so completedAt is not re-stamped.
             if (order.status === orderStatus) return { patched, updatedOrder: null };
 
-            const updatedOrder = await tx.order.update({
+            // station states exist only for confirmed orders, so the confirmation is always there
+            const updatedOrder = flattenOrder(await tx.order.update({
                 where: { id: orderId },
-                data: { status: orderStatus, completedAt: completedAtFor(orderStatus) }
-            });
+                data: {
+                    status: orderStatus,
+                    confirmedOrder: { update: { completedAt: completedAtFor(orderStatus) } }
+                },
+                include: { confirmedOrder: true }
+            }));
 
             return { patched, updatedOrder };
         });

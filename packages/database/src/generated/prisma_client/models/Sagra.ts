@@ -37,6 +37,7 @@ export type SagraSumAggregateOutputType = {
 export type SagraMinAggregateOutputType = {
   id: string | null
   name: string | null
+  receiptLogo: string | null
   lastClosingAt: Date | null
   statsIntervalMinutes: number | null
 }
@@ -44,6 +45,7 @@ export type SagraMinAggregateOutputType = {
 export type SagraMaxAggregateOutputType = {
   id: string | null
   name: string | null
+  receiptLogo: string | null
   lastClosingAt: Date | null
   statsIntervalMinutes: number | null
 }
@@ -51,6 +53,7 @@ export type SagraMaxAggregateOutputType = {
 export type SagraCountAggregateOutputType = {
   id: number
   name: number
+  receiptLogo: number
   lastClosingAt: number
   statsIntervalMinutes: number
   _all: number
@@ -68,6 +71,7 @@ export type SagraSumAggregateInputType = {
 export type SagraMinAggregateInputType = {
   id?: true
   name?: true
+  receiptLogo?: true
   lastClosingAt?: true
   statsIntervalMinutes?: true
 }
@@ -75,6 +79,7 @@ export type SagraMinAggregateInputType = {
 export type SagraMaxAggregateInputType = {
   id?: true
   name?: true
+  receiptLogo?: true
   lastClosingAt?: true
   statsIntervalMinutes?: true
 }
@@ -82,6 +87,7 @@ export type SagraMaxAggregateInputType = {
 export type SagraCountAggregateInputType = {
   id?: true
   name?: true
+  receiptLogo?: true
   lastClosingAt?: true
   statsIntervalMinutes?: true
   _all?: true
@@ -176,6 +182,7 @@ export type SagraGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type SagraGroupByOutputType = {
   id: string
   name: string
+  receiptLogo: string | null
   lastClosingAt: Date
   statsIntervalMinutes: number
   _count: SagraCountAggregateOutputType | null
@@ -206,15 +213,19 @@ export type SagraWhereInput = {
   NOT?: Prisma.SagraWhereInput | Prisma.SagraWhereInput[]
   id?: Prisma.StringFilter<"Sagra"> | string
   name?: Prisma.StringFilter<"Sagra"> | string
+  receiptLogo?: Prisma.StringNullableFilter<"Sagra"> | string | null
   lastClosingAt?: Prisma.DateTimeFilter<"Sagra"> | Date | string
   statsIntervalMinutes?: Prisma.IntFilter<"Sagra"> | number
+  settings?: Prisma.XOR<Prisma.SettingsNullableScalarRelationFilter, Prisma.SettingsWhereInput> | null
 }
 
 export type SagraOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  receiptLogo?: Prisma.SortOrderInput | Prisma.SortOrder
   lastClosingAt?: Prisma.SortOrder
   statsIntervalMinutes?: Prisma.SortOrder
+  settings?: Prisma.SettingsOrderByWithRelationInput
   _relevance?: Prisma.SagraOrderByRelevanceInput
 }
 
@@ -224,13 +235,16 @@ export type SagraWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.SagraWhereInput[]
   NOT?: Prisma.SagraWhereInput | Prisma.SagraWhereInput[]
   name?: Prisma.StringFilter<"Sagra"> | string
+  receiptLogo?: Prisma.StringNullableFilter<"Sagra"> | string | null
   lastClosingAt?: Prisma.DateTimeFilter<"Sagra"> | Date | string
   statsIntervalMinutes?: Prisma.IntFilter<"Sagra"> | number
+  settings?: Prisma.XOR<Prisma.SettingsNullableScalarRelationFilter, Prisma.SettingsWhereInput> | null
 }, "id">
 
 export type SagraOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  receiptLogo?: Prisma.SortOrderInput | Prisma.SortOrder
   lastClosingAt?: Prisma.SortOrder
   statsIntervalMinutes?: Prisma.SortOrder
   _count?: Prisma.SagraCountOrderByAggregateInput
@@ -246,6 +260,7 @@ export type SagraScalarWhereWithAggregatesInput = {
   NOT?: Prisma.SagraScalarWhereWithAggregatesInput | Prisma.SagraScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Sagra"> | string
   name?: Prisma.StringWithAggregatesFilter<"Sagra"> | string
+  receiptLogo?: Prisma.StringNullableWithAggregatesFilter<"Sagra"> | string | null
   lastClosingAt?: Prisma.DateTimeWithAggregatesFilter<"Sagra"> | Date | string
   statsIntervalMinutes?: Prisma.IntWithAggregatesFilter<"Sagra"> | number
 }
@@ -253,34 +268,43 @@ export type SagraScalarWhereWithAggregatesInput = {
 export type SagraCreateInput = {
   id?: string
   name?: string
+  receiptLogo?: string | null
   lastClosingAt?: Date | string
   statsIntervalMinutes?: number
+  settings?: Prisma.SettingsCreateNestedOneWithoutSagraInput
 }
 
 export type SagraUncheckedCreateInput = {
   id?: string
   name?: string
+  receiptLogo?: string | null
   lastClosingAt?: Date | string
   statsIntervalMinutes?: number
+  settings?: Prisma.SettingsUncheckedCreateNestedOneWithoutSagraInput
 }
 
 export type SagraUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  receiptLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastClosingAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statsIntervalMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.SettingsUpdateOneWithoutSagraNestedInput
 }
 
 export type SagraUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  receiptLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastClosingAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statsIntervalMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.SettingsUncheckedUpdateOneWithoutSagraNestedInput
 }
 
 export type SagraCreateManyInput = {
   id?: string
   name?: string
+  receiptLogo?: string | null
   lastClosingAt?: Date | string
   statsIntervalMinutes?: number
 }
@@ -288,6 +312,7 @@ export type SagraCreateManyInput = {
 export type SagraUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  receiptLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastClosingAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statsIntervalMinutes?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -295,6 +320,7 @@ export type SagraUpdateManyMutationInput = {
 export type SagraUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  receiptLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastClosingAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statsIntervalMinutes?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -308,6 +334,7 @@ export type SagraOrderByRelevanceInput = {
 export type SagraCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  receiptLogo?: Prisma.SortOrder
   lastClosingAt?: Prisma.SortOrder
   statsIntervalMinutes?: Prisma.SortOrder
 }
@@ -319,6 +346,7 @@ export type SagraAvgOrderByAggregateInput = {
 export type SagraMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  receiptLogo?: Prisma.SortOrder
   lastClosingAt?: Prisma.SortOrder
   statsIntervalMinutes?: Prisma.SortOrder
 }
@@ -326,6 +354,7 @@ export type SagraMaxOrderByAggregateInput = {
 export type SagraMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  receiptLogo?: Prisma.SortOrder
   lastClosingAt?: Prisma.SortOrder
   statsIntervalMinutes?: Prisma.SortOrder
 }
@@ -334,20 +363,71 @@ export type SagraSumOrderByAggregateInput = {
   statsIntervalMinutes?: Prisma.SortOrder
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
+export type SagraScalarRelationFilter = {
+  is?: Prisma.SagraWhereInput
+  isNot?: Prisma.SagraWhereInput
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
+export type SagraCreateNestedOneWithoutSettingsInput = {
+  create?: Prisma.XOR<Prisma.SagraCreateWithoutSettingsInput, Prisma.SagraUncheckedCreateWithoutSettingsInput>
+  connectOrCreate?: Prisma.SagraCreateOrConnectWithoutSettingsInput
+  connect?: Prisma.SagraWhereUniqueInput
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
+export type SagraUpdateOneRequiredWithoutSettingsNestedInput = {
+  create?: Prisma.XOR<Prisma.SagraCreateWithoutSettingsInput, Prisma.SagraUncheckedCreateWithoutSettingsInput>
+  connectOrCreate?: Prisma.SagraCreateOrConnectWithoutSettingsInput
+  upsert?: Prisma.SagraUpsertWithoutSettingsInput
+  connect?: Prisma.SagraWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SagraUpdateToOneWithWhereWithoutSettingsInput, Prisma.SagraUpdateWithoutSettingsInput>, Prisma.SagraUncheckedUpdateWithoutSettingsInput>
+}
+
+export type SagraCreateWithoutSettingsInput = {
+  id?: string
+  name?: string
+  receiptLogo?: string | null
+  lastClosingAt?: Date | string
+  statsIntervalMinutes?: number
+}
+
+export type SagraUncheckedCreateWithoutSettingsInput = {
+  id?: string
+  name?: string
+  receiptLogo?: string | null
+  lastClosingAt?: Date | string
+  statsIntervalMinutes?: number
+}
+
+export type SagraCreateOrConnectWithoutSettingsInput = {
+  where: Prisma.SagraWhereUniqueInput
+  create: Prisma.XOR<Prisma.SagraCreateWithoutSettingsInput, Prisma.SagraUncheckedCreateWithoutSettingsInput>
+}
+
+export type SagraUpsertWithoutSettingsInput = {
+  update: Prisma.XOR<Prisma.SagraUpdateWithoutSettingsInput, Prisma.SagraUncheckedUpdateWithoutSettingsInput>
+  create: Prisma.XOR<Prisma.SagraCreateWithoutSettingsInput, Prisma.SagraUncheckedCreateWithoutSettingsInput>
+  where?: Prisma.SagraWhereInput
+}
+
+export type SagraUpdateToOneWithWhereWithoutSettingsInput = {
+  where?: Prisma.SagraWhereInput
+  data: Prisma.XOR<Prisma.SagraUpdateWithoutSettingsInput, Prisma.SagraUncheckedUpdateWithoutSettingsInput>
+}
+
+export type SagraUpdateWithoutSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  receiptLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastClosingAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statsIntervalMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type SagraUncheckedUpdateWithoutSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  receiptLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastClosingAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statsIntervalMinutes?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -355,8 +435,10 @@ export type IntFieldUpdateOperationsInput = {
 export type SagraSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  receiptLogo?: boolean
   lastClosingAt?: boolean
   statsIntervalMinutes?: boolean
+  settings?: boolean | Prisma.Sagra$settingsArgs<ExtArgs>
 }, ExtArgs["result"]["sagra"]>
 
 
@@ -364,18 +446,25 @@ export type SagraSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type SagraSelectScalar = {
   id?: boolean
   name?: boolean
+  receiptLogo?: boolean
   lastClosingAt?: boolean
   statsIntervalMinutes?: boolean
 }
 
-export type SagraOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "lastClosingAt" | "statsIntervalMinutes", ExtArgs["result"]["sagra"]>
+export type SagraOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "receiptLogo" | "lastClosingAt" | "statsIntervalMinutes", ExtArgs["result"]["sagra"]>
+export type SagraInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  settings?: boolean | Prisma.Sagra$settingsArgs<ExtArgs>
+}
 
 export type $SagraPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Sagra"
-  objects: {}
+  objects: {
+    settings: Prisma.$SettingsPayload<ExtArgs> | null
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
+    receiptLogo: string | null
     lastClosingAt: Date
     statsIntervalMinutes: number
   }, ExtArgs["result"]["sagra"]>
@@ -718,6 +807,7 @@ readonly fields: SagraFieldRefs;
  */
 export interface Prisma__SagraClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  settings<T extends Prisma.Sagra$settingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sagra$settingsArgs<ExtArgs>>): Prisma.Prisma__SettingsClient<runtime.Types.Result.GetResult<Prisma.$SettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -749,6 +839,7 @@ export interface Prisma__SagraClient<T, Null = never, ExtArgs extends runtime.Ty
 export interface SagraFieldRefs {
   readonly id: Prisma.FieldRef<"Sagra", 'String'>
   readonly name: Prisma.FieldRef<"Sagra", 'String'>
+  readonly receiptLogo: Prisma.FieldRef<"Sagra", 'String'>
   readonly lastClosingAt: Prisma.FieldRef<"Sagra", 'DateTime'>
   readonly statsIntervalMinutes: Prisma.FieldRef<"Sagra", 'Int'>
 }
@@ -768,6 +859,10 @@ export type SagraFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
+  /**
    * Filter, which Sagra to fetch.
    */
   where: Prisma.SagraWhereUniqueInput
@@ -786,6 +881,10 @@ export type SagraFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions.
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
+  /**
    * Filter, which Sagra to fetch.
    */
   where: Prisma.SagraWhereUniqueInput
@@ -803,6 +902,10 @@ export type SagraFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Sagra
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
   /**
    * Filter, which Sagra to fetch.
    */
@@ -852,6 +955,10 @@ export type SagraFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
+  /**
    * Filter, which Sagra to fetch.
    */
   where?: Prisma.SagraWhereInput
@@ -900,6 +1007,10 @@ export type SagraFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
+  /**
    * Filter, which Sagras to fetch.
    */
   where?: Prisma.SagraWhereInput
@@ -943,6 +1054,10 @@ export type SagraCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
+  /**
    * The data needed to create a Sagra.
    */
   data?: Prisma.XOR<Prisma.SagraCreateInput, Prisma.SagraUncheckedCreateInput>
@@ -971,6 +1086,10 @@ export type SagraUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    * Omit specific fields from the Sagra
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
   /**
    * The data needed to update a Sagra.
    */
@@ -1012,6 +1131,10 @@ export type SagraUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
+  /**
    * The filter to search for the Sagra to update in case it exists.
    */
   where: Prisma.SagraWhereUniqueInput
@@ -1038,6 +1161,10 @@ export type SagraDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
+  /**
    * Filter which Sagra to delete.
    */
   where: Prisma.SagraWhereUniqueInput
@@ -1058,6 +1185,25 @@ export type SagraDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * Sagra.settings
+ */
+export type Sagra$settingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Settings
+   */
+  select?: Prisma.SettingsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Settings
+   */
+  omit?: Prisma.SettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SettingsInclude<ExtArgs> | null
+  where?: Prisma.SettingsWhereInput
+}
+
+/**
  * Sagra without action
  */
 export type SagraDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1069,4 +1215,8 @@ export type SagraDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Sagra
    */
   omit?: Prisma.SagraOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SagraInclude<ExtArgs> | null
 }

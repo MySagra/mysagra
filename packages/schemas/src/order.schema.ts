@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { decimalString } from './common.schema'
+import { AppliedDiscountCodeSchema, DiscountCodeSchema } from './discount.schema'
 
 export const OrderStatusSchema = z.enum(["PENDING", "CONFIRMED", "PARTIAL", "COMPLETED", "PICKED_UP", "CANCELLED"]).meta({
     id: "OrderStatus",
@@ -69,18 +70,19 @@ const ConfirmationDataSchema = z.object({
     cashRegisterId: z.cuid().meta({
         description: "Cash register processing the order"
     }),
-    userId: z.cuid().optional().meta({
-        description: "User confirming the order"
-    }),
     discount: z.number().min(0).default(0).meta({
-        description: "Discount amount applied"
+        description: "Manual discount applied by the operator (the discount code amount is computed by the server)"
     }),
-    customer: z.string().optional().meta({
-        description: "Updated customer name",
+    discountCode: DiscountCodeSchema.optional().meta({
+        description: "Single-use discount code to redeem, its amount is computed by the server and applied before the manual discount",
+        example: "X4HD-ZYT6"
+    }),
+    customer: z.string().min(1).nullish().meta({
+        description: "Updated customer name (null removes it)",
         example: "John Doe"
     }),
-    table: z.string().optional().meta({
-        description: "Table number or location identifier",
+    table: z.string().min(1).nullish().meta({
+        description: "Table number or location identifier (null removes it)",
         example: "Table 5"
     })
 }).meta({
@@ -89,12 +91,12 @@ const ConfirmationDataSchema = z.object({
 })
 
 export const CreateOrderSchema = z.object({
-    table: z.string().min(1).meta({
-        description: "Table number or location identifier",
+    table: z.string().min(1).nullish().meta({
+        description: "Table number or location identifier, null when not used",
         example: "Table 5"
     }),
-    customer: z.string().min(1).meta({
-        description: "Customer name",
+    customer: z.string().min(1).nullish().meta({
+        description: "Customer name, null when not used",
         example: "John Doe"
     }),
     orderItems: z.array(OrderItemInputSchema)
@@ -157,6 +159,24 @@ export const GetOrdersQuerySchema = z.object({
             description: "Filter by status(es)"
         })
     ),
+    food: z.preprocess(
+        (val) => {
+            if (!val) return undefined;
+            return Array.isArray(val) ? val : [val];
+        },
+        z.array(z.cuid()).optional().meta({
+            description: "Filter orders containing at least one of these food IDs"
+        })
+    ),
+    category: z.preprocess(
+        (val) => {
+            if (!val) return undefined;
+            return Array.isArray(val) ? val : [val];
+        },
+        z.array(z.cuid()).optional().meta({
+            description: "Filter orders containing at least one food from these category IDs"
+        })
+    ),
     dateFrom: z.coerce.date().optional().meta({
         description: "Filter orders created after this date"
     }),
@@ -168,8 +188,8 @@ export const GetOrdersQuerySchema = z.object({
             if (!val) return undefined;
             return Array.isArray(val) ? val : [val];
         },
-        z.array(z.enum(["ordersStationsStates", "items"])).optional().meta({
-            description: "Relations to include"
+        z.array(z.enum(["ordersStationsStates", "items", "discountCode"])).optional().meta({
+            description: "Relations to include: `ordersStationsStates`, `items`, `discountCode` (the redeemed code and its campaign)"
         })
     )
 }).meta({
@@ -201,11 +221,11 @@ export const OrderResponseSchema = z.object({
     ticketNumber: z.number().int().nullish().meta({
         description: "Kitchen printer ticket number"
     }),
-    table: z.string().meta({
-        description: "Table/location identifier"
+    table: z.string().nullable().meta({
+        description: "Table/location identifier, null when not used"
     }),
-    customer: z.string().meta({
-        description: "Customer name"
+    customer: z.string().nullable().meta({
+        description: "Customer name, null when not used"
     }),
     status: OrderStatusSchema.meta({
         description: "Current order status"
@@ -221,7 +241,9 @@ export const OrderResponseSchema = z.object({
     }),
     subTotal: decimalString("Sub-total before discounts/charges"),
     total: decimalString("Final total amount"),
-    discount: decimalString("Total discount applied"),
+    discount: decimalString("Total discount applied (manualDiscount + campaignDiscount)"),
+    manualDiscount: decimalString("Discount applied by the operator"),
+    campaignDiscount: decimalString("Discount computed from the redeemed discount code"),
     surcharge: decimalString("Total additional charges"),
     paymentMethod: PaymentMethodSchema.nullish().meta({
         description: "Payment method used"
@@ -234,6 +256,9 @@ export const OrderResponseSchema = z.object({
     }),
     orderItems: z.array(OrderItemResponseSchema).optional().meta({
         description: "Order items with pricing"
+    }),
+    discountCode: AppliedDiscountCodeSchema.nullable().optional().meta({
+        description: "Discount code redeemed on the order, null if none. Present only with include=discountCode"
     })
 }).meta({
     id: "OrderResponse",
@@ -256,6 +281,7 @@ export const FoodDetailSchema = z.object({
     description: z.string().nullish().meta({ description: "Food item description" }),
     price: decimalString("Food item base price"),
     printerId: z.string().nullish().meta({ description: "Printer assigned to this food item" }),
+    separateTicket: z.boolean().meta({ description: "Whether the printer prints this item on its own pickup ticket" }),
     ingredients: z.array(IngredientSchema).meta({ description: "List of ingredients" })
 }).meta({
     id: "FoodDetail",
@@ -290,19 +316,22 @@ export const OrderDetailResponseSchema = z.object({
     id: z.cuid().meta({ description: "Unique order identifier" }),
     displayCode: z.string().meta({ description: "Customer-facing display code", example: "A1B" }),
     ticketNumber: z.number().int().nullish().meta({ description: "Kitchen printer ticket number" }),
-    table: z.string().meta({ description: "Table/location identifier" }),
-    customer: z.string().meta({ description: "Customer name" }),
+    table: z.string().nullable().meta({ description: "Table/location identifier, null when not used" }),
+    customer: z.string().nullable().meta({ description: "Customer name, null when not used" }),
     status: OrderStatusSchema.meta({ description: "Current order status" }),
     createdAt: z.date().meta({ description: "Order creation timestamp" }),
     confirmedAt: z.date().nullish().meta({ description: "Timestamp when order was confirmed" }),
     completedAt: z.date().nullish().meta({ description: "Timestamp when order was completed" }),
     subTotal: decimalString("Sub-total before discounts/surcharges"),
     total: decimalString("Final total amount"),
-    discount: decimalString("Total discount applied"),
+    discount: decimalString("Total discount applied (manualDiscount + campaignDiscount)"),
+    manualDiscount: decimalString("Discount applied by the operator"),
+    campaignDiscount: decimalString("Discount computed from the redeemed discount code"),
     surcharge: decimalString("Total surcharge applied"),
     paymentMethod: PaymentMethodSchema.nullish().meta({ description: "Payment method used" }),
     userId: z.string().nullish().meta({ description: "ID of the user who confirmed the order" }),
     cashRegisterId: z.string().nullish().meta({ description: "Cash register that processed the order" }),
+    discountCode: AppliedDiscountCodeSchema.nullable().meta({ description: "Discount code redeemed on the order, null if none" }),
     categorizedItems: z.array(CategoryItemGroupSchema).meta({ description: "Order items grouped by food category" })
 }).meta({
     id: "OrderDetailResponse",

@@ -17,7 +17,10 @@ const eventName = z.enum([
     "order-station-status-update",
     "order-cancelled",
     "general-closure",
-    "open-drawer"
+    "open-drawer",
+    "settings-update",
+    "display-update",
+    "print-discount-codes",
 ]).meta({
     id: "EventName",
     description: "Type of event",

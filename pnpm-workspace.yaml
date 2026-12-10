@@ -1,6 +1,8 @@
 packages:
   - "apps/*"
   - "packages/*"
+  # old copy of the project, a separate monorepo: not part of this workspace
+  - "!apps/mysagra-legacy"
 overrides:
   ioredis: "^5.11.1"
   '@babel/core@<=7.29.0': ^7.29.6
@@ -37,6 +39,7 @@ allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': true
   bcrypt: true
+  core-js: false
   esbuild: true
   msgpackr-extract: false
   prisma: true

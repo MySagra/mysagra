@@ -4,6 +4,7 @@ import { authenticate } from "@/middlewares/authenticate";
 import { apiLimiter } from "@/middlewares/rateLimiter.middleware";
 import { ForbiddenError } from "@/common/errors";
 import { ordersService } from "@/modules/orders/orders.service";
+import { settingService } from "@/modules/settings/settings.service";
 import {
     OrderResponseSchema,
     OrderDetailResponseSchema,
@@ -41,9 +42,10 @@ export const ordersModule = createModule({
             path: "",
             summary: "Get orders (paginated)",
             description:
-                "Returns a paginated and filtered list of orders. Use `GET /v1/orders/{id}` for full order details.",
-            security: [{ cookieAuth: [] }],
-            middlewares: [authenticate(["admin", "maintainer", "operator"])],
+                "Returns a paginated and filtered list of orders. Use `GET /v1/orders/{id}` for full order details. " +
+                "Also accessible via DISPLAY API key (`ms_ds_`), read-only.",
+            security: [{ cookieAuth: [] }, { apiKeyAuth: [] }],
+            middlewares: [authenticate(["admin", "maintainer", "operator"], ["ms_ds_"])],
             query: GetOrdersQuerySchema,
             responses: {
                 200: { description: "Paginated list of orders", schema: PaginatedOrdersResponseSchema },
@@ -84,11 +86,19 @@ export const ordersModule = createModule({
             responses: {
                 201: { description: "Order created", schema: OrderResponseSchema },
                 400: { description: "Bad Request - Invalid input or validation error" },
+                403: { description: "Forbidden - API key orders outside the ordering hours (settings `ordering`), or API key trying to confirm" },
             },
             handler: async (req, res) => {
                 const { confirm } = req.validated.body;
-                if (confirm && req.apiKey && !req.user) {
+                const fromWebapp = !!req.apiKey && !req.user;
+
+                if (confirm && fromWebapp) {
                     throw new ForbiddenError("API key cannot confirm orders");
+                }
+
+                // the ordering hours limit only the customer webapp, cash desks can always order
+                if (fromWebapp && !(await settingService.isOrderingOpen())) {
+                    throw new ForbiddenError("Ordering is closed right now");
                 }
                 res.status(201).json(await ordersService.createOrder(req.validated.body, req.user?.userId));
             },

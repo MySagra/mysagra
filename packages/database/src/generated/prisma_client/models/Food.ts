@@ -40,6 +40,7 @@ export type FoodMinAggregateOutputType = {
   description: string | null
   price: runtime.Decimal | null
   available: boolean | null
+  separateTicket: boolean | null
   categoryId: string | null
   printerId: string | null
 }
@@ -50,6 +51,7 @@ export type FoodMaxAggregateOutputType = {
   description: string | null
   price: runtime.Decimal | null
   available: boolean | null
+  separateTicket: boolean | null
   categoryId: string | null
   printerId: string | null
 }
@@ -60,6 +62,7 @@ export type FoodCountAggregateOutputType = {
   description: number
   price: number
   available: number
+  separateTicket: number
   categoryId: number
   printerId: number
   _all: number
@@ -80,6 +83,7 @@ export type FoodMinAggregateInputType = {
   description?: true
   price?: true
   available?: true
+  separateTicket?: true
   categoryId?: true
   printerId?: true
 }
@@ -90,6 +94,7 @@ export type FoodMaxAggregateInputType = {
   description?: true
   price?: true
   available?: true
+  separateTicket?: true
   categoryId?: true
   printerId?: true
 }
@@ -100,6 +105,7 @@ export type FoodCountAggregateInputType = {
   description?: true
   price?: true
   available?: true
+  separateTicket?: true
   categoryId?: true
   printerId?: true
   _all?: true
@@ -197,6 +203,7 @@ export type FoodGroupByOutputType = {
   description: string | null
   price: runtime.Decimal
   available: boolean
+  separateTicket: boolean
   categoryId: string
   printerId: string | null
   _count: FoodCountAggregateOutputType | null
@@ -230,11 +237,13 @@ export type FoodWhereInput = {
   description?: Prisma.StringNullableFilter<"Food"> | string | null
   price?: Prisma.DecimalFilter<"Food"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFilter<"Food"> | boolean
+  separateTicket?: Prisma.BoolFilter<"Food"> | boolean
   categoryId?: Prisma.StringFilter<"Food"> | string
   printerId?: Prisma.StringNullableFilter<"Food"> | string | null
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   orderItems?: Prisma.OrderItemListRelationFilter
   foodIngredients?: Prisma.FoodIngredientListRelationFilter
+  banners?: Prisma.BannerListRelationFilter
   printer?: Prisma.XOR<Prisma.PrinterNullableScalarRelationFilter, Prisma.PrinterWhereInput> | null
 }
 
@@ -244,11 +253,13 @@ export type FoodOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  separateTicket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   printerId?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.CategoryOrderByWithRelationInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
   foodIngredients?: Prisma.FoodIngredientOrderByRelationAggregateInput
+  banners?: Prisma.BannerOrderByRelationAggregateInput
   printer?: Prisma.PrinterOrderByWithRelationInput
   _relevance?: Prisma.FoodOrderByRelevanceInput
 }
@@ -262,11 +273,13 @@ export type FoodWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Food"> | string | null
   price?: Prisma.DecimalFilter<"Food"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFilter<"Food"> | boolean
+  separateTicket?: Prisma.BoolFilter<"Food"> | boolean
   categoryId?: Prisma.StringFilter<"Food"> | string
   printerId?: Prisma.StringNullableFilter<"Food"> | string | null
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   orderItems?: Prisma.OrderItemListRelationFilter
   foodIngredients?: Prisma.FoodIngredientListRelationFilter
+  banners?: Prisma.BannerListRelationFilter
   printer?: Prisma.XOR<Prisma.PrinterNullableScalarRelationFilter, Prisma.PrinterWhereInput> | null
 }, "id" | "name">
 
@@ -276,6 +289,7 @@ export type FoodOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  separateTicket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   printerId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.FoodCountOrderByAggregateInput
@@ -294,6 +308,7 @@ export type FoodScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Food"> | string | null
   price?: Prisma.DecimalWithAggregatesFilter<"Food"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolWithAggregatesFilter<"Food"> | boolean
+  separateTicket?: Prisma.BoolWithAggregatesFilter<"Food"> | boolean
   categoryId?: Prisma.StringWithAggregatesFilter<"Food"> | string
   printerId?: Prisma.StringNullableWithAggregatesFilter<"Food"> | string | null
 }
@@ -304,9 +319,11 @@ export type FoodCreateInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   category: Prisma.CategoryCreateNestedOneWithoutFoodsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutFoodInput
   foodIngredients?: Prisma.FoodIngredientCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerCreateNestedManyWithoutFoodInput
   printer?: Prisma.PrinterCreateNestedOneWithoutFoodsInput
 }
 
@@ -316,10 +333,12 @@ export type FoodUncheckedCreateInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   categoryId: string
   printerId?: string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutFoodInput
   foodIngredients?: Prisma.FoodIngredientUncheckedCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerUncheckedCreateNestedManyWithoutFoodInput
 }
 
 export type FoodUpdateInput = {
@@ -328,9 +347,11 @@ export type FoodUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   category?: Prisma.CategoryUpdateOneRequiredWithoutFoodsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutFoodNestedInput
   foodIngredients?: Prisma.FoodIngredientUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUpdateManyWithoutFoodNestedInput
   printer?: Prisma.PrinterUpdateOneWithoutFoodsNestedInput
 }
 
@@ -340,10 +361,12 @@ export type FoodUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   printerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutFoodNestedInput
   foodIngredients?: Prisma.FoodIngredientUncheckedUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUncheckedUpdateManyWithoutFoodNestedInput
 }
 
 export type FoodCreateManyInput = {
@@ -352,6 +375,7 @@ export type FoodCreateManyInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   categoryId: string
   printerId?: string | null
 }
@@ -362,6 +386,7 @@ export type FoodUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type FoodUncheckedUpdateManyInput = {
@@ -370,8 +395,14 @@ export type FoodUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   printerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type FoodNullableScalarRelationFilter = {
+  is?: Prisma.FoodWhereInput | null
+  isNot?: Prisma.FoodWhereInput | null
 }
 
 export type FoodListRelationFilter = {
@@ -396,6 +427,7 @@ export type FoodCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  separateTicket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   printerId?: Prisma.SortOrder
 }
@@ -410,6 +442,7 @@ export type FoodMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  separateTicket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   printerId?: Prisma.SortOrder
 }
@@ -420,6 +453,7 @@ export type FoodMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  separateTicket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   printerId?: Prisma.SortOrder
 }
@@ -431,6 +465,22 @@ export type FoodSumOrderByAggregateInput = {
 export type FoodScalarRelationFilter = {
   is?: Prisma.FoodWhereInput
   isNot?: Prisma.FoodWhereInput
+}
+
+export type FoodCreateNestedOneWithoutBannersInput = {
+  create?: Prisma.XOR<Prisma.FoodCreateWithoutBannersInput, Prisma.FoodUncheckedCreateWithoutBannersInput>
+  connectOrCreate?: Prisma.FoodCreateOrConnectWithoutBannersInput
+  connect?: Prisma.FoodWhereUniqueInput
+}
+
+export type FoodUpdateOneWithoutBannersNestedInput = {
+  create?: Prisma.XOR<Prisma.FoodCreateWithoutBannersInput, Prisma.FoodUncheckedCreateWithoutBannersInput>
+  connectOrCreate?: Prisma.FoodCreateOrConnectWithoutBannersInput
+  upsert?: Prisma.FoodUpsertWithoutBannersInput
+  disconnect?: Prisma.FoodWhereInput | boolean
+  delete?: Prisma.FoodWhereInput | boolean
+  connect?: Prisma.FoodWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FoodUpdateToOneWithWhereWithoutBannersInput, Prisma.FoodUpdateWithoutBannersInput>, Prisma.FoodUncheckedUpdateWithoutBannersInput>
 }
 
 export type FoodCreateNestedManyWithoutCategoryInput = {
@@ -545,14 +595,84 @@ export type FoodUncheckedUpdateManyWithoutPrinterNestedInput = {
   deleteMany?: Prisma.FoodScalarWhereInput | Prisma.FoodScalarWhereInput[]
 }
 
+export type FoodCreateWithoutBannersInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  available?: boolean
+  separateTicket?: boolean
+  category: Prisma.CategoryCreateNestedOneWithoutFoodsInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutFoodInput
+  foodIngredients?: Prisma.FoodIngredientCreateNestedManyWithoutFoodInput
+  printer?: Prisma.PrinterCreateNestedOneWithoutFoodsInput
+}
+
+export type FoodUncheckedCreateWithoutBannersInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  available?: boolean
+  separateTicket?: boolean
+  categoryId: string
+  printerId?: string | null
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutFoodInput
+  foodIngredients?: Prisma.FoodIngredientUncheckedCreateNestedManyWithoutFoodInput
+}
+
+export type FoodCreateOrConnectWithoutBannersInput = {
+  where: Prisma.FoodWhereUniqueInput
+  create: Prisma.XOR<Prisma.FoodCreateWithoutBannersInput, Prisma.FoodUncheckedCreateWithoutBannersInput>
+}
+
+export type FoodUpsertWithoutBannersInput = {
+  update: Prisma.XOR<Prisma.FoodUpdateWithoutBannersInput, Prisma.FoodUncheckedUpdateWithoutBannersInput>
+  create: Prisma.XOR<Prisma.FoodCreateWithoutBannersInput, Prisma.FoodUncheckedCreateWithoutBannersInput>
+  where?: Prisma.FoodWhereInput
+}
+
+export type FoodUpdateToOneWithWhereWithoutBannersInput = {
+  where?: Prisma.FoodWhereInput
+  data: Prisma.XOR<Prisma.FoodUpdateWithoutBannersInput, Prisma.FoodUncheckedUpdateWithoutBannersInput>
+}
+
+export type FoodUpdateWithoutBannersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  category?: Prisma.CategoryUpdateOneRequiredWithoutFoodsNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutFoodNestedInput
+  foodIngredients?: Prisma.FoodIngredientUpdateManyWithoutFoodNestedInput
+  printer?: Prisma.PrinterUpdateOneWithoutFoodsNestedInput
+}
+
+export type FoodUncheckedUpdateWithoutBannersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  printerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutFoodNestedInput
+  foodIngredients?: Prisma.FoodIngredientUncheckedUpdateManyWithoutFoodNestedInput
+}
+
 export type FoodCreateWithoutCategoryInput = {
   id?: string
   name: string
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutFoodInput
   foodIngredients?: Prisma.FoodIngredientCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerCreateNestedManyWithoutFoodInput
   printer?: Prisma.PrinterCreateNestedOneWithoutFoodsInput
 }
 
@@ -562,9 +682,11 @@ export type FoodUncheckedCreateWithoutCategoryInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   printerId?: string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutFoodInput
   foodIngredients?: Prisma.FoodIngredientUncheckedCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerUncheckedCreateNestedManyWithoutFoodInput
 }
 
 export type FoodCreateOrConnectWithoutCategoryInput = {
@@ -602,6 +724,7 @@ export type FoodScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Food"> | string | null
   price?: Prisma.DecimalFilter<"Food"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFilter<"Food"> | boolean
+  separateTicket?: Prisma.BoolFilter<"Food"> | boolean
   categoryId?: Prisma.StringFilter<"Food"> | string
   printerId?: Prisma.StringNullableFilter<"Food"> | string | null
 }
@@ -612,8 +735,10 @@ export type FoodCreateWithoutFoodIngredientsInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   category: Prisma.CategoryCreateNestedOneWithoutFoodsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerCreateNestedManyWithoutFoodInput
   printer?: Prisma.PrinterCreateNestedOneWithoutFoodsInput
 }
 
@@ -623,9 +748,11 @@ export type FoodUncheckedCreateWithoutFoodIngredientsInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   categoryId: string
   printerId?: string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerUncheckedCreateNestedManyWithoutFoodInput
 }
 
 export type FoodCreateOrConnectWithoutFoodIngredientsInput = {
@@ -650,8 +777,10 @@ export type FoodUpdateWithoutFoodIngredientsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   category?: Prisma.CategoryUpdateOneRequiredWithoutFoodsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUpdateManyWithoutFoodNestedInput
   printer?: Prisma.PrinterUpdateOneWithoutFoodsNestedInput
 }
 
@@ -661,9 +790,11 @@ export type FoodUncheckedUpdateWithoutFoodIngredientsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   printerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUncheckedUpdateManyWithoutFoodNestedInput
 }
 
 export type FoodCreateWithoutOrderItemsInput = {
@@ -672,8 +803,10 @@ export type FoodCreateWithoutOrderItemsInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   category: Prisma.CategoryCreateNestedOneWithoutFoodsInput
   foodIngredients?: Prisma.FoodIngredientCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerCreateNestedManyWithoutFoodInput
   printer?: Prisma.PrinterCreateNestedOneWithoutFoodsInput
 }
 
@@ -683,9 +816,11 @@ export type FoodUncheckedCreateWithoutOrderItemsInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   categoryId: string
   printerId?: string | null
   foodIngredients?: Prisma.FoodIngredientUncheckedCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerUncheckedCreateNestedManyWithoutFoodInput
 }
 
 export type FoodCreateOrConnectWithoutOrderItemsInput = {
@@ -710,8 +845,10 @@ export type FoodUpdateWithoutOrderItemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   category?: Prisma.CategoryUpdateOneRequiredWithoutFoodsNestedInput
   foodIngredients?: Prisma.FoodIngredientUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUpdateManyWithoutFoodNestedInput
   printer?: Prisma.PrinterUpdateOneWithoutFoodsNestedInput
 }
 
@@ -721,9 +858,11 @@ export type FoodUncheckedUpdateWithoutOrderItemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   printerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   foodIngredients?: Prisma.FoodIngredientUncheckedUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUncheckedUpdateManyWithoutFoodNestedInput
 }
 
 export type FoodCreateWithoutPrinterInput = {
@@ -732,9 +871,11 @@ export type FoodCreateWithoutPrinterInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   category: Prisma.CategoryCreateNestedOneWithoutFoodsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutFoodInput
   foodIngredients?: Prisma.FoodIngredientCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerCreateNestedManyWithoutFoodInput
 }
 
 export type FoodUncheckedCreateWithoutPrinterInput = {
@@ -743,9 +884,11 @@ export type FoodUncheckedCreateWithoutPrinterInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   categoryId: string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutFoodInput
   foodIngredients?: Prisma.FoodIngredientUncheckedCreateNestedManyWithoutFoodInput
+  banners?: Prisma.BannerUncheckedCreateNestedManyWithoutFoodInput
 }
 
 export type FoodCreateOrConnectWithoutPrinterInput = {
@@ -780,6 +923,7 @@ export type FoodCreateManyCategoryInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   printerId?: string | null
 }
 
@@ -789,8 +933,10 @@ export type FoodUpdateWithoutCategoryInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   orderItems?: Prisma.OrderItemUpdateManyWithoutFoodNestedInput
   foodIngredients?: Prisma.FoodIngredientUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUpdateManyWithoutFoodNestedInput
   printer?: Prisma.PrinterUpdateOneWithoutFoodsNestedInput
 }
 
@@ -800,9 +946,11 @@ export type FoodUncheckedUpdateWithoutCategoryInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   printerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutFoodNestedInput
   foodIngredients?: Prisma.FoodIngredientUncheckedUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUncheckedUpdateManyWithoutFoodNestedInput
 }
 
 export type FoodUncheckedUpdateManyWithoutCategoryInput = {
@@ -811,6 +959,7 @@ export type FoodUncheckedUpdateManyWithoutCategoryInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   printerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -820,6 +969,7 @@ export type FoodCreateManyPrinterInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: boolean
+  separateTicket?: boolean
   categoryId: string
 }
 
@@ -829,9 +979,11 @@ export type FoodUpdateWithoutPrinterInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   category?: Prisma.CategoryUpdateOneRequiredWithoutFoodsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutFoodNestedInput
   foodIngredients?: Prisma.FoodIngredientUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUpdateManyWithoutFoodNestedInput
 }
 
 export type FoodUncheckedUpdateWithoutPrinterInput = {
@@ -840,9 +992,11 @@ export type FoodUncheckedUpdateWithoutPrinterInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutFoodNestedInput
   foodIngredients?: Prisma.FoodIngredientUncheckedUpdateManyWithoutFoodNestedInput
+  banners?: Prisma.BannerUncheckedUpdateManyWithoutFoodNestedInput
 }
 
 export type FoodUncheckedUpdateManyWithoutPrinterInput = {
@@ -851,6 +1005,7 @@ export type FoodUncheckedUpdateManyWithoutPrinterInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  separateTicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -862,11 +1017,13 @@ export type FoodUncheckedUpdateManyWithoutPrinterInput = {
 export type FoodCountOutputType = {
   orderItems: number
   foodIngredients: number
+  banners: number
 }
 
 export type FoodCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orderItems?: boolean | FoodCountOutputTypeCountOrderItemsArgs
   foodIngredients?: boolean | FoodCountOutputTypeCountFoodIngredientsArgs
+  banners?: boolean | FoodCountOutputTypeCountBannersArgs
 }
 
 /**
@@ -893,6 +1050,13 @@ export type FoodCountOutputTypeCountFoodIngredientsArgs<ExtArgs extends runtime.
   where?: Prisma.FoodIngredientWhereInput
 }
 
+/**
+ * FoodCountOutputType without action
+ */
+export type FoodCountOutputTypeCountBannersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BannerWhereInput
+}
+
 
 export type FoodSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -900,11 +1064,13 @@ export type FoodSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   price?: boolean
   available?: boolean
+  separateTicket?: boolean
   categoryId?: boolean
   printerId?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.Food$orderItemsArgs<ExtArgs>
   foodIngredients?: boolean | Prisma.Food$foodIngredientsArgs<ExtArgs>
+  banners?: boolean | Prisma.Food$bannersArgs<ExtArgs>
   printer?: boolean | Prisma.Food$printerArgs<ExtArgs>
   _count?: boolean | Prisma.FoodCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["food"]>
@@ -917,15 +1083,17 @@ export type FoodSelectScalar = {
   description?: boolean
   price?: boolean
   available?: boolean
+  separateTicket?: boolean
   categoryId?: boolean
   printerId?: boolean
 }
 
-export type FoodOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "available" | "categoryId" | "printerId", ExtArgs["result"]["food"]>
+export type FoodOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "available" | "separateTicket" | "categoryId" | "printerId", ExtArgs["result"]["food"]>
 export type FoodInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.Food$orderItemsArgs<ExtArgs>
   foodIngredients?: boolean | Prisma.Food$foodIngredientsArgs<ExtArgs>
+  banners?: boolean | Prisma.Food$bannersArgs<ExtArgs>
   printer?: boolean | Prisma.Food$printerArgs<ExtArgs>
   _count?: boolean | Prisma.FoodCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -936,6 +1104,7 @@ export type $FoodPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     category: Prisma.$CategoryPayload<ExtArgs>
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
     foodIngredients: Prisma.$FoodIngredientPayload<ExtArgs>[]
+    banners: Prisma.$BannerPayload<ExtArgs>[]
     printer: Prisma.$PrinterPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -944,6 +1113,7 @@ export type $FoodPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string | null
     price: runtime.Decimal
     available: boolean
+    separateTicket: boolean
     categoryId: string
     printerId: string | null
   }, ExtArgs["result"]["food"]>
@@ -1289,6 +1459,7 @@ export interface Prisma__FoodClient<T, Null = never, ExtArgs extends runtime.Typ
   category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   orderItems<T extends Prisma.Food$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Food$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   foodIngredients<T extends Prisma.Food$foodIngredientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Food$foodIngredientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FoodIngredientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  banners<T extends Prisma.Food$bannersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Food$bannersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BannerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   printer<T extends Prisma.Food$printerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Food$printerArgs<ExtArgs>>): Prisma.Prisma__PrinterClient<runtime.Types.Result.GetResult<Prisma.$PrinterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1324,6 +1495,7 @@ export interface FoodFieldRefs {
   readonly description: Prisma.FieldRef<"Food", 'String'>
   readonly price: Prisma.FieldRef<"Food", 'Decimal'>
   readonly available: Prisma.FieldRef<"Food", 'Boolean'>
+  readonly separateTicket: Prisma.FieldRef<"Food", 'Boolean'>
   readonly categoryId: Prisma.FieldRef<"Food", 'String'>
   readonly printerId: Prisma.FieldRef<"Food", 'String'>
 }
@@ -1714,6 +1886,30 @@ export type Food$foodIngredientsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.FoodIngredientScalarFieldEnum | Prisma.FoodIngredientScalarFieldEnum[]
+}
+
+/**
+ * Food.banners
+ */
+export type Food$bannersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Banner
+   */
+  select?: Prisma.BannerSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Banner
+   */
+  omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  where?: Prisma.BannerWhereInput
+  orderBy?: Prisma.BannerOrderByWithRelationInput | Prisma.BannerOrderByWithRelationInput[]
+  cursor?: Prisma.BannerWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BannerScalarFieldEnum | Prisma.BannerScalarFieldEnum[]
 }
 
 /**

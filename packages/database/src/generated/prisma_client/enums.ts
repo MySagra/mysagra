@@ -9,6 +9,24 @@
 * 🟢 You can import this file directly.
 */
 
+export const KeyTypes = {
+  PRINTER: 'PRINTER',
+  WEBAPP: 'WEBAPP',
+  DISPLAY: 'DISPLAY'
+} as const
+
+export type KeyTypes = (typeof KeyTypes)[keyof typeof KeyTypes]
+
+
+export const BannerType = {
+  EVENT: 'EVENT',
+  SPONSOR: 'SPONSOR',
+  FOOD: 'FOOD'
+} as const
+
+export type BannerType = (typeof BannerType)[keyof typeof BannerType]
+
+
 export const OrderStatus = {
   PENDING: 'PENDING',
   CONFIRMED: 'CONFIRMED',
@@ -29,6 +47,14 @@ export const PaymentMethod = {
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
 
 
+export const DiscountType = {
+  FIXED: 'FIXED',
+  PERCENT: 'PERCENT'
+} as const
+
+export type DiscountType = (typeof DiscountType)[keyof typeof DiscountType]
+
+
 export const PrinterStatus = {
   ONLINE: 'ONLINE',
   OFFLINE: 'OFFLINE',
@@ -38,17 +64,10 @@ export const PrinterStatus = {
 export type PrinterStatus = (typeof PrinterStatus)[keyof typeof PrinterStatus]
 
 
-export const KeyTypes = {
-  PRINTER: 'PRINTER',
-  WEBAPP: 'WEBAPP'
+export const DisplayView = {
+  READY: 'READY',
+  PREPARING: 'PREPARING',
+  HYBRID: 'HYBRID'
 } as const
 
-export type KeyTypes = (typeof KeyTypes)[keyof typeof KeyTypes]
-
-
-export const BannerType = {
-  EVENT: 'EVENT',
-  SPONSOR: 'SPONSOR'
-} as const
-
-export type BannerType = (typeof BannerType)[keyof typeof BannerType]
+export type DisplayView = (typeof DisplayView)[keyof typeof DisplayView]

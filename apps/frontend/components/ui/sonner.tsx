@@ -33,12 +33,15 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--border-radius": "12px",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "!rounded-md !border-border !bg-card !text-foreground !shadow-lifted !font-sans !gap-3",
+          description: "!text-muted-foreground",
+          actionButton: "!rounded-full !bg-yellow !text-ink !font-heading !font-semibold !px-3 !h-8",
+          cancelButton: "!rounded-full !bg-panel !text-foreground",
         },
       }}
       {...props}

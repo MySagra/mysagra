@@ -51,27 +51,32 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  Sagra: 'Sagra',
-  Station: 'Station',
+  Role: 'Role',
+  User: 'User',
+  Session: 'Session',
+  ApiKey: 'ApiKey',
+  Banner: 'Banner',
+  OrderInstruction: 'OrderInstruction',
   Category: 'Category',
   Ingredient: 'Ingredient',
   Food: 'Food',
   FoodIngredient: 'FoodIngredient',
   Order: 'Order',
+  ConfirmedOrder: 'ConfirmedOrder',
   OrderStationStatus: 'OrderStationStatus',
   OrderItem: 'OrderItem',
-  Role: 'Role',
-  User: 'User',
-  Session: 'Session',
+  DiscountCampaign: 'DiscountCampaign',
+  DiscountCode: 'DiscountCode',
+  Station: 'Station',
   Printer: 'Printer',
   CashRegister: 'CashRegister',
-  ApiKey: 'ApiKey',
-  Banner: 'Banner',
-  OrderInstruction: 'OrderInstruction',
+  Display: 'Display',
   Report: 'Report',
   CashRegisterStats: 'CashRegisterStats',
   CategoryStats: 'CategoryStats',
-  FoodStats: 'FoodStats'
+  FoodStats: 'FoodStats',
+  Sagra: 'Sagra',
+  Settings: 'Settings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -88,115 +93,6 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
-
-
-export const SagraScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  lastClosingAt: 'lastClosingAt',
-  statsIntervalMinutes: 'statsIntervalMinutes'
-} as const
-
-export type SagraScalarFieldEnum = (typeof SagraScalarFieldEnum)[keyof typeof SagraScalarFieldEnum]
-
-
-export const StationScalarFieldEnum = {
-  id: 'id',
-  name: 'name'
-} as const
-
-export type StationScalarFieldEnum = (typeof StationScalarFieldEnum)[keyof typeof StationScalarFieldEnum]
-
-
-export const CategoryScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  available: 'available',
-  position: 'position',
-  image: 'image',
-  printerId: 'printerId',
-  stationId: 'stationId'
-} as const
-
-export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
-
-
-export const IngredientScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  surcharge: 'surcharge'
-} as const
-
-export type IngredientScalarFieldEnum = (typeof IngredientScalarFieldEnum)[keyof typeof IngredientScalarFieldEnum]
-
-
-export const FoodScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  description: 'description',
-  price: 'price',
-  available: 'available',
-  categoryId: 'categoryId',
-  printerId: 'printerId'
-} as const
-
-export type FoodScalarFieldEnum = (typeof FoodScalarFieldEnum)[keyof typeof FoodScalarFieldEnum]
-
-
-export const FoodIngredientScalarFieldEnum = {
-  foodId: 'foodId',
-  ingredientId: 'ingredientId'
-} as const
-
-export type FoodIngredientScalarFieldEnum = (typeof FoodIngredientScalarFieldEnum)[keyof typeof FoodIngredientScalarFieldEnum]
-
-
-export const OrderScalarFieldEnum = {
-  id: 'id',
-  displayCode: 'displayCode',
-  table: 'table',
-  customer: 'customer',
-  createdAt: 'createdAt',
-  confirmedAt: 'confirmedAt',
-  completedAt: 'completedAt',
-  updatedAt: 'updatedAt',
-  ticketNumber: 'ticketNumber',
-  status: 'status',
-  paymentMethod: 'paymentMethod',
-  subTotal: 'subTotal',
-  discount: 'discount',
-  surcharge: 'surcharge',
-  total: 'total',
-  userId: 'userId',
-  cashRegisterId: 'cashRegisterId'
-} as const
-
-export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
-
-
-export const OrderStationStatusScalarFieldEnum = {
-  id: 'id',
-  status: 'status',
-  orderId: 'orderId',
-  stationId: 'stationId',
-  updatedAt: 'updatedAt'
-} as const
-
-export type OrderStationStatusScalarFieldEnum = (typeof OrderStationStatusScalarFieldEnum)[keyof typeof OrderStationStatusScalarFieldEnum]
-
-
-export const OrderItemScalarFieldEnum = {
-  id: 'id',
-  quantity: 'quantity',
-  orderId: 'orderId',
-  foodId: 'foodId',
-  unitPrice: 'unitPrice',
-  unitSurcharge: 'unitSurcharge',
-  total: 'total',
-  notes: 'notes'
-} as const
-
-export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {
@@ -230,34 +126,11 @@ export const SessionScalarFieldEnum = {
 export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
 
 
-export const PrinterScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  ip: 'ip',
-  mac: 'mac',
-  port: 'port',
-  description: 'description',
-  status: 'status'
-} as const
-
-export type PrinterScalarFieldEnum = (typeof PrinterScalarFieldEnum)[keyof typeof PrinterScalarFieldEnum]
-
-
-export const CashRegisterScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  enabled: 'enabled',
-  defaultPrinterId: 'defaultPrinterId'
-} as const
-
-export type CashRegisterScalarFieldEnum = (typeof CashRegisterScalarFieldEnum)[keyof typeof CashRegisterScalarFieldEnum]
-
-
 export const ApiKeyScalarFieldEnum = {
   id: 'id',
-  hash_key: 'hash_key',
+  hashKey: 'hashKey',
   prefix: 'prefix',
-  last_digits: 'last_digits',
+  lastDigits: 'lastDigits',
   type: 'type',
   name: 'name',
   createdAt: 'createdAt',
@@ -279,6 +152,7 @@ export const BannerScalarFieldEnum = {
   instagram: 'instagram',
   facebook: 'facebook',
   telephone: 'telephone',
+  foodId: 'foodId',
   image: 'image',
   color: 'color',
   startsAt: 'startsAt',
@@ -298,6 +172,177 @@ export const OrderInstructionScalarFieldEnum = {
 export type OrderInstructionScalarFieldEnum = (typeof OrderInstructionScalarFieldEnum)[keyof typeof OrderInstructionScalarFieldEnum]
 
 
+export const CategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  available: 'available',
+  position: 'position',
+  image: 'image',
+  printerId: 'printerId',
+  stationId: 'stationId'
+} as const
+
+export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const IngredientScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  surcharge: 'surcharge'
+} as const
+
+export type IngredientScalarFieldEnum = (typeof IngredientScalarFieldEnum)[keyof typeof IngredientScalarFieldEnum]
+
+
+export const FoodScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  price: 'price',
+  available: 'available',
+  separateTicket: 'separateTicket',
+  categoryId: 'categoryId',
+  printerId: 'printerId'
+} as const
+
+export type FoodScalarFieldEnum = (typeof FoodScalarFieldEnum)[keyof typeof FoodScalarFieldEnum]
+
+
+export const FoodIngredientScalarFieldEnum = {
+  foodId: 'foodId',
+  ingredientId: 'ingredientId'
+} as const
+
+export type FoodIngredientScalarFieldEnum = (typeof FoodIngredientScalarFieldEnum)[keyof typeof FoodIngredientScalarFieldEnum]
+
+
+export const OrderScalarFieldEnum = {
+  id: 'id',
+  displayCode: 'displayCode',
+  table: 'table',
+  customer: 'customer',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  subTotal: 'subTotal',
+  surcharge: 'surcharge'
+} as const
+
+export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const ConfirmedOrderScalarFieldEnum = {
+  orderId: 'orderId',
+  confirmedAt: 'confirmedAt',
+  completedAt: 'completedAt',
+  ticketNumber: 'ticketNumber',
+  paymentMethod: 'paymentMethod',
+  manualDiscount: 'manualDiscount',
+  campaignDiscount: 'campaignDiscount',
+  total: 'total',
+  userId: 'userId',
+  cashRegisterId: 'cashRegisterId'
+} as const
+
+export type ConfirmedOrderScalarFieldEnum = (typeof ConfirmedOrderScalarFieldEnum)[keyof typeof ConfirmedOrderScalarFieldEnum]
+
+
+export const OrderStationStatusScalarFieldEnum = {
+  id: 'id',
+  status: 'status',
+  orderId: 'orderId',
+  stationId: 'stationId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderStationStatusScalarFieldEnum = (typeof OrderStationStatusScalarFieldEnum)[keyof typeof OrderStationStatusScalarFieldEnum]
+
+
+export const OrderItemScalarFieldEnum = {
+  id: 'id',
+  quantity: 'quantity',
+  orderId: 'orderId',
+  foodId: 'foodId',
+  unitPrice: 'unitPrice',
+  unitSurcharge: 'unitSurcharge',
+  total: 'total',
+  notes: 'notes'
+} as const
+
+export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
+
+
+export const DiscountCampaignScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  type: 'type',
+  value: 'value',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DiscountCampaignScalarFieldEnum = (typeof DiscountCampaignScalarFieldEnum)[keyof typeof DiscountCampaignScalarFieldEnum]
+
+
+export const DiscountCodeScalarFieldEnum = {
+  code: 'code',
+  campaignId: 'campaignId',
+  orderId: 'orderId',
+  redeemAt: 'redeemAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DiscountCodeScalarFieldEnum = (typeof DiscountCodeScalarFieldEnum)[keyof typeof DiscountCodeScalarFieldEnum]
+
+
+export const StationScalarFieldEnum = {
+  id: 'id',
+  name: 'name'
+} as const
+
+export type StationScalarFieldEnum = (typeof StationScalarFieldEnum)[keyof typeof StationScalarFieldEnum]
+
+
+export const PrinterScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  ip: 'ip',
+  port: 'port',
+  description: 'description',
+  status: 'status'
+} as const
+
+export type PrinterScalarFieldEnum = (typeof PrinterScalarFieldEnum)[keyof typeof PrinterScalarFieldEnum]
+
+
+export const CashRegisterScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  enabled: 'enabled',
+  defaultPrinterId: 'defaultPrinterId'
+} as const
+
+export type CashRegisterScalarFieldEnum = (typeof CashRegisterScalarFieldEnum)[keyof typeof CashRegisterScalarFieldEnum]
+
+
+export const DisplayScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  view: 'view',
+  showAlert: 'showAlert',
+  autoScroll: 'autoScroll',
+  zoom: 'zoom',
+  alert: 'alert'
+} as const
+
+export type DisplayScalarFieldEnum = (typeof DisplayScalarFieldEnum)[keyof typeof DisplayScalarFieldEnum]
+
+
 export const ReportScalarFieldEnum = {
   id: 'id',
   timestamp: 'timestamp',
@@ -306,7 +351,7 @@ export const ReportScalarFieldEnum = {
   totalCashRevenue: 'totalCashRevenue',
   totalCardRevenue: 'totalCardRevenue',
   totalOrders: 'totalOrders',
-  averageCompletitionTime: 'averageCompletitionTime'
+  averageCompletionTime: 'averageCompletionTime'
 } as const
 
 export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
@@ -349,6 +394,26 @@ export const FoodStatsScalarFieldEnum = {
 export type FoodStatsScalarFieldEnum = (typeof FoodStatsScalarFieldEnum)[keyof typeof FoodStatsScalarFieldEnum]
 
 
+export const SagraScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  receiptLogo: 'receiptLogo',
+  lastClosingAt: 'lastClosingAt',
+  statsIntervalMinutes: 'statsIntervalMinutes'
+} as const
+
+export type SagraScalarFieldEnum = (typeof SagraScalarFieldEnum)[keyof typeof SagraScalarFieldEnum]
+
+
+export const SettingsScalarFieldEnum = {
+  sagraId: 'sagraId',
+  data: 'data',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SettingsScalarFieldEnum = (typeof SettingsScalarFieldEnum)[keyof typeof SettingsScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -357,20 +422,29 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
-export const SagraOrderByRelevanceFieldEnum = {
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const RoleOrderByRelevanceFieldEnum = {
   id: 'id',
   name: 'name'
 } as const
 
-export type SagraOrderByRelevanceFieldEnum = (typeof SagraOrderByRelevanceFieldEnum)[keyof typeof SagraOrderByRelevanceFieldEnum]
+export type RoleOrderByRelevanceFieldEnum = (typeof RoleOrderByRelevanceFieldEnum)[keyof typeof RoleOrderByRelevanceFieldEnum]
 
 
-export const StationOrderByRelevanceFieldEnum = {
+export const UserOrderByRelevanceFieldEnum = {
   id: 'id',
-  name: 'name'
+  username: 'username',
+  password: 'password',
+  roleId: 'roleId'
 } as const
 
-export type StationOrderByRelevanceFieldEnum = (typeof StationOrderByRelevanceFieldEnum)[keyof typeof StationOrderByRelevanceFieldEnum]
+export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
 
 
 export const NullsOrder = {
@@ -379,6 +453,51 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const SessionOrderByRelevanceFieldEnum = {
+  sessionId: 'sessionId',
+  userId: 'userId',
+  userAgent: 'userAgent'
+} as const
+
+export type SessionOrderByRelevanceFieldEnum = (typeof SessionOrderByRelevanceFieldEnum)[keyof typeof SessionOrderByRelevanceFieldEnum]
+
+
+export const ApiKeyOrderByRelevanceFieldEnum = {
+  id: 'id',
+  hashKey: 'hashKey',
+  prefix: 'prefix',
+  lastDigits: 'lastDigits',
+  name: 'name'
+} as const
+
+export type ApiKeyOrderByRelevanceFieldEnum = (typeof ApiKeyOrderByRelevanceFieldEnum)[keyof typeof ApiKeyOrderByRelevanceFieldEnum]
+
+
+export const BannerOrderByRelevanceFieldEnum = {
+  id: 'id',
+  label: 'label',
+  title: 'title',
+  description: 'description',
+  website: 'website',
+  instagram: 'instagram',
+  facebook: 'facebook',
+  telephone: 'telephone',
+  foodId: 'foodId',
+  image: 'image',
+  color: 'color'
+} as const
+
+export type BannerOrderByRelevanceFieldEnum = (typeof BannerOrderByRelevanceFieldEnum)[keyof typeof BannerOrderByRelevanceFieldEnum]
+
+
+export const OrderInstructionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  text: 'text'
+} as const
+
+export type OrderInstructionOrderByRelevanceFieldEnum = (typeof OrderInstructionOrderByRelevanceFieldEnum)[keyof typeof OrderInstructionOrderByRelevanceFieldEnum]
 
 
 export const CategoryOrderByRelevanceFieldEnum = {
@@ -423,12 +542,19 @@ export const OrderOrderByRelevanceFieldEnum = {
   id: 'id',
   displayCode: 'displayCode',
   table: 'table',
-  customer: 'customer',
+  customer: 'customer'
+} as const
+
+export type OrderOrderByRelevanceFieldEnum = (typeof OrderOrderByRelevanceFieldEnum)[keyof typeof OrderOrderByRelevanceFieldEnum]
+
+
+export const ConfirmedOrderOrderByRelevanceFieldEnum = {
+  orderId: 'orderId',
   userId: 'userId',
   cashRegisterId: 'cashRegisterId'
 } as const
 
-export type OrderOrderByRelevanceFieldEnum = (typeof OrderOrderByRelevanceFieldEnum)[keyof typeof OrderOrderByRelevanceFieldEnum]
+export type ConfirmedOrderOrderByRelevanceFieldEnum = (typeof ConfirmedOrderOrderByRelevanceFieldEnum)[keyof typeof ConfirmedOrderOrderByRelevanceFieldEnum]
 
 
 export const OrderStationStatusOrderByRelevanceFieldEnum = {
@@ -450,38 +576,36 @@ export const OrderItemOrderByRelevanceFieldEnum = {
 export type OrderItemOrderByRelevanceFieldEnum = (typeof OrderItemOrderByRelevanceFieldEnum)[keyof typeof OrderItemOrderByRelevanceFieldEnum]
 
 
-export const RoleOrderByRelevanceFieldEnum = {
+export const DiscountCampaignOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description'
+} as const
+
+export type DiscountCampaignOrderByRelevanceFieldEnum = (typeof DiscountCampaignOrderByRelevanceFieldEnum)[keyof typeof DiscountCampaignOrderByRelevanceFieldEnum]
+
+
+export const DiscountCodeOrderByRelevanceFieldEnum = {
+  code: 'code',
+  campaignId: 'campaignId',
+  orderId: 'orderId'
+} as const
+
+export type DiscountCodeOrderByRelevanceFieldEnum = (typeof DiscountCodeOrderByRelevanceFieldEnum)[keyof typeof DiscountCodeOrderByRelevanceFieldEnum]
+
+
+export const StationOrderByRelevanceFieldEnum = {
   id: 'id',
   name: 'name'
 } as const
 
-export type RoleOrderByRelevanceFieldEnum = (typeof RoleOrderByRelevanceFieldEnum)[keyof typeof RoleOrderByRelevanceFieldEnum]
-
-
-export const UserOrderByRelevanceFieldEnum = {
-  id: 'id',
-  username: 'username',
-  password: 'password',
-  roleId: 'roleId'
-} as const
-
-export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
-
-
-export const SessionOrderByRelevanceFieldEnum = {
-  sessionId: 'sessionId',
-  userId: 'userId',
-  userAgent: 'userAgent'
-} as const
-
-export type SessionOrderByRelevanceFieldEnum = (typeof SessionOrderByRelevanceFieldEnum)[keyof typeof SessionOrderByRelevanceFieldEnum]
+export type StationOrderByRelevanceFieldEnum = (typeof StationOrderByRelevanceFieldEnum)[keyof typeof StationOrderByRelevanceFieldEnum]
 
 
 export const PrinterOrderByRelevanceFieldEnum = {
   id: 'id',
   name: 'name',
   ip: 'ip',
-  mac: 'mac',
   description: 'description'
 } as const
 
@@ -497,39 +621,14 @@ export const CashRegisterOrderByRelevanceFieldEnum = {
 export type CashRegisterOrderByRelevanceFieldEnum = (typeof CashRegisterOrderByRelevanceFieldEnum)[keyof typeof CashRegisterOrderByRelevanceFieldEnum]
 
 
-export const ApiKeyOrderByRelevanceFieldEnum = {
+export const DisplayOrderByRelevanceFieldEnum = {
   id: 'id',
-  hash_key: 'hash_key',
-  prefix: 'prefix',
-  last_digits: 'last_digits',
-  name: 'name'
-} as const
-
-export type ApiKeyOrderByRelevanceFieldEnum = (typeof ApiKeyOrderByRelevanceFieldEnum)[keyof typeof ApiKeyOrderByRelevanceFieldEnum]
-
-
-export const BannerOrderByRelevanceFieldEnum = {
-  id: 'id',
-  label: 'label',
-  title: 'title',
+  name: 'name',
   description: 'description',
-  website: 'website',
-  instagram: 'instagram',
-  facebook: 'facebook',
-  telephone: 'telephone',
-  image: 'image',
-  color: 'color'
+  alert: 'alert'
 } as const
 
-export type BannerOrderByRelevanceFieldEnum = (typeof BannerOrderByRelevanceFieldEnum)[keyof typeof BannerOrderByRelevanceFieldEnum]
-
-
-export const OrderInstructionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  text: 'text'
-} as const
-
-export type OrderInstructionOrderByRelevanceFieldEnum = (typeof OrderInstructionOrderByRelevanceFieldEnum)[keyof typeof OrderInstructionOrderByRelevanceFieldEnum]
+export type DisplayOrderByRelevanceFieldEnum = (typeof DisplayOrderByRelevanceFieldEnum)[keyof typeof DisplayOrderByRelevanceFieldEnum]
 
 
 export const ReportOrderByRelevanceFieldEnum = {
@@ -567,4 +666,37 @@ export const FoodStatsOrderByRelevanceFieldEnum = {
 } as const
 
 export type FoodStatsOrderByRelevanceFieldEnum = (typeof FoodStatsOrderByRelevanceFieldEnum)[keyof typeof FoodStatsOrderByRelevanceFieldEnum]
+
+
+export const SagraOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name',
+  receiptLogo: 'receiptLogo'
+} as const
+
+export type SagraOrderByRelevanceFieldEnum = (typeof SagraOrderByRelevanceFieldEnum)[keyof typeof SagraOrderByRelevanceFieldEnum]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const SettingsOrderByRelevanceFieldEnum = {
+  sagraId: 'sagraId'
+} as const
+
+export type SettingsOrderByRelevanceFieldEnum = (typeof SettingsOrderByRelevanceFieldEnum)[keyof typeof SettingsOrderByRelevanceFieldEnum]
 

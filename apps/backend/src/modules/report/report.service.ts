@@ -27,8 +27,7 @@ class ReportService {
         const to = new Date();
 
         if (!lastReport) {
-            from = await prisma.order.findFirst({
-                where: { NOT: { confirmedAt: null } },
+            from = await prisma.confirmedOrder.findFirst({
                 orderBy: { confirmedAt: "asc" }
             }).then(async (order) => {
                 return order?.confirmedAt
@@ -108,7 +107,7 @@ class ReportService {
                     totalCashRevenue: this._money(orderStats.totalCashRevenue),
                     totalCardRevenue: this._money(orderStats.totalCardRevenue),
                     totalOrders: Number(orderStats.totalOrders), // Convert BigInt to Number
-                    averageCompletitionTime: Math.round(orderStats.averageCompletitionTime || 0),
+                    averageCompletionTime: orderStats.averageCompletionTime != null ? Math.round(Number(orderStats.averageCompletionTime)) : null,
 
                     categoryStats: {
                         create: categoryStatsRaw.map((c: any) => ({
@@ -160,15 +159,16 @@ class ReportService {
                 SELECT
                 ${to} as timestamp,
                 CEIL((UNIX_TIMESTAMP(${to}) - UNIX_TIMESTAMP(${from})) / 60) as intervalInMinutes,
-                IFNULL(SUM(o.total), 0) as totalRevenue,
-                IFNULL(SUM(IF(o.paymentMethod = 'CASH', o.total, 0)), 0) as totalCashRevenue,
-                IFNULL(SUM(IF(o.paymentMethod = 'CARD', o.total, 0)), 0) as totalCardRevenue,
+                IFNULL(SUM(co.total), 0) as totalRevenue,
+                IFNULL(SUM(IF(co.paymentMethod = 'CASH', co.total, 0)), 0) as totalCashRevenue,
+                IFNULL(SUM(IF(co.paymentMethod = 'CARD', co.total, 0)), 0) as totalCardRevenue,
                 COUNT(DISTINCT o.id) as totalOrders,
-                IFNULL(AVG(IF(o.completedAt IS NOT NULL, (UNIX_TIMESTAMP(o.completedAt) - UNIX_TIMESTAMP(o.createdAt)) * 1000, NULL)), 0) as averageCompletitionTime
+                AVG(IF(co.completedAt IS NOT NULL, (UNIX_TIMESTAMP(co.completedAt) - UNIX_TIMESTAMP(o.createdAt)) * 1000, NULL)) as averageCompletionTime
                 FROM orders o
+                INNER JOIN confirmed_orders co ON co.orderId = o.id
                 WHERE o.status IN ('CONFIRMED', 'PARTIAL', 'PICKED_UP', 'COMPLETED')
-                AND o.confirmedAt >= ${from}
-                AND o.confirmedAt < ${to};
+                AND co.confirmedAt >= ${from}
+                AND co.confirmedAt < ${to};
             `
     }
 
@@ -184,9 +184,10 @@ class ReportService {
                 INNER JOIN foods f ON c.id = f.categoryId
                 INNER JOIN order_items oi ON f.id = oi.foodId
                 INNER JOIN orders o ON oi.orderId = o.id
+                INNER JOIN confirmed_orders co ON co.orderId = o.id
                 WHERE o.status IN ('CONFIRMED', 'PARTIAL', 'PICKED_UP', 'COMPLETED')
-                AND o.confirmedAt >= ${from}
-                AND o.confirmedAt < ${to}
+                AND co.confirmedAt >= ${from}
+                AND co.confirmedAt < ${to}
                 GROUP BY c.id, c.name;
             `
     }
@@ -203,10 +204,11 @@ class ReportService {
                 FROM foods f
                 INNER JOIN order_items oi ON f.id = oi.foodId
                 INNER JOIN orders o ON oi.orderId = o.id
+                INNER JOIN confirmed_orders co ON co.orderId = o.id
                 INNER JOIN categories c ON f.categoryId = c.id
                 WHERE o.status IN ('CONFIRMED', 'PARTIAL', 'PICKED_UP', 'COMPLETED')
-                AND o.confirmedAt >= ${from}
-                AND o.confirmedAt < ${to}
+                AND co.confirmedAt >= ${from}
+                AND co.confirmedAt < ${to}
                 GROUP BY f.id, f.name;
             `
     }
@@ -217,14 +219,15 @@ class ReportService {
                 SELECT
                 cr.id as cashRegisterId,
                 cr.name as cashRegisterName,
-                IFNULL(SUM(o.total), 0) as totalRevenue,
-                IFNULL(SUM(IF(o.paymentMethod = 'CARD', o.total, 0)), 0) as totalCardRevenue,
-                IFNULL(SUM(IF(o.paymentMethod = 'CASH', o.total, 0)), 0) as totalCashRevenue
+                IFNULL(SUM(co.total), 0) as totalRevenue,
+                IFNULL(SUM(IF(co.paymentMethod = 'CARD', co.total, 0)), 0) as totalCardRevenue,
+                IFNULL(SUM(IF(co.paymentMethod = 'CASH', co.total, 0)), 0) as totalCashRevenue
                 FROM cash_registers cr
-                LEFT JOIN orders o ON cr.id = o.cashRegisterId
+                LEFT JOIN confirmed_orders co ON cr.id = co.cashRegisterId
+                LEFT JOIN orders o ON o.id = co.orderId
                 WHERE o.status IN ('CONFIRMED', 'PARTIAL', 'PICKED_UP', 'COMPLETED')
-                AND o.confirmedAt >= ${from}
-                AND o.confirmedAt < ${to}
+                AND co.confirmedAt >= ${from}
+                AND co.confirmedAt < ${to}
                 GROUP BY cr.id, cr.name;
             `
     }
@@ -284,7 +287,7 @@ class ReportService {
             totalCashRevenue: this._money(orderStats.totalCashRevenue),
             totalCardRevenue: this._money(orderStats.totalCardRevenue),
             totalOrders: Number(orderStats.totalOrders),
-            averageCompletitionTime: orderStats.averageCompletitionTime ? Math.round(Number(orderStats.averageCompletitionTime)) : null,
+            averageCompletionTime: orderStats.averageCompletionTime ? Math.round(Number(orderStats.averageCompletionTime)) : null,
             categoryStats: realtimeStats.categoryStatsRaw.map((c: any) => ({
                 id: `realtime-cat-${c.categoryId}`,
                 reportId,
@@ -389,7 +392,7 @@ class ReportService {
         }
 
         const buckets = new Map<number, ReportWithStats>();
-        const bucketCompletitionTimeWeighted = new Map<number, number>();
+        const bucketCompletionTimeWeighted = new Map<number, number>();
 
         // Process only raw reports for aggregation (exclude real-time from aggregation)
         for (const report of rawReports) {
@@ -404,7 +407,7 @@ class ReportService {
                     totalCashRevenue: ZERO,
                     totalCardRevenue: ZERO,
                     totalOrders: 0,
-                    averageCompletitionTime: null,
+                    averageCompletionTime: null,
                     categoryStats: [],
                     cashRegisterStats: [],
                     intervalInMinutes: bucketKey
@@ -415,16 +418,16 @@ class ReportService {
             this._mergeIntoBucket(bucket, report);
 
             // Weighted average for completion time
-            bucketCompletitionTimeWeighted.set(
+            bucketCompletionTimeWeighted.set(
                 bucketKey,
-                (bucketCompletitionTimeWeighted.get(bucketKey) || 0) + ((report.averageCompletitionTime || 0) * report.totalOrders)
+                (bucketCompletionTimeWeighted.get(bucketKey) || 0) + ((report.averageCompletionTime || 0) * report.totalOrders)
             );
         }
 
         const aggregatedReports = Array.from(buckets.values())
             .map(bucket => {
-                const weightedTotal = bucketCompletitionTimeWeighted.get(bucket.timestamp.getTime());
-                bucket.averageCompletitionTime = bucket.totalOrders > 0 && weightedTotal
+                const weightedTotal = bucketCompletionTimeWeighted.get(bucket.timestamp.getTime());
+                bucket.averageCompletionTime = bucket.totalOrders > 0 && weightedTotal
                     ? Math.round(weightedTotal / bucket.totalOrders)
                     : null;
                 return bucket;
@@ -445,10 +448,10 @@ class ReportService {
     }
 
     async generalClosure(data: GeneralClosureInput) {
-        const now = new Date();
-        const from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0, 0);
-
-        if (now.getHours() < 7) {
+        const to = data.to ?? new Date();
+        // Default: daily closure, from 7:00 AM (of the day before, until 7:00 AM)
+        const from = data.from ?? new Date(to.getFullYear(), to.getMonth(), to.getDate(), 7, 0, 0);
+        if (!data.from && to.getHours() < 7) {
             from.setDate(from.getDate() - 1);
         }
 
@@ -456,24 +459,47 @@ class ReportService {
             throw new BadRequestError(`Cash register with CUID: ${data.cashRegister} doesn't exists`)
         }
 
-        await this.generateReport(now);
+        // Computed straight from the orders: stored reports cover whole stats intervals,
+        // so they can't match an arbitrary from/to
+        const report = await prisma.$transaction(async (tx) => {
+            const [orderStatsRaw, categoryStatsRaw, foodStatsRaw, cashRegisterStatsRaw] = await Promise.all([
+                this._generateOrderStats(tx, from, to),
+                this._generateCategoryStats(tx, from, to),
+                this._generateFoodStats(tx, from, to),
+                this._generateCashRegisterStats(tx, from, to),
+            ])
 
-        const report = await this.getReports({
-            from,
-            groupBy: 'all'
-        }, false)
-
-        report[0].timestamp = now
+            return this._formatRealtimeReport(
+                { orderStats: orderStatsRaw[0], categoryStatsRaw, foodStatsRaw, cashRegisterStatsRaw },
+                to
+            ) ?? this._emptyReport(from, to)
+        })
 
         this.printerEvent.broadcastEvent(
             {
                 cashRegister: data.cashRegister,
-                report: report[0]
+                report
             },
             "general-closure"
         )
 
-        return report;
+        return [report];
+    }
+
+    // A closure with no orders still prints, with every total at zero
+    private _emptyReport(from: Date, to: Date): ReportWithStats {
+        return {
+            id: `realtime-${to.getTime()}`,
+            timestamp: to,
+            intervalInMinutes: Math.ceil((to.getTime() - from.getTime()) / 60000),
+            totalRevenue: ZERO,
+            totalCashRevenue: ZERO,
+            totalCardRevenue: ZERO,
+            totalOrders: 0,
+            averageCompletionTime: null,
+            categoryStats: [],
+            cashRegisterStats: []
+        }
     }
 }
 

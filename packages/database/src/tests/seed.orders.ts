@@ -165,7 +165,7 @@ async function seedOrders() {
     const order = await createOrder(prisma, {
       status,
       subTotal,
-      discount,
+      manualDiscount: discount,
       surcharge,
       total,
       userId: status !== "PENDING" ? pick(users).id : null,
