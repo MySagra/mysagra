@@ -574,12 +574,12 @@ function PrintCodesDialog({
   const p = t.promotions;
   return (
     <Dialog open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
-      <DialogContent className="gap-0 p-0 sm:max-w-md">
+      <DialogContent className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-md">
         <DialogHeader className="border-b border-border px-5 py-4 pr-12">
           <DialogTitle>{p.print}</DialogTitle>
           <DialogDescription>{fill(p.printDialogBody, { n: count })}</DialogDescription>
         </DialogHeader>
-        <div role="radiogroup" aria-label={p.printer} className="grid max-h-[50svh] gap-1.5 overflow-y-auto p-3">
+        <div role="radiogroup" aria-label={p.printer} className="grid max-h-[50svh] grid-cols-[minmax(0,1fr)] gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain p-3">
           {printers.map((pr) => {
             const on = pr.id === printerId;
             const offline = pr.status !== "ONLINE";
@@ -591,7 +591,7 @@ function PrintCodesDialog({
                 aria-checked={on}
                 onClick={() => onPrinter(pr.id)}
                 className={cn(
-                  "flex min-h-14 items-center gap-3 rounded-md border px-3 py-2 text-left transition-colors",
+                  "flex min-h-14 w-full min-w-0 items-center gap-3 rounded-md border px-3 py-2 text-left transition-colors",
                   on ? "border-foreground bg-yellow-soft" : "border-border hover:bg-panel"
                 )}
               >
@@ -610,7 +610,7 @@ function PrintCodesDialog({
             );
           })}
         </div>
-        <DialogFooter className="border-t border-border px-5 py-3">
+        <DialogFooter className="m-0 rounded-b-lg border-t border-border px-5 py-3">
           <Button variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
             {t.common.cancel}
           </Button>
