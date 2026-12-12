@@ -16,7 +16,7 @@ export function tableLabel(table: string | null | undefined, pattern: string) {
 }
 
 /**
- * One order on one line, the same in Serata, Panoramica and Ordini.
+ * One order on one line, the same in Servizio, Panoramica and Ordini.
  * Narrow rows (phones, side columns): code, name, total, state as an icon. Wide rows get the full badge.
  * Decided by the row's own width, not the screen's.
  */

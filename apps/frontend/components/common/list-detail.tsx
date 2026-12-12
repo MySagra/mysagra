@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,8 +63,14 @@ export function ListPanel({
   footer?: React.ReactNode;
 }) {
   const { t } = useI18n();
+  const card = useFitToScreen();
   return (
-    <section className="overflow-hidden rounded-lg border border-border bg-card">
+    // The card never runs past the screen: header and search stay put, the rows scroll inside.
+    // Its height is what is left below its top edge; on phones the floating nav takes the bottom.
+    <section
+      ref={card}
+      className="flex max-h-[max(18rem,calc(100svh-var(--list-top,9rem)-5.5rem))] flex-col overflow-hidden rounded-lg border border-border bg-card lg:max-h-[max(18rem,calc(100svh-var(--list-top,5rem)-1rem))]"
+    >
       {(title || addHref) && (
         <header className="flex items-center gap-2 border-b border-border px-4 py-3">
           {title && (
@@ -97,9 +104,84 @@ export function ListPanel({
           </label>
         </div>
       )}
-      <div className="max-h-[calc(100svh-14rem)] overflow-y-auto">{children}</div>
+      <FadeScroll>{children}</FadeScroll>
       {footer && <div className="border-t border-border p-2">{footer}</div>}
     </section>
+  );
+}
+
+/**
+ * Keeps --list-top on the element at its distance from the top of the screen, so its height can
+ * stop at the bottom edge. It shrinks to the sticky offset as the page scrolls up under it.
+ */
+function useFitToScreen() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      el.style.setProperty("--list-top", `${Math.max(0, el.getBoundingClientRect().top)}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+  return ref;
+}
+
+/**
+ * The scrolling part of a list. A soft fade at the top or bottom edge says there is more that way,
+ * and goes away once that end is reached.
+ */
+function FadeScroll({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ up: false, down: false });
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const update = () => {
+      const up = el.scrollTop > 1;
+      const down = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+      setMore((m) => (m.up === up && m.down === down ? m : { up, down }));
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    // Rows open, close and arrive: the content's size changes without a scroll
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    for (const child of Array.from(el.children)) ro.observe(child);
+    const mo = new MutationObserver(() => {
+      for (const child of Array.from(el.children)) ro.observe(child);
+      update();
+    });
+    mo.observe(el, { childList: true });
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, []);
+
+  const fade = "pointer-events-none absolute inset-x-0 z-10 h-10 transition-opacity duration-200 motion-reduce:transition-none";
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={box} className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+        {children}
+      </div>
+      <div aria-hidden className={cn(fade, "top-0 bg-linear-to-b from-card to-transparent", more.up ? "opacity-100" : "opacity-0")} />
+      <div aria-hidden className={cn(fade, "bottom-0 bg-linear-to-t from-card to-transparent", more.down ? "opacity-100" : "opacity-0")} />
+    </div>
   );
 }
 

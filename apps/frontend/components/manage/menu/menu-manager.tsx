@@ -282,6 +282,9 @@ function CategoryTree({
   // Phones: a tap only opens or closes the category in the list; editing is in its actions menu
   const params = useSearchParams();
   const [listOpen, setListOpen] = useState<string | null>(params.get("open"));
+  // Desktop: the selected category can be folded away while its editor stays open
+  const [folded, setFolded] = useState<{ id: string; at: string | null } | null>(null);
+  const foldedId = folded && folded.at === selectedCategory ? folded.id : null;
   // Reorder mode: arrows, saved once at "Done"
   const [reordering, setReordering] = useState(false);
   const [deleting, setDeleting] = useState<Category | null>(null);
@@ -397,11 +400,19 @@ function CategoryTree({
                 category={c}
                 draggable={can.edit}
                 draggingFrom={dragging?.categoryId ?? null}
-                expanded={c.id === openId || c.id === listOpen}
+                expanded={(c.id === openId && c.id !== foldedId) || c.id === listOpen}
                 selectedFood={c.id === selectedCategory ? selectedFood : null}
                 onOpen={(e) => {
                   if (isWide()) {
                     setListOpen(null);
+                    // A click on the open category (its editor showing) folds it, a second opens it
+                    // again. With one of its dishes open, the click still goes to the category.
+                    if (c.id === openId && c.id !== foldedId && !selectedFood) {
+                      e.preventDefault();
+                      setFolded({ id: c.id, at: selectedCategory });
+                      return;
+                    }
+                    setFolded(null);
                     setOpening({ id: c.id, from: selectedCategory });
                     return;
                   }

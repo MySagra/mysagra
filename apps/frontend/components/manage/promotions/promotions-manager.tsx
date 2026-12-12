@@ -3,12 +3,12 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DownloadIcon, FileTextIcon, PrinterIcon, TicketPercentIcon } from "lucide-react";
+import { CheckIcon, DownloadIcon, FileTextIcon, PrinterIcon, TicketPercentIcon } from "lucide-react";
 import { toast } from "sonner";
 import { DISCOUNT_CODES_MAX_BATCH } from "@mysagra/schemas";
 import { createCampaign, getCampaignValidCodes, getCampaignWithCodes, printCampaignCodes, updateCampaign } from "@/actions/promotions";
 import { DetailCard, DetailPlaceholder, FormSection } from "@/components/common/detail-card";
-import { Field, NativeSelect, SwitchRow } from "@/components/common/field";
+import { Field, SwitchRow } from "@/components/common/field";
 import { ListDetail, ListEmpty, ListPanel, ListRow } from "@/components/common/list-detail";
 import { PageBody, PageHeader } from "@/components/common/page-header";
 import { AddButton } from "@/components/manage/kitchen/kitchen-manager";
@@ -24,6 +24,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -281,7 +289,11 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
   };
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<{ name?: string; validTo?: string }>({});
-  const [printerId, setPrinterId] = useState(printers[0]?.id ?? "");
+  // The dialog starts on the first printer that is online, and remembers the last one used
+  const [printerId, setPrinterId] = useState(
+    (printers.find((pr) => pr.status === "ONLINE") ?? printers[0])?.id ?? ""
+  );
+  const [printOpen, setPrintOpen] = useState(false);
   const [exporting, startExport] = useTransition();
   // Codes are valid only while the saved campaign is on and within its dates: otherwise nothing to print
   const state = stateOf(campaign);
@@ -376,30 +388,16 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
         </div>
         <div className="flex flex-wrap items-end gap-2">
           {printers.length ? (
-            <>
-              <div className="grid min-w-48 flex-1 gap-1.5 sm:max-w-64">
-                <label htmlFor="pc-printer" className="text-sm font-semibold">
-                  {p.printer}
-                </label>
-                <NativeSelect id="pc-printer" value={printerId} onChange={(e) => setPrinterId(e.target.value)}>
-                  {printers.map((pr) => (
-                    <option key={pr.id} value={pr.id}>
-                      {pr.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-              <Button
-                variant="ink"
-                disabled={pending || !printerId}
-                aria-disabled={!printable || undefined}
-                className={cn(blockedClass)}
-                onClick={guard(() => run(() => printCampaignCodes(campaign.id, printerId), p.printed))}
-              >
-                <PrinterIcon />
-                {p.print}
-              </Button>
-            </>
+            <Button
+              variant="ink"
+              disabled={pending}
+              aria-disabled={!printable || undefined}
+              className={cn(blockedClass)}
+              onClick={guard(() => setPrintOpen(true))}
+            >
+              <PrinterIcon />
+              {p.print}
+            </Button>
           ) : (
             <p className="text-sm text-muted-foreground">{p.noPrinters}</p>
           )}
@@ -423,6 +421,19 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
       <NameFields form={form} set={set} errors={errors} />
       <ValidityFields form={form} set={set} errors={errors} />
       <CodesList codes={codes} />
+
+      <PrintCodesDialog
+        open={printOpen}
+        onOpenChange={setPrintOpen}
+        printers={printers}
+        printerId={printerId}
+        onPrinter={setPrinterId}
+        count={freeCodes}
+        pending={pending}
+        onPrint={() =>
+          run(() => printCampaignCodes(campaign.id, printerId), p.printed, () => setPrintOpen(false))
+        }
+      />
 
       <AlertDialog open={blockedOpen} onOpenChange={setBlockedOpen}>
         <AlertDialogContent>
@@ -536,5 +547,79 @@ function CodesList({ codes }: { codes: DiscountCode[] }) {
         </div>
       )}
     </FormSection>
+  );
+}
+
+/** Where the codes go: one printer picked from the list, then one button to print. */
+function PrintCodesDialog({
+  open,
+  onOpenChange,
+  printers,
+  printerId,
+  onPrinter,
+  count,
+  pending,
+  onPrint,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  printers: Printer[];
+  printerId: string;
+  onPrinter: (id: string) => void;
+  count: number;
+  pending: boolean;
+  onPrint: () => void;
+}) {
+  const { t } = useI18n();
+  const p = t.promotions;
+  return (
+    <Dialog open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
+      <DialogContent className="gap-0 p-0 sm:max-w-md">
+        <DialogHeader className="border-b border-border px-5 py-4 pr-12">
+          <DialogTitle>{p.print}</DialogTitle>
+          <DialogDescription>{fill(p.printDialogBody, { n: count })}</DialogDescription>
+        </DialogHeader>
+        <div role="radiogroup" aria-label={p.printer} className="grid max-h-[50svh] gap-1.5 overflow-y-auto p-3">
+          {printers.map((pr) => {
+            const on = pr.id === printerId;
+            const offline = pr.status !== "ONLINE";
+            return (
+              <button
+                key={pr.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => onPrinter(pr.id)}
+                className={cn(
+                  "flex min-h-14 items-center gap-3 rounded-md border px-3 py-2 text-left transition-colors",
+                  on ? "border-foreground bg-yellow-soft" : "border-border hover:bg-panel"
+                )}
+              >
+                <PrinterIcon className="size-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{pr.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground tabular">
+                    {pr.description || `${pr.ip}:${pr.port}`}
+                  </span>
+                </span>
+                {offline && (
+                  <Badge variant={pr.status === "ERROR" ? "danger" : "muted"}>{p.printerStatus[pr.status]}</Badge>
+                )}
+                <CheckIcon className={cn("size-4 shrink-0", on ? "opacity-100" : "opacity-0")} />
+              </button>
+            );
+          })}
+        </div>
+        <DialogFooter className="border-t border-border px-5 py-3">
+          <Button variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
+            {t.common.cancel}
+          </Button>
+          <Button variant="ink" disabled={pending || !printerId} onClick={onPrint}>
+            <PrinterIcon />
+            {pending ? p.printing : fill(p.printN, { n: count })}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

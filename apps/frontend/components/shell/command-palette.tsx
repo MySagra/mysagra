@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
@@ -9,6 +9,7 @@ import {
   FolderIcon,
   SearchIcon,
   UtensilsIcon,
+  XIcon,
   type LucideIcon,
 } from "lucide-react";
 import { getMenuIndex } from "@/actions/menu";
@@ -26,11 +27,41 @@ type Entry = { id: string; label: string; hint?: string; href: string; icon: Luc
 /** Lowercase without accents, so "pre" finds "Prestò" and "caffe" finds "Caffè". */
 const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-/** Every word of the query must appear in the label, its hint or its keywords. */
-function matches(e: Entry, q: string) {
-  if (!q) return true;
-  const hay = norm(`${e.label} ${e.hint ?? ""} ${e.keywords ?? ""}`);
-  return norm(q).split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+/** How many results a search shows, so the box keeps its size while typing. Fewer on a phone,
+ *  where the keyboard leaves room for little more. */
+const RESULTS = 6;
+const RESULTS_PHONE = 4;
+const PHONE = "(max-width: 39.99rem)";
+
+function useIsPhone() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(PHONE);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
+}
+
+/**
+ * How well an entry fits the query, lower is better; null when it does not match. Every word
+ * of the query must appear somewhere. A word scores best at the start of the label, then at the
+ * start of a word in it, then anywhere in it, and last only in the hint or keywords.
+ */
+function score(e: Entry, q: string): number | null {
+  const label = norm(e.label);
+  const rest = norm(`${e.hint ?? ""} ${e.keywords ?? ""}`);
+  let total = 0;
+  for (const w of norm(q).split(/\s+/).filter(Boolean)) {
+    if (label.startsWith(w)) total += 0;
+    else if (label.split(/[^\p{L}\p{N}]+/u).some((part) => part.startsWith(w))) total += 1;
+    else if (label.includes(w)) total += 2;
+    else if (rest.includes(w)) total += 3;
+    else return null;
+  }
+  return total;
 }
 
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -42,6 +73,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const p = t.palette;
   // On a phone the overlay fits above the keyboard, so its list scrolls and not the page
   const visible = useVisibleArea(open);
+  const limit = useIsPhone() ? RESULTS_PHONE : RESULTS;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -86,7 +118,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       { section: "/manage/access", label: g.apiKeys, href: "/manage/access?tab=keys", keywords: "api key chiave token dispositivi" },
     ];
     const entries: Entry[] = [
-      { id: "live", label: t.nav.goToLive, href: "/live", icon: ArrowRightIcon, keywords: "serata live stasera" },
+      { id: "live", label: t.nav.goToLive, href: "/live", icon: ArrowRightIcon, keywords: "servizio serata live oggi stasera" },
       { id: "soldout", label: p.openSoldOut, href: "/live?tab=soldout", icon: CircleSlashIcon, keywords: "esauriti finiti sold out" },
       ...(user.role !== "operator" ? [{ id: "closure", label: g.closure, href: "/live", icon: ArrowRightIcon, keywords: "chiusura incasso fine" }] : []),
       ...navFor(user.role).map((n) => ({ id: n.href, label: n.label(t), href: n.href, icon: n.icon })),
@@ -101,18 +133,24 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   }, [t, p, user.role]);
 
   const q = query.trim();
-  const shownPlaces = places.filter((e) => matches(e, q)).slice(0, q ? 8 : 6);
-  const menuEntries: Entry[] =
-    q.length >= 2 && menu
-      ? [
-          ...menu.map((c) => ({ id: `c-${c.id}`, label: c.name, hint: p.category, href: `/manage/menu?cat=${c.id}`, icon: FolderIcon })),
-          ...menu.flatMap((c) =>
-            c.foods.map((f) => ({ id: `f-${f.id}`, label: f.name, hint: c.name, href: `/manage/menu?cat=${c.id}&food=${f.id}`, icon: UtensilsIcon }))
-          ),
-        ]
-          .filter((e) => matches(e, q))
-          .slice(0, 8)
-      : [];
+  // Places and the menu ranked together: the best fits first, a fixed number of them. Ties keep
+  // the list's own order, so sections come before dishes.
+  const menuEntries: Entry[] = menu
+    ? [
+        ...menu.map((c) => ({ id: `c-${c.id}`, label: c.name, hint: p.category, href: `/manage/menu?cat=${c.id}`, icon: FolderIcon })),
+        ...menu.flatMap((c) =>
+          c.foods.map((f) => ({ id: `f-${f.id}`, label: f.name, hint: c.name, href: `/manage/menu?cat=${c.id}&food=${f.id}`, icon: UtensilsIcon }))
+        ),
+      ]
+    : [];
+  const results: Entry[] = q
+    ? [...places, ...menuEntries]
+        .map((e, i) => ({ e, i, s: score(e, q) }))
+        .filter((r): r is { e: Entry; i: number; s: number } => r.s !== null)
+        .sort((a, b) => a.s - b.s || a.i - b.i)
+        .slice(0, limit)
+        .map((r) => r.e)
+    : places.slice(0, limit);
 
   const go = (href: string) => {
     onOpenChange(false);
@@ -137,29 +175,29 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               placeholder={t.shell.searchPlaceholder}
               className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
-            <Kbd>Esc</Kbd>
+            <Kbd className="pointer-coarse:hidden">Esc</Kbd>
+            {/* No Esc key on a phone: a button closes it instead */}
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              aria-label={t.common.close}
+              className="-mr-2 hidden size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-panel hover:text-foreground pointer-coarse:inline-flex"
+            >
+              <XIcon className="size-5" />
+            </button>
           </div>
           <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 sm:max-h-[min(64vh,30rem)]">
-            <Command.Empty className="px-3 py-8 text-center text-sm text-muted-foreground">{p.noResults}</Command.Empty>
-
-            {shownPlaces.length > 0 && (
-              <Group heading={p.sections}>
-                {shownPlaces.map((e) => (
+            {/* Nothing matched: the orders entry below is all there is, no "no results" line */}
+            {results.length > 0 && (
+              <Group heading={q ? p.results : p.sections}>
+                {results.map((e) => (
                   <Row key={e.id} entry={e} onSelect={() => go(e.href)} />
                 ))}
               </Group>
             )}
 
-            {menuEntries.length > 0 && (
-              <Group heading={p.menu}>
-                {menuEntries.map((e) => (
-                  <Row key={e.id} entry={e} onSelect={() => go(e.href)} />
-                ))}
-              </Group>
-            )}
-
-            {/* Orders are not listed here: one entry hands the query to the orders page */}
-            {q.length >= 2 && (
+            {/* Always last: orders are not listed here, one entry hands the query to the orders page */}
+            {q && (
               <Group heading={p.orders}>
                 <Item value="all-orders" onSelect={() => go(`/manage/orders?period=all&q=${encodeURIComponent(q)}`)}>
                   <SearchIcon className="size-4 shrink-0 text-muted-foreground" />

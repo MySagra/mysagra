@@ -12,7 +12,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
-/** Order filters as they live in the URL, shared by Ordini and the Serata list. */
+/** Order filters as they live in the URL, shared by Ordini and the Servizio list. */
 export function parseOrdersQuery(sp: SearchParams): OrdersQuery {
   return {
     q: one(sp.q) ?? "",

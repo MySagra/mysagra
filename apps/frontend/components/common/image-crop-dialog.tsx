@@ -35,6 +35,7 @@ export function ImageCropDialog({
   maxWidth = 1600,
   keepTransparency = false,
   thermal = false,
+  deferred = false,
   onCancel,
   onConfirm,
 }: {
@@ -46,6 +47,8 @@ export function ImageCropDialog({
   keepTransparency?: boolean;
   /** Receipt logo: converted to 1-bit black and white at the printer's width, with a live preview */
   thermal?: boolean;
+  /** The crop is kept and goes up later with the form's Save, so the button only says "Crop" */
+  deferred?: boolean;
   onCancel: () => void;
   onConfirm: (cropped: File) => void;
 }) {
@@ -66,6 +69,7 @@ export function ImageCropDialog({
             maxWidth={maxWidth}
             keepTransparency={keepTransparency}
             thermal={thermal}
+            deferred={deferred}
             onCancel={onCancel}
             onConfirm={onConfirm}
           />
@@ -81,6 +85,7 @@ function Editor({
   maxWidth,
   keepTransparency,
   thermal,
+  deferred,
   onCancel,
   onConfirm,
 }: {
@@ -89,6 +94,7 @@ function Editor({
   maxWidth: number;
   keepTransparency: boolean;
   thermal: boolean;
+  deferred: boolean;
   onCancel: () => void;
   onConfirm: (cropped: File) => void;
 }) {
@@ -558,7 +564,7 @@ function Editor({
           {t.common.cancel}
         </Button>
         <Button type="button" onClick={confirm} disabled={!img || busy}>
-          {c.confirm}
+          {deferred ? c.confirmDeferred : c.confirm}
         </Button>
       </footer>
     </>

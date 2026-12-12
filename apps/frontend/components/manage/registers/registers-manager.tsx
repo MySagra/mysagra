@@ -15,6 +15,7 @@ import {
 import { ConfirmDelete } from "@/components/common/confirm-delete";
 import { DetailCard, DetailPlaceholder } from "@/components/common/detail-card";
 import { Field, NativeSelect, SwitchRow } from "@/components/common/field";
+import { IpInput } from "@/components/common/ip-input";
 import { ListDetail, ListEmpty, ListPanel, ListRow } from "@/components/common/list-detail";
 import { PageBody, PageHeader } from "@/components/common/page-header";
 import { ReadOnlyNote } from "@/components/common/read-only-note";
@@ -317,13 +318,26 @@ function PrinterEditor({ printer }: { printer: Printer | null }) {
         <Field label={p.name} htmlFor="pr-name" error={errors.name}>
           <Input id="pr-name" value={form.name} placeholder={p.namePlaceholder} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus={!printer} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
+        {/* The four IP boxes need room: the port moves under them when the card is narrow */}
+        <div className="flex flex-wrap gap-4">
+          <div className="min-w-[16rem] flex-1">
           <Field label={p.ip} htmlFor="pr-ip" hint={p.ipHint} error={errors.ip}>
-            <Input id="pr-ip" inputMode="decimal" value={form.ip} placeholder="192.168.1.50" className="tabular" onChange={(e) => setForm({ ...form, ip: e.target.value })} />
+            <IpInput
+              id="pr-ip"
+              value={form.ip}
+              invalid={!!errors.ip}
+              onChange={(ip) => {
+                setForm((f) => ({ ...f, ip }));
+                setErrors((e) => ({ ...e, ip: undefined }));
+              }}
+            />
           </Field>
+          </div>
+          <div className="w-32">
           <Field label={p.port} htmlFor="pr-port">
             <Input id="pr-port" inputMode="numeric" value={form.port} className="tabular" onChange={(e) => setForm({ ...form, port: e.target.value.replace(/\D/g, "") })} />
           </Field>
+          </div>
         </div>
         <Field label={p.description} htmlFor="pr-desc" optional={t.common.optional}>
           <Input id="pr-desc" value={form.description} maxLength={250} placeholder={p.descriptionPlaceholder} onChange={(e) => setForm({ ...form, description: e.target.value })} />

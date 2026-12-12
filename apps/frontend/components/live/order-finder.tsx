@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Command } from "cmdk";
-import { LoaderIcon, SearchIcon } from "lucide-react";
+import { LoaderIcon, SearchIcon, XIcon } from "lucide-react";
 import { searchOrders } from "@/actions/orders";
 import { useFormat, useSagra } from "@/components/shell/sagra-context";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -16,7 +16,7 @@ import type { Order } from "@/lib/types";
 import { OrderStatusBadge } from "./order-status";
 
 /**
- * Serata's search: a customer at the counter, an order to find. The same overlay as the general
+ * Servizio's search: a customer at the counter, an order to find. The same overlay as the general
  * search of Allestimento, but it looks only through tonight's orders.
  */
 export function OrderFinder({
@@ -104,7 +104,16 @@ export function OrderFinder({
             {loading && (
               <LoaderIcon className="size-4 shrink-0 animate-spin text-muted-foreground" />
             )}
-            <Kbd>Esc</Kbd>
+            <Kbd className="pointer-coarse:hidden">Esc</Kbd>
+            {/* No Esc key on a phone: a button closes it instead */}
+            <button
+              type="button"
+              onClick={() => close(false)}
+              aria-label={t.common.close}
+              className="-mr-2 hidden size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-panel hover:text-foreground pointer-coarse:inline-flex"
+            >
+              <XIcon className="size-5" />
+            </button>
           </div>
           <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 sm:max-h-[min(60vh,28rem)]">
             <Command.Empty
