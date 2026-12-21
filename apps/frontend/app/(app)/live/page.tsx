@@ -12,7 +12,7 @@ import { summarizeReports } from "@/lib/report-summary";
 import { serviceDayStart } from "@/lib/service-day";
 import { settle } from "@/lib/settle";
 
-export const metadata: Metadata = { title: "Serata" };
+export const metadata: Metadata = { title: "Servizio" };
 
 export default async function LivePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const query = parseOrdersQuery(await searchParams);

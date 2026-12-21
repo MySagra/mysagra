@@ -282,6 +282,9 @@ function CategoryTree({
   // Phones: a tap only opens or closes the category in the list; editing is in its actions menu
   const params = useSearchParams();
   const [listOpen, setListOpen] = useState<string | null>(params.get("open"));
+  // Desktop: the selected category can be folded away while its editor stays open
+  const [folded, setFolded] = useState<{ id: string; at: string | null } | null>(null);
+  const foldedId = folded && folded.at === selectedCategory ? folded.id : null;
   // Reorder mode: arrows, saved once at "Done"
   const [reordering, setReordering] = useState(false);
   const [deleting, setDeleting] = useState<Category | null>(null);
@@ -306,7 +309,6 @@ function CategoryTree({
     if (data?.type !== "food" || over?.type !== "cat-drop") return;
     const target = over.id;
     if (target === data.from) return;
-    const to = order.find((c) => c.id === target);
     const moved = { ...data.food, categoryId: target };
     const next = order.map((c) =>
       c.id === data.from
@@ -319,9 +321,6 @@ function CategoryTree({
       setOrder(next);
       const r = await updateFood(moved.id, movePayload(data.food, target));
       if (!r.ok) return void toast.error(r.error);
-      toast.success(
-        fill(t.menu.dishMoved, { dish: moved.name, category: to?.name ?? "" }),
-      );
       if (selectedFood === moved.id)
         router.replace(`/manage/menu?cat=${target}&food=${moved.id}`, {
           scroll: false,
@@ -335,8 +334,7 @@ function CategoryTree({
     start(async () => {
       setOrder(next);
       const r = await reorderCategories(next.map((c) => c.id));
-      if (r.ok) toast.success(t.menu.orderSaved);
-      else toast.error(r.error);
+      if (!r.ok) toast.error(r.error);
     });
   };
 
@@ -346,7 +344,6 @@ function CategoryTree({
       toast.error(r.error);
       return false;
     }
-    toast.success(t.menu.category.deleted);
     if (selectedCategory === category.id)
       router.replace("/manage/menu", { scroll: false });
     return true;
@@ -397,11 +394,19 @@ function CategoryTree({
                 category={c}
                 draggable={can.edit}
                 draggingFrom={dragging?.categoryId ?? null}
-                expanded={c.id === openId || c.id === listOpen}
+                expanded={(c.id === openId && c.id !== foldedId) || c.id === listOpen}
                 selectedFood={c.id === selectedCategory ? selectedFood : null}
                 onOpen={(e) => {
                   if (isWide()) {
                     setListOpen(null);
+                    // A click on the open category (its editor showing) folds it, a second opens it
+                    // again. With one of its dishes open, the click still goes to the category.
+                    if (c.id === openId && c.id !== foldedId && !selectedFood) {
+                      e.preventDefault();
+                      setFolded({ id: c.id, at: selectedCategory });
+                      return;
+                    }
+                    setFolded(null);
                     setOpening({ id: c.id, from: selectedCategory });
                     return;
                   }

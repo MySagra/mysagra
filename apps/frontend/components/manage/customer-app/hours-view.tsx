@@ -21,7 +21,7 @@ export function HoursView() {
 
   const save = () => {
     if (sameTime) return;
-    run(() => updateSettings({ sagra: { name: sagraName }, settings: { ...settings, ordering: form } }), h.saved);
+    run(() => updateSettings({ sagra: { name: sagraName }, settings: { ...settings, ordering: form } }));
   };
 
   return (

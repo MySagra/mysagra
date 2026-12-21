@@ -6,7 +6,7 @@ import { isWithinHours } from "@/lib/service-day";
 
 /**
  * Opens the mode that fits the moment: the last one chosen on this device, otherwise
- * Serata while the customer app is in its ordering hours (or in the evening), else Allestimento.
+ * Servizio while the customer app is in its ordering hours (or in the evening), else Allestimento.
  */
 export default async function Home() {
   const last = (await cookies()).get("mysagra-mode")?.value;

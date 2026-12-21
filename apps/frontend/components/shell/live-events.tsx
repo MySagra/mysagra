@@ -2,8 +2,6 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n/client";
 
 type Status = "connecting" | "live" | "lost";
 
@@ -27,7 +25,6 @@ const REFRESH_EVENTS = [
  * stations or other managers make refreshes the server data of the page in view.
  */
 export function LiveEventsProvider({ children }: { children: React.ReactNode }) {
-  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const [status, setStatus] = useState<Status>("connecting");
@@ -50,7 +47,6 @@ export function LiveEventsProvider({ children }: { children: React.ReactNode }) 
       setStatus("live");
       if (wasLost.current) {
         wasLost.current = false;
-        toast.success(t.shell.connectionBack);
         refresh();
       }
     };
@@ -67,7 +63,7 @@ export function LiveEventsProvider({ children }: { children: React.ReactNode }) 
       clearTimeout(timer);
       es.close();
     };
-  }, [router, t.shell.connectionBack]);
+  }, [router]);
 
   return <LiveContext.Provider value={status}>{children}</LiveContext.Provider>;
 }

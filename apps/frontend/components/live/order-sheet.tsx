@@ -102,12 +102,6 @@ function OrderBody({
         toast.error(r.error);
         return;
       }
-      const code = order.displayCode;
-      toast.success(
-        status === "PICKED_UP"
-          ? fill(t.order.pickedUp, { code })
-          : fill(t.order.statusChanged, { code, status: t.order.steps[status === "COMPLETED" ? "ready" : "confirmed"] }),
-      );
       // Read it back: the backend clears the ready time going back to Confermato and stamps it at Pronto
       const fresh = await getOrder(order.id);
       onChanged(fresh.ok ? fresh.data : { ...order, status });
@@ -134,7 +128,6 @@ function OrderBody({
         label: t.order.undoCancel,
         onClick: () => {
           state = "undone";
-          toast.success(fill(t.order.cancelUndone, { code }));
         },
       },
       onAutoClose: send,

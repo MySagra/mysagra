@@ -88,13 +88,7 @@ export function SoldOutBoard({
       id: category.id,
       available: !category.available,
     };
-    const message = fill(
-      o.available
-        ? t.live.categoryMarkedAvailable
-        : t.live.categoryMarkedSoldOut,
-      { name: category.name },
-    );
-    apply([o], message, [{ ...o, available: category.available }]);
+    apply([o]);
   };
 
   const toggleFood = (category: Category, food: Food) => {
@@ -126,8 +120,8 @@ export function SoldOutBoard({
       );
       return;
     }
-    // One dish: the tile itself shows the change and a second tap takes it back, no toast.
-    // The toast with "Annulla" stays for the changes a tap can't undo (a category, several dishes).
+    // One dish, like a whole category: the page shows the change and a second tap takes it back, no toast.
+    // The toast with "Annulla" stays for what a tap can't undo (several dishes at once, above).
     apply([{ kind: "food", id: food.id, available: !food.available }]);
   };
 

@@ -88,8 +88,8 @@ export function LiveView({
   return (
     <>
       {/*
-        From lg Serata is a full-screen console: it fills the window below the top bar, every
-        panel scrolls inside itself and "Fine serata" stays at the bottom. Short windows fall
+        From lg Servizio is a full-screen console: it fills the window below the top bar, every
+        panel scrolls inside itself and "Fine servizio" stays at the bottom. Short windows fall
         back to a minimum height and the page scrolls.
       */}
       <div className="px-4 pt-4 pb-6 sm:px-6 lg:flex lg:h-[calc(100svh-3.5rem)] lg:min-h-[44rem] lg:flex-col lg:py-5">

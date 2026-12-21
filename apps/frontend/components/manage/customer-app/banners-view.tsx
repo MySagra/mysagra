@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/hooks/use-action";
+import { imageForm, usePendingImage } from "@/hooks/use-pending-image";
 import { fill } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import type { Banner, Food } from "@/lib/types";
@@ -52,13 +53,12 @@ export function BannersView({ banners, foods, selected }: { banners: Banner[]; f
     start(async () => {
       setOrder(next);
       const r = await reorderBanners(next);
-      if (r.ok) toast.success(b.reordered);
-      else toast.error(r.error);
+      if (!r.ok) toast.error(r.error);
     });
   };
 
   const remove = (banner: Banner) =>
-    run(() => deleteBanner(banner.id), b.deleted, () => {
+    run(() => deleteBanner(banner.id), () => {
       if (selected === banner.id) router.replace(BASE, { scroll: false });
     });
 
@@ -162,7 +162,10 @@ function BannerEditor({ banner, foods, position }: { banner: Banner | null; food
   };
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Errors>({});
-  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+  // A picked image waits here and goes up with Save or Create
+  const image = usePendingImage();
+  const fieldsDirty = JSON.stringify(form) !== JSON.stringify(initial);
+  const dirty = fieldsDirty || !!image.file;
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
@@ -205,17 +208,39 @@ function BannerEditor({ banner, foods, position }: { banner: Banner | null; food
       instagram: isFood ? null : opt(form.instagram),
       telephone: isFood ? null : opt(form.telephone),
     };
-    if (banner) run(() => saveBanner(banner.id, payload), b.saved);
-    else run(() => saveBanner(null, payload), b.created, (c) => router.replace(`${BASE}?id=${c.id}`, { scroll: false }));
+    const file = image.file;
+    if (banner) {
+      // Only what changed goes out: the fields with a PUT, the image with its own PATCH
+      run(async () => {
+        if (fieldsDirty) {
+          const r = await saveBanner(banner.id, payload);
+          if (!r.ok) return r;
+        }
+        if (file) {
+          const r = await uploadBannerImage(banner.id, imageForm(file));
+          if (!r.ok) return r;
+        }
+        return { ok: true as const, data: undefined };
+      }, image.clear);
+    } else {
+      // POST, then the image on the new banner. If only the image fails, the banner stays
+      // created: it opens, the error says so and the image can be uploaded again from there.
+      run(async () => {
+        const r = await saveBanner(null, payload);
+        if (r.ok && file) {
+          const u = await uploadBannerImage(r.data.id, imageForm(file));
+          if (!u.ok) toast.error(u.error);
+        }
+        return r;
+      }, (c) => {
+        image.clear();
+        router.replace(`${BASE}?id=${c.id}`, { scroll: false });
+      });
+    }
   };
 
   const [cropping, setCropping] = useState<File | null>(null);
-  const onImage = (file?: File) => {
-    if (!file || !banner) return;
-    const fd = new FormData();
-    fd.append("image", file);
-    run(() => uploadBannerImage(banner.id, fd), b.uploaded);
-  };
+  const shownImage = image.preview ?? (banner?.image ? imageSrc(banner.image, "banners") : null);
 
   return (
     <DetailCard
@@ -230,7 +255,7 @@ function BannerEditor({ banner, foods, position }: { banner: Banner | null; food
             </Button>
             {banner && can.delete && (
               <div className="ml-auto">
-                <ConfirmDelete name={banner.label} onConfirm={() => run(() => deleteBanner(banner.id), b.deleted, () => router.replace(BASE, { scroll: false }))} />
+                <ConfirmDelete name={banner.label} onConfirm={() => run(() => deleteBanner(banner.id), () => router.replace(BASE, { scroll: false }))} />
               </div>
             )}
           </>
@@ -348,41 +373,46 @@ function BannerEditor({ banner, foods, position }: { banner: Banner | null; food
         )}
 
         <FormSection title={b.image} description={b.imageHint}>
-          <div className="flex items-center gap-4">
-            {banner?.image ? (
+          <div className="flex flex-wrap items-center gap-4">
+            {shownImage ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imageSrc(banner.image, "banners")} alt="" className="h-20 w-36 rounded-md border border-border object-cover" />
+              <img src={shownImage} alt="" className="h-20 w-36 rounded-md border border-border object-cover" />
             ) : (
               <span className="grid h-20 w-36 place-items-center rounded-md border border-dashed border-input text-muted-foreground">
                 <ImageIcon className="size-5" />
               </span>
             )}
-            {banner && (
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              className="hidden"
+              onChange={(e) => {
+                setCropping(e.target.files?.[0] ?? null);
+                e.target.value = "";
+              }}
+            />
+            <Button type="button" variant="outline" onClick={() => fileRef.current?.click()} disabled={pending}>
+              {shownImage ? b.replace : b.upload}
+            </Button>
+            {image.file && (
               <>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
-                  className="hidden"
-                  onChange={(e) => {
-                    setCropping(e.target.files?.[0] ?? null);
-                    e.target.value = "";
-                  }}
-                />
-                <Button type="button" variant="outline" onClick={() => fileRef.current?.click()} disabled={pending}>
-                  {banner.image ? b.replace : b.upload}
+                <Button type="button" variant="ghost" onClick={image.clear} disabled={pending}>
+                  {t.common.remove}
                 </Button>
-                <ImageCropDialog
-                  file={cropping}
-                  ratios={[{ label: "16:9", value: 16 / 9 }]}
-                  onCancel={() => setCropping(null)}
-                  onConfirm={(f) => {
-                    setCropping(null);
-                    onImage(f);
-                  }}
-                />
+                <p className="basis-full text-xs text-muted-foreground">{banner ? b.imageOnSave : b.imageOnCreate}</p>
               </>
             )}
+            <ImageCropDialog
+              file={cropping}
+              deferred
+              ratios={[{ label: "16:9", value: 16 / 9 }]}
+              onCancel={() => setCropping(null)}
+              onConfirm={(f) => {
+                setCropping(null);
+                image.set(f);
+              }}
+            />
           </div>
         </FormSection>
         {banner && banner.visibleFrom && new Date(banner.visibleFrom) > new Date() && (

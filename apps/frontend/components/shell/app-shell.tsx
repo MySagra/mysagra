@@ -6,10 +6,10 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLinkStatus } from "next/link";
 import {
+  ConciergeBellIcon,
   ListChecksIcon,
   LoaderIcon,
   MenuIcon,
-  MoonStarIcon,
   ReceiptTextIcon,
   SearchIcon,
   Settings2Icon,
@@ -42,11 +42,11 @@ function Shell({ children }: { children: React.ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [finderOpen, setFinderOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  // Operators have Serata only: no Allestimento, so no switch between the two
+  // Operators have Servizio only: no Allestimento, so no switch between the two
   const { sagraName, can } = useSagra();
   const router = useRouter();
 
-  // Serata: "/" opens the order search from anywhere outside a field
+  // Servizio: "/" opens the order search from anywhere outside a field
   useEffect(() => {
     if (mode !== "live") return;
     const onKey = (e: KeyboardEvent) => {
@@ -64,7 +64,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [mode]);
 
-  /** An order picked opens in Serata's order sheet (?order=), keeping the filters in the URL. */
+  /** An order picked opens in Servizio's order sheet (?order=), keeping the filters in the URL. */
   const openOrder = (id: string) => {
     const next = new URLSearchParams(window.location.search);
     next.set("order", id);
@@ -75,7 +75,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-svh">
       <TopBar
         mode={mode}
-        // One search per mode: tonight's orders in Serata, everything in Allestimento (Ctrl+K: always everything)
+        // One search per mode: tonight's orders in Servizio, everything in Allestimento (Ctrl+K: always everything)
         onSearch={() =>
           mode === "live" ? setFinderOpen(true) : setPaletteOpen(true)
         }
@@ -276,13 +276,13 @@ function liveSections(t: ReturnType<typeof useI18n>["t"], withTakings: boolean) 
   return withTakings ? all : all.filter((s) => s.id !== "takings");
 }
 
-/** The Serata section in the URL; the first one is the default (Incassi, or Ordini for operators). */
+/** The Servizio section in the URL; the first one is the default (Incassi, or Ordini for operators). */
 function liveTab(value: string | null, withTakings: boolean): LiveTab {
   if (value === "soldout") return value;
   return value === "orders" || !withTakings ? "orders" : "takings";
 }
 
-/** Serata on phones: one section at a time, picked here (filters and the open order are kept). */
+/** Servizio on phones: one section at a time, picked here (filters and the open order are kept). */
 function LiveNav({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useI18n();
   const params = useSearchParams();
@@ -337,7 +337,7 @@ function LiveNav({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-/** Phones and tablets: Serata | Allestimento as the bottom bar, in thumb reach. */
+/** Phones and tablets: Servizio | Allestimento as the bottom bar, in thumb reach. */
 function ModeBar({ mode }: { mode: "live" | "manage" }) {
   const { t } = useI18n();
   const items = [
@@ -345,7 +345,7 @@ function ModeBar({ mode }: { mode: "live" | "manage" }) {
       id: "live" as const,
       href: "/live",
       label: t.modes.live,
-      icon: MoonStarIcon,
+      icon: ConciergeBellIcon,
     },
     {
       id: "manage" as const,
@@ -428,7 +428,7 @@ function Brand({
   );
 }
 
-/** Serata | Allestimento: the panel's one global decision, always in view. */
+/** Servizio | Allestimento: the panel's one global decision, always in view. */
 function ModeSwitch({ mode }: { mode: "live" | "manage" }) {
   const { t } = useI18n();
   const items = [

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import {
   PlusIcon,
   RotateCcwIcon,
@@ -20,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
+import { useVisibleArea } from "@/hooks/use-visible-area";
 import { fill } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import { countFilters } from "@/lib/orders-query";
@@ -77,7 +78,7 @@ export function AdvancedFiltersButton({
   onApply: (patch: FilterPatch) => void;
   /** sm: a round icon button for a card header, as tall as the controls beside it. */
   size?: "sm" | "md" | "lg";
-  /** Serata is always tonight: there the period is left out. */
+  /** Servizio is always tonight: there the period is left out. */
   period?: boolean;
 }) {
   const { t } = useI18n();
@@ -148,6 +149,8 @@ function FiltersDialog({
 }) {
   const { t } = useI18n();
   const o = t.orders;
+  // On a phone the dialog fits above the keyboard, so the form scrolls and not the page behind
+  const visible = useVisibleArea(true);
   const [d, setD] = useState<Draft>({
     code: query.code,
     ticket: query.ticket,
@@ -204,7 +207,10 @@ function FiltersDialog({
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       {/* Pinned from the top, not centred: picking dishes grows it downwards and nothing above moves */}
-      <DialogContent className="top-[7.5svh] flex max-h-[85svh] translate-y-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+      <DialogContent
+        style={visible}
+        className="top-[7.5svh] flex max-h-[85svh] translate-y-0 flex-col gap-0 overflow-hidden p-0 max-sm:top-[calc(var(--visible-top,0px)+0.75rem)] max-sm:max-h-[calc(var(--visible-height,100dvh)-1.5rem)] sm:max-w-lg"
+      >
         <DialogHeader className="border-b border-border px-5 py-4 pr-12">
           <DialogTitle>{o.advanced}</DialogTitle>
           <DialogDescription>
@@ -600,10 +606,19 @@ function DishSearch({
   // Esc or a click outside hides the list until the next keystroke
   const [dismissed, setDismissed] = useState(false);
   const field = useRef<HTMLLabelElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const touch = useCoarsePointer();
   const open = focused && !!query && !dismissed;
   const at = Math.min(active, Math.max(results.length - 1, 0));
-  const pick = (r: (typeof results)[number]) =>
-    r.kind === "cat" ? onCategory(r.id) : onFood(r.id);
+  // A pick lands in the chips above, so the search empties and closes: an open list would look
+  // like nothing happened. On a phone the keyboard goes too, to show the chip.
+  const pick = (r: (typeof results)[number]) => {
+    if (r.kind === "cat") onCategory(r.id);
+    else onFood(r.id);
+    setQ("");
+    setActive(0);
+    if (touch) input.current?.blur();
+  };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!open) return;
@@ -620,36 +635,86 @@ function DishSearch({
     }
   };
 
+  const list =
+    results.length === 0 ? (
+      <p className="px-2.5 py-2 text-sm text-muted-foreground">
+        {matches.length ? o.dishesAllPicked : t.palette.noResults}
+      </p>
+    ) : (
+      <ul id="dish-search-list" role="listbox" aria-label={o.dishes}>
+        {results.map((r, i) => (
+          <li
+            key={`${r.kind}-${r.id}`}
+            id={`dish-option-${i}`}
+            role="option"
+            aria-selected={i === at}
+            onMouseEnter={() => setActive(i)}
+            onClick={() => pick(r)}
+            className={cn(
+              "flex h-9 cursor-pointer items-center gap-2 rounded-sm px-2.5 text-sm pointer-coarse:h-11",
+              i === at && "bg-yellow-soft",
+            )}
+          >
+            <PlusIcon className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 truncate">{r.name}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {r.kind === "food" ? r.in : o.dishesCategory}
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
+
+  const searchField = (
+    <label ref={field} className="relative block">
+      <span className="sr-only">{o.dishesSearch}</span>
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        ref={input}
+        type="search"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="dish-search-list"
+        aria-activedescendant={open && results.length ? `dish-option-${at}` : undefined}
+        autoComplete="off"
+        value={q}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setActive(0);
+          setDismissed(false);
+        }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onKeyDown={onKeyDown}
+        placeholder={o.dishesSearch}
+        className="rounded-full pl-10"
+      />
+    </label>
+  );
+
+  // On a phone a floating list sits outside the dialog's scroll and partly under the keyboard,
+  // so a drag moves the page behind. There the list goes inline and scrolls with the form.
+  if (touch)
+    return (
+      <div>
+        {searchField}
+        {open && (
+          <div
+            className="mt-1.5 rounded-lg border border-border bg-popover p-1.5 shadow-lifted"
+            // Tapping an option must not blur the field before the tap lands
+            onPointerDown={(e) => e.preventDefault()}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            {list}
+          </div>
+        )}
+      </div>
+    );
+
   // The suggestions float under the field, like a select: the dialog keeps its height while typing
   return (
     <Popover open={open} onOpenChange={(v) => !v && setDismissed(true)}>
-      <PopoverAnchor asChild>
-        <label ref={field} className="relative block">
-          <span className="sr-only">{o.dishesSearch}</span>
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            role="combobox"
-            aria-expanded={open}
-            aria-controls="dish-search-list"
-            aria-activedescendant={
-              open && results.length ? `dish-option-${at}` : undefined
-            }
-            autoComplete="off"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setActive(0);
-              setDismissed(false);
-            }}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onKeyDown={onKeyDown}
-            placeholder={o.dishesSearch}
-            className="rounded-full pl-10"
-          />
-        </label>
-      </PopoverAnchor>
+      <PopoverAnchor asChild>{searchField}</PopoverAnchor>
       <PopoverContent
         align="start"
         className="w-(--radix-popover-trigger-width) gap-0 p-1.5"
@@ -663,35 +728,21 @@ function DishSearch({
         // A click on an option must not blur the field and close the list
         onMouseDown={(e) => e.preventDefault()}
       >
-        {results.length === 0 ? (
-          <p className="px-2.5 py-2 text-sm text-muted-foreground">
-            {matches.length ? o.dishesAllPicked : t.palette.noResults}
-          </p>
-        ) : (
-          <ul id="dish-search-list" role="listbox" aria-label={o.dishes}>
-            {results.map((r, i) => (
-              <li
-                key={`${r.kind}-${r.id}`}
-                id={`dish-option-${i}`}
-                role="option"
-                aria-selected={i === at}
-                onMouseEnter={() => setActive(i)}
-                onClick={() => pick(r)}
-                className={cn(
-                  "flex h-9 cursor-pointer items-center gap-2 rounded-sm px-2.5 text-sm pointer-coarse:h-11",
-                  i === at && "bg-yellow-soft",
-                )}
-              >
-                <PlusIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1 truncate">{r.name}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {r.kind === "food" ? r.in : o.dishesCategory}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        {list}
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** True on touch screens, where there is no hover and the keyboard covers half the page. */
+function useCoarsePointer() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia("(pointer: coarse)");
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(pointer: coarse)").matches,
+    () => false,
   );
 }

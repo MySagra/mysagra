@@ -23,9 +23,9 @@ export const viewport: Viewport = {
 const CONTRACT = `<!--
 THESIS: MyAmministratore owns the two moments of a sagra, the night of service and the week of setup, as two modes behind one switch; it refuses the one-table-per-entity admin ("phpMyAdmin but nicer").
 OWN-WORLD: MySagra family. Warm off-white #FAFAF7 / white surfaces / ink #111111 by day, warm near-black #121211 by night; yellow #FECC01 only on primary actions, selection, the mode switch's live dot and focus. Inter bold headings, Work Sans UI, tabular numerals. 8/12/20 radii, pill buttons, hairline borders, soft and lifted shadows.
-STORY: In Serata the manager finds an order in seconds, marks dishes sold out with one tap and glances at takings; in Allestimento a volunteer follows "Pronti per aprire" from an empty sagra to a working one.
-FIRST VIEWPORT: Top bar with sagra name, Serata | Allestimento segmented switch, customer-app status, search. Below, full-width order search; dish tiles (2/3 width) to toggle sold out; takings and latest orders (1/3); end-of-night strip. Phone: bottom tabs Ordini, Esauriti, Incasso, Altro.
-FORM: Serata / Allestimento, #1 of 7 ranked structures, seed aac603e8.
+STORY: In Servizio the manager finds an order in seconds, marks dishes sold out with one tap and glances at takings; in Allestimento a volunteer follows "Pronti per aprire" from an empty sagra to a working one.
+FIRST VIEWPORT: Top bar with sagra name, Servizio | Allestimento segmented switch, customer-app status, search. Below, full-width order search; dish tiles (2/3 width) to toggle sold out; takings and latest orders (1/3); end-of-night strip. Phone: bottom tabs Ordini, Esauriti, Incasso, Altro.
+FORM: Servizio / Allestimento, #1 of 7 ranked structures, seed aac603e8.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
 -->`;
 

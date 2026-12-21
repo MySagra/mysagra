@@ -12,7 +12,8 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
       <I18nProvider locale={locale}>
         <TooltipProvider delayDuration={300}>
           {children}
-          <Toaster position="bottom-center" />
+          {/* Under the top bar: at the bottom it would cover Save and the mode switch */}
+          <Toaster position="top-center" offset={{ top: 68 }} mobileOffset={{ top: 68 }} />
         </TooltipProvider>
       </I18nProvider>
     </ThemeProvider>
