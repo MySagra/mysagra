@@ -196,7 +196,7 @@ class CategoriesService {
     }
 
     async patchCategory(id: string, category: PatchCategoryInput) {
-        const patchedCategory = await prisma.$transaction(async (tx) => {
+        const { patchedCategory, availabilityChanged } = await prisma.$transaction(async (tx) => {
             const previous = await tx.category.findUnique({
                 where: { id },
                 select: { available: true, printerId: true }
@@ -214,10 +214,13 @@ class CategoriesService {
             });
 
             await this.propagateToFoods(tx, id, previous, patchCategory);
-            return patchCategory;
+            return {
+                patchedCategory: patchCategory,
+                availabilityChanged: previous.available !== patchCategory.available
+            };
         })
 
-        if (category.available !== undefined) {
+        if (availabilityChanged) {
             this.event.broadcastEvent(
                 {
                     id: patchedCategory.id,

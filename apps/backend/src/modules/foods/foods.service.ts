@@ -290,7 +290,9 @@ class FoodsService {
             if (patchedFood.available || hasDifferentAvailability === 0) {
                 const updateBatch = await tx.category.updateMany({
                     where: {
-                        id: patchedFood.categoryId
+                        id: patchedFood.categoryId,
+                        // only a real change counts, otherwise clients get a false category alert
+                        available: { not: patchedFood.available }
                     },
                     data: { available: patchedFood.available }
                 });
