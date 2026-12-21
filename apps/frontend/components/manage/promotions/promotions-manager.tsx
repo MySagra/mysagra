@@ -222,7 +222,6 @@ function CreateCampaign() {
           value: v,
           codesQuantity: q,
         }),
-      fill(p.created, { n: q }),
       (c) => router.replace(`${BASE}?id=${c.id}`, { scroll: false })
     );
   };
@@ -317,8 +316,7 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
     if (Object.keys(e).length) return;
     const c = commonPayload(form);
     run(
-      () => updateCampaign(campaign.id, { ...c, validFrom: c.validFrom ? new Date(c.validFrom) : null, validTo: c.validTo ? new Date(c.validTo) : null }),
-      p.saved
+      () => updateCampaign(campaign.id, { ...c, validFrom: c.validFrom ? new Date(c.validFrom) : null, validTo: c.validTo ? new Date(c.validTo) : null })
     );
   };
 
@@ -345,7 +343,6 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
         locale === "it" ? "it-IT" : "en-GB",
         { sagraName, currency: settings.general.currency, timeZone: settings.general.timezone }
       );
-      toast.success(p.pdfReady);
     });
 
   const exportCsv = () =>
@@ -359,7 +356,6 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
       a.download = `${campaign.name.replace(/[^\w-]+/g, "_")}-codes.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
-      toast.success(p.exported);
     });
 
   return (
@@ -431,7 +427,7 @@ function CampaignEditor({ campaign, printers, codes }: { campaign: DiscountCampa
         count={freeCodes}
         pending={pending}
         onPrint={() =>
-          run(() => printCampaignCodes(campaign.id, printerId), p.printed, () => setPrintOpen(false))
+          run(() => printCampaignCodes(campaign.id, printerId), () => setPrintOpen(false), p.printed)
         }
       />
 

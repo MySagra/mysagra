@@ -309,7 +309,6 @@ function CategoryTree({
     if (data?.type !== "food" || over?.type !== "cat-drop") return;
     const target = over.id;
     if (target === data.from) return;
-    const to = order.find((c) => c.id === target);
     const moved = { ...data.food, categoryId: target };
     const next = order.map((c) =>
       c.id === data.from
@@ -322,9 +321,6 @@ function CategoryTree({
       setOrder(next);
       const r = await updateFood(moved.id, movePayload(data.food, target));
       if (!r.ok) return void toast.error(r.error);
-      toast.success(
-        fill(t.menu.dishMoved, { dish: moved.name, category: to?.name ?? "" }),
-      );
       if (selectedFood === moved.id)
         router.replace(`/manage/menu?cat=${target}&food=${moved.id}`, {
           scroll: false,
@@ -338,8 +334,7 @@ function CategoryTree({
     start(async () => {
       setOrder(next);
       const r = await reorderCategories(next.map((c) => c.id));
-      if (r.ok) toast.success(t.menu.orderSaved);
-      else toast.error(r.error);
+      if (!r.ok) toast.error(r.error);
     });
   };
 
@@ -349,7 +344,6 @@ function CategoryTree({
       toast.error(r.error);
       return false;
     }
-    toast.success(t.menu.category.deleted);
     if (selectedCategory === category.id)
       router.replace("/manage/menu", { scroll: false });
     return true;

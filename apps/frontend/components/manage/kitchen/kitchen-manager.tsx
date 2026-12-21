@@ -139,7 +139,7 @@ function StationEditor({ station, stations, categories }: { station: Station | n
         if (!a.ok) return a;
       }
       return { ok: true as const, data: id };
-    }, station ? s.saved : s.created, (id) => {
+    }, (id) => {
       if (!station) router.replace(`/manage/kitchen?id=${id}`, { scroll: false });
     });
   };
@@ -160,7 +160,7 @@ function StationEditor({ station, stations, categories }: { station: Station | n
               <div className="ml-auto">
                 <ConfirmDelete
                   name={station.name}
-                  onConfirm={() => run(() => deleteStation(station.id), s.deleted, () => router.replace("/manage/kitchen", { scroll: false }))}
+                  onConfirm={() => run(() => deleteStation(station.id), () => router.replace("/manage/kitchen", { scroll: false }))}
                 />
               </div>
             )}
@@ -315,8 +315,8 @@ function DisplayEditor({ display, stations }: { display: Display | null; station
       showAlert: form.showAlert,
       alert: form.alert.trim() || null,
     };
-    if (display) run(() => updateDisplay(display.id, payload), d.saved);
-    else run(() => createDisplay(payload), d.created, (c) => router.replace(`/manage/kitchen?tab=displays&id=${c.id}`, { scroll: false }));
+    if (display) run(() => updateDisplay(display.id, payload));
+    else run(() => createDisplay(payload), (c) => router.replace(`/manage/kitchen?tab=displays&id=${c.id}`, { scroll: false }));
   };
 
   return (
@@ -334,7 +334,7 @@ function DisplayEditor({ display, stations }: { display: Display | null; station
                 <ConfirmDelete
                   name={display.name}
                   onConfirm={() =>
-                    run(() => deleteDisplay(display.id), d.deleted, () => router.replace("/manage/kitchen?tab=displays", { scroll: false }))
+                    run(() => deleteDisplay(display.id), () => router.replace("/manage/kitchen?tab=displays", { scroll: false }))
                   }
                 />
               </div>

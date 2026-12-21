@@ -35,15 +35,14 @@ export function InstructionsView({ instructions }: { instructions: OrderInstruct
     start(async () => {
       setOrder(next);
       const r = await reorderOrderInstructions(next.map((x) => ({ id: x.id, text: x.text })));
-      if (r.ok) toast.success(t.customerApp.banner.reordered);
-      else toast.error(r.error);
+      if (!r.ok) toast.error(r.error);
     });
   };
 
   const add = () => {
     const text = draft.trim();
     if (!text) return;
-    run(() => saveOrderInstruction(null, { text, position: order.length }), i.created, () => draftBox.current?.clear());
+    run(() => saveOrderInstruction(null, { text, position: order.length }), () => draftBox.current?.clear());
   };
 
   return (
@@ -124,12 +123,12 @@ function InstructionRow({ item, index, onReorder }: { item: OrderInstruction; in
     const next = text.trim();
     if (!next) return;
     if (next === item.text) return setEditing(false);
-    run(() => saveOrderInstruction(item.id, { text: next, position: item.position }), i.saved, () => setEditing(false));
+    run(() => saveOrderInstruction(item.id, { text: next, position: item.position }), () => setEditing(false));
   };
 
   return (
     <div className="flex items-start gap-2 rounded-md border border-border bg-background p-2 pl-3">
-      {deleting && <ConfirmDelete open onOpenChange={setDeleting} name={name} onConfirm={() => run(() => deleteOrderInstruction(item.id), i.deleted)} />}
+      {deleting && <ConfirmDelete open onOpenChange={setDeleting} name={name} onConfirm={() => run(() => deleteOrderInstruction(item.id))} />}
       <span className={cn("grid size-6 shrink-0 place-items-center rounded-full bg-yellow text-xs font-bold text-ink tabular", editing ? "mt-11 pointer-coarse:mt-13" : "mt-1.5")}>
         {index + 1}
       </span>

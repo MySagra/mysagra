@@ -81,7 +81,7 @@ export function AccountView({
     setError(e);
     if (Object.keys(e).length) return;
     // The backend closes every session after a password change: the next request signs us out
-    run(() => patchUser(userId, { password: pw.next }), a.changed, () => setPw({ next: "", confirm: "" }));
+    run(() => patchUser(userId, { password: pw.next }), () => setPw({ next: "", confirm: "" }), a.changed);
   };
 
   const body: Record<Section, React.ReactNode> = {
@@ -127,7 +127,7 @@ export function AccountView({
                 </span>
               </span>
               {!isCurrent && (
-                <Button variant="outline" size="sm" disabled={pending} onClick={() => run(() => revokeSession(s.sessionId), a.revoked)}>
+                <Button variant="outline" size="sm" disabled={pending} onClick={() => run(() => revokeSession(s.sessionId))}>
                   {a.revoke}
                 </Button>
               )}

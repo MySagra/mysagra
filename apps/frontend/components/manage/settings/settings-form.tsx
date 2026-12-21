@@ -125,9 +125,7 @@ export function SettingsForm({ data }: { data: SagraSettings }) {
         updateSettings({
           sagra: { name: form.name.trim() },
           settings: form.settings,
-        }),
-      s.saved,
-    );
+        }));
   };
 
   const body: Record<SettingsSection, React.ReactNode> = {
@@ -337,7 +335,7 @@ function LogoField({
     if (!file) return;
     const fd = new FormData();
     fd.append("image", file);
-    run(() => uploadReceiptLogo(fd), s.logoUploaded);
+    run(() => uploadReceiptLogo(fd));
   };
   return (
     <div className="grid gap-2">
@@ -390,7 +388,7 @@ function LogoField({
                 type="button"
                 variant="ghost"
                 disabled={pending}
-                onClick={() => run(() => deleteReceiptLogo(), s.logoRemoved)}
+                onClick={() => run(() => deleteReceiptLogo())}
               >
                 {s.logoRemove}
               </Button>

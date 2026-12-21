@@ -87,7 +87,7 @@ export function CategoryEditor({
           if (!r.ok) return r;
         }
         return { ok: true as const, data: undefined };
-      }, c.saved, image.clear);
+      }, image.clear);
     } else {
       // POST, then the image on the new category. If only the image fails, the category stays
       // created: it opens, the error says so and the image can be uploaded again from there.
@@ -98,7 +98,7 @@ export function CategoryEditor({
           if (!u.ok) toast.error(u.error);
         }
         return r;
-      }, c.created, (created) => {
+      }, (created) => {
         image.clear();
         router.replace(`/manage/menu?cat=${created.id}`, { scroll: false });
       });
@@ -116,7 +116,7 @@ export function CategoryEditor({
   const setSeparate = (value: boolean) => {
     if (!category) return;
     if (value ? allOn : allOff) return setSameOpen(value ? "on" : "off");
-    run(() => setCategorySeparateTicket(category.id, value), c.separateUpdated);
+    run(() => setCategorySeparateTicket(category.id, value));
   };
 
   return (
@@ -147,7 +147,7 @@ export function CategoryEditor({
                 <ConfirmDelete
                   name={category.name}
                   body={foods.length ? c.deleteBody : undefined}
-                  onConfirm={() => run(() => deleteCategory(category.id), c.deleted, () => router.replace("/manage/menu", { scroll: false }))}
+                  onConfirm={() => run(() => deleteCategory(category.id), () => router.replace("/manage/menu", { scroll: false }))}
                 />
               </div>
             )}

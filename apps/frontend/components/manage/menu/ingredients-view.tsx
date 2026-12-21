@@ -117,8 +117,8 @@ function IngredientEditor({ ingredient, usedIn }: { ingredient: Ingredient | nul
     const surcharge = Number(form.surcharge.replace(",", ".") || "0");
     if (!form.name.trim()) return setError(t.common.required);
     const payload = { name: form.name.trim(), surcharge: Number.isFinite(surcharge) && surcharge > 0 ? surcharge : 0 };
-    if (ingredient) run(() => updateIngredient(ingredient.id, payload), i18n.saved);
-    else run(() => createIngredient(payload), i18n.created, (c) => router.replace(`${base}&ing=${c.id}`, { scroll: false }));
+    if (ingredient) run(() => updateIngredient(ingredient.id, payload));
+    else run(() => createIngredient(payload), (c) => router.replace(`${base}&ing=${c.id}`, { scroll: false }));
   };
 
   return (
@@ -135,7 +135,7 @@ function IngredientEditor({ ingredient, usedIn }: { ingredient: Ingredient | nul
               <div className="ml-auto">
                 <ConfirmDelete
                   name={ingredient.name}
-                  onConfirm={() => run(() => deleteIngredient(ingredient.id), i18n.deleted, () => router.replace(base, { scroll: false }))}
+                  onConfirm={() => run(() => deleteIngredient(ingredient.id), () => router.replace(base, { scroll: false }))}
                 />
               </div>
             )}

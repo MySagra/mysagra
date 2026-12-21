@@ -53,13 +53,12 @@ export function BannersView({ banners, foods, selected }: { banners: Banner[]; f
     start(async () => {
       setOrder(next);
       const r = await reorderBanners(next);
-      if (r.ok) toast.success(b.reordered);
-      else toast.error(r.error);
+      if (!r.ok) toast.error(r.error);
     });
   };
 
   const remove = (banner: Banner) =>
-    run(() => deleteBanner(banner.id), b.deleted, () => {
+    run(() => deleteBanner(banner.id), () => {
       if (selected === banner.id) router.replace(BASE, { scroll: false });
     });
 
@@ -222,7 +221,7 @@ function BannerEditor({ banner, foods, position }: { banner: Banner | null; food
           if (!r.ok) return r;
         }
         return { ok: true as const, data: undefined };
-      }, b.saved, image.clear);
+      }, image.clear);
     } else {
       // POST, then the image on the new banner. If only the image fails, the banner stays
       // created: it opens, the error says so and the image can be uploaded again from there.
@@ -233,7 +232,7 @@ function BannerEditor({ banner, foods, position }: { banner: Banner | null; food
           if (!u.ok) toast.error(u.error);
         }
         return r;
-      }, b.created, (c) => {
+      }, (c) => {
         image.clear();
         router.replace(`${BASE}?id=${c.id}`, { scroll: false });
       });
@@ -256,7 +255,7 @@ function BannerEditor({ banner, foods, position }: { banner: Banner | null; food
             </Button>
             {banner && can.delete && (
               <div className="ml-auto">
-                <ConfirmDelete name={banner.label} onConfirm={() => run(() => deleteBanner(banner.id), b.deleted, () => router.replace(BASE, { scroll: false }))} />
+                <ConfirmDelete name={banner.label} onConfirm={() => run(() => deleteBanner(banner.id), () => router.replace(BASE, { scroll: false }))} />
               </div>
             )}
           </>

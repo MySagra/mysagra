@@ -134,8 +134,8 @@ function RegisterEditor({ register, printers }: { register: CashRegister | null;
   const save = () => {
     if (!form.name.trim()) return setError(t.common.required);
     const payload = { name: form.name.trim(), enabled: form.enabled, defaultPrinterId: form.defaultPrinterId || null };
-    if (register) run(() => updateCashRegister(register.id, payload), r.saved);
-    else run(() => createCashRegister(payload), r.created, (c) => router.replace(`/manage/registers?id=${c.id}`, { scroll: false }));
+    if (register) run(() => updateCashRegister(register.id, payload));
+    else run(() => createCashRegister(payload), (c) => router.replace(`/manage/registers?id=${c.id}`, { scroll: false }));
   };
 
   return (
@@ -152,7 +152,7 @@ function RegisterEditor({ register, printers }: { register: CashRegister | null;
               <div className="ml-auto">
                 <ConfirmDelete
                   name={register.name}
-                  onConfirm={() => run(() => deleteCashRegister(register.id), r.deleted, () => router.replace("/manage/registers", { scroll: false }))}
+                  onConfirm={() => run(() => deleteCashRegister(register.id), () => router.replace("/manage/registers", { scroll: false }))}
                 />
               </div>
             )}
@@ -194,7 +194,7 @@ function RegisterEditor({ register, printers }: { register: CashRegister | null;
                 if (register && !dirty) {
                   // A lone on/off flip saves at once: it is the one change made mid-night
                   setForm({ ...form, enabled });
-                  run(() => setCashRegisterEnabled(register.id, enabled), r.saved);
+                  run(() => setCashRegisterEnabled(register.id, enabled));
                 } else setForm({ ...form, enabled });
               }}
             />
@@ -286,8 +286,8 @@ function PrinterEditor({ printer }: { printer: Printer | null }) {
       description: form.description.trim(),
       status: printer?.status ?? ("ONLINE" as const),
     };
-    if (printer) run(() => updatePrinter(printer.id, payload), p.saved);
-    else run(() => createPrinter(payload), p.created, (c) => router.replace(`/manage/registers?tab=printers&id=${c.id}`, { scroll: false }));
+    if (printer) run(() => updatePrinter(printer.id, payload));
+    else run(() => createPrinter(payload), (c) => router.replace(`/manage/registers?tab=printers&id=${c.id}`, { scroll: false }));
   };
 
   return (
@@ -305,7 +305,7 @@ function PrinterEditor({ printer }: { printer: Printer | null }) {
               <div className="ml-auto">
                 <ConfirmDelete
                   name={printer.name}
-                  onConfirm={() => run(() => deletePrinter(printer.id), p.deleted, () => router.replace("/manage/registers?tab=printers", { scroll: false }))}
+                  onConfirm={() => run(() => deletePrinter(printer.id), () => router.replace("/manage/registers?tab=printers", { scroll: false }))}
                 />
               </div>
             )}

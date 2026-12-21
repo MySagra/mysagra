@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, KeyRoundIcon, MonitorIcon, PrinterIcon, SmartphoneIcon, UserRoundIcon } from "lucide-react";
-import { toast } from "sonner";
 import { createApiKey, createUser, deleteUser, patchUser, revokeApiKey } from "@/actions/access";
 import { Avatar } from "@/components/common/avatar";
 import { ConfirmDelete } from "@/components/common/confirm-delete";
@@ -135,7 +134,7 @@ function UserEditor({ user, roles, isMe }: { user: User | null; roles: Role[]; i
     setErrors(e);
     if (Object.keys(e).length) return;
     if (!user) {
-      run(() => createUser({ username, password: form.password, roleId: form.roleId }), u.created, (c) =>
+      run(() => createUser({ username, password: form.password, roleId: form.roleId }), (c) =>
         router.replace(`/manage/access?id=${c.id}`, { scroll: false })
       );
       return;
@@ -144,7 +143,7 @@ function UserEditor({ user, roles, isMe }: { user: User | null; roles: Role[]; i
     if (username !== user.username) patch.username = username;
     if (form.password) patch.password = form.password;
     if (form.roleId !== user.roleId && !isMe) patch.role = form.roleId;
-    run(() => patchUser(user.id, patch), u.saved, () => setForm((f) => ({ ...f, password: "" })));
+    run(() => patchUser(user.id, patch), () => setForm((f) => ({ ...f, password: "" })));
   };
 
   return (
@@ -159,7 +158,7 @@ function UserEditor({ user, roles, isMe }: { user: User | null; roles: Role[]; i
           </Button>
           {user && !isMe && (
             <div className="ml-auto">
-              <ConfirmDelete name={user.username} onConfirm={() => run(() => deleteUser(user.id), u.deleted, () => router.replace("/manage/access", { scroll: false }))} />
+              <ConfirmDelete name={user.username} onConfirm={() => run(() => deleteUser(user.id), () => router.replace("/manage/access", { scroll: false }))} />
             </div>
           )}
         </>
@@ -247,7 +246,7 @@ function KeysView({ keys }: { keys: ApiKey[] }) {
 
   const create = () => {
     if (!name.trim()) return;
-    run(() => createApiKey({ name: name.trim(), type }), undefined, (c) => {
+    run(() => createApiKey({ name: name.trim(), type }), (c) => {
       setCreated(c);
       setName("");
     });
@@ -373,10 +372,10 @@ function KeyRow({ apiKey, meta }: { apiKey: ApiKey; meta: string }) {
       ) : (
         <>
           <span className="sm:hidden">
-            <ConfirmDelete iconOnly name={apiKey.name} label={k.revoke} body={k.revokeBody} onConfirm={() => run(() => revokeApiKey(apiKey.id), k.revoked)} />
+            <ConfirmDelete iconOnly name={apiKey.name} label={k.revoke} body={k.revokeBody} onConfirm={() => run(() => revokeApiKey(apiKey.id))} />
           </span>
           <span className="max-sm:hidden">
-            <ConfirmDelete name={apiKey.name} label={k.revoke} body={k.revokeBody} onConfirm={() => run(() => revokeApiKey(apiKey.id), k.revoked)} />
+            <ConfirmDelete name={apiKey.name} label={k.revoke} body={k.revokeBody} onConfirm={() => run(() => revokeApiKey(apiKey.id))} />
           </span>
         </>
       )}
@@ -392,7 +391,6 @@ function CreatedKeyDialog({ created, onClose }: { created: CreatedApiKey | null;
     if (!created) return;
     await navigator.clipboard.writeText(created.apiKey);
     setCopied(true);
-    toast.success(k.copied);
   };
   return (
     <Dialog

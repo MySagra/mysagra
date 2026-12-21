@@ -73,7 +73,7 @@ export function DishEditor({
   const addNewIngredient = () => {
     if (!canCreateIngredient) return;
     const name = query.slice(0, 100);
-    run(() => createIngredient({ name, surcharge: 0 }), fill(d.ingredientCreated, { name }), (ing) => {
+    run(() => createIngredient({ name, surcharge: 0 }), (ing) => {
       setAdded((a) => [...a, ing]);
       setForm((f) => ({ ...f, ingredients: [...f.ingredients, ing.id].sort() }));
       setIngQuery("");
@@ -105,11 +105,11 @@ export function DishEditor({
       ingredients: form.ingredients.map((id) => ({ id })),
     };
     if (food) {
-      run(() => updateFood(food.id, payload), d.saved, (saved) => {
+      run(() => updateFood(food.id, payload), (saved) => {
         if (saved.categoryId !== categoryId) router.replace(`/manage/menu?cat=${saved.categoryId}&food=${saved.id}`, { scroll: false });
       });
     } else {
-      run(() => createFood(payload), d.created, (created) =>
+      run(() => createFood(payload), (created) =>
         router.replace(`/manage/menu?cat=${created.categoryId}&food=${created.id}`, { scroll: false })
       );
     }
@@ -135,7 +135,7 @@ export function DishEditor({
               <div className="ml-auto">
                 <ConfirmDelete
                   name={food.name}
-                  onConfirm={() => run(() => deleteFood(food.id), d.deleted, () => router.replace(`/manage/menu?cat=${categoryId}`, { scroll: false }))}
+                  onConfirm={() => run(() => deleteFood(food.id), () => router.replace(`/manage/menu?cat=${categoryId}`, { scroll: false }))}
                 />
               </div>
             )}
